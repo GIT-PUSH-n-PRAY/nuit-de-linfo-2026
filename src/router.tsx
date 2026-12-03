@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, type RouteObject } from "react-router";
 import { VisitedProvider } from "./hooks/VisitedProvider";
 import type { Stage } from "./hooks/useStage";
 import { defiRoutes } from "./defis";
@@ -19,7 +19,8 @@ import { CrashPage } from "./routes/CrashPage";
 /** Which scene the cosmos shows behind each page (see useStage). */
 const stage = (s: Stage) => ({ stage: s });
 
-export const router = createBrowserRouter([
+/** The route table, shared by the browser router and the tests' memory router. */
+export const routes: RouteObject[] = [
   {
     path: "/",
     element: (
@@ -50,4 +51,6 @@ export const router = createBrowserRouter([
       { path: "*", element: <NotFound /> },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);
