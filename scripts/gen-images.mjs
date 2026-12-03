@@ -24,6 +24,11 @@ const OBJECTS = {
   "droit-a-reparer-2031": "an opened smartphone with all its components neatly laid out in rows beside a small screwdriver",
   "nuit-de-l-info-2007": "a 2007 laptop covered in stickers next to an empty pizza box, two coffee mugs and a small crescent-moon lamp, displayed as a museum relic",
   "enzyme-plastique-2018": "a clear plastic bottle dissolving into fine particles inside a glass jar, a colourful molecule model beside it",
+  "solar-impulse-2010": "a detailed scale model of a slender solar-powered aircraft with extremely long wings covered in dark blue photovoltaic cells and four small propellers",
+  "fin-du-paludisme-2040": "a delicate clear glass sculpture of a mosquito under a glass bell, resting on a folded white mosquito net covered in children's colourful handwritten signatures",
+  "rosetta-philae-2014": "a scale model of a box-shaped space probe with two very long solar panel wings, beside a small three-legged lander robot standing on a dark rough lump of comet rock",
+  "velo-libre-service-2007": "a sturdy grey city bicycle with a front basket and a chunky frame, standing upright beside a small docking post",
+  "maison-champignon-2043": "an architectural scale model of a small house whose walls are made of white felted mushroom mycelium blocks, beside one raw mycelium brick and a few small mushrooms",
   "chaussette-2032": "a pair of colourful striped socks on a pedestal, their cuffs gently drawn towards each other, a small prize ribbon beside them",
 };
 

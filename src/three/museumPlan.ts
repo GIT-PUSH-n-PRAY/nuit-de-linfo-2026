@@ -10,6 +10,7 @@
 // x along the wall (+ = the visitor's right when facing it), z out of the wall towards the visitor.
 import * as THREE from "three";
 import { eraOf, type Era } from "../design/themes";
+import { PROPS, type PropItem } from "../data/props";
 import type { Exhibit, RoomId } from "../lib/types";
 
 export const ROTUNDA_R = 9;
@@ -21,7 +22,7 @@ export const PLINTH_R = 1.25;
 
 export const DOOR_W = 3.6;
 export const DOOR_H = 5.2;
-export const WING_HALF = 4.5;
+export const WING_HALF = 5.25;
 export const WING_H = 7.5;
 /** thickness of a wing's front wall, the one with the doorway */
 export const FRONT = 0.8;
@@ -29,7 +30,7 @@ export const BAY = 5; // length of wall per exhibit
 /** how close the visitor may come to the walls (labels, feature panels, the arch's pillars) */
 export const WALL_CLEAR = 0.5;
 /** metres of floor per year of the timeline, where exhibits leave it free to */
-export const YEAR_M = 0.62;
+export const YEAR_M = 0.75;
 export const TIME_START = 2006;
 export const TIME_END = 2046;
 /** the arch stands between 2026 and 2027 */
@@ -70,6 +71,17 @@ export interface BayPlan {
   matrix: THREE.Matrix4;
 }
 
+export interface PropPlan extends PropItem {
+  side: 1 | -1;
+  /** local x and z of the plinth's centre */
+  x: number;
+  z: number;
+}
+
+/** a plinth for a period object: its radius, and how far its centre stands from the wall */
+export const PROP_R = 0.36;
+export const PROP_INSET = 0.75;
+
 export interface Segment {
   era: Era;
   zStart: number;
@@ -94,6 +106,8 @@ export interface WingPlan {
   timeline: { year: number; z: number }[];
   /** benches (local x, z, rotation) */
   benches: { x: number; z: number; ry: number }[];
+  /** period objects on plinths against the walls, in the stretches the exhibits leave free */
+  props: PropPlan[];
 }
 
 export interface MuseumPlan {
@@ -131,6 +145,39 @@ export function zOfYearIn(w: Pick<WingPlan, "timeline">, year: number): number {
     if (a && b && year <= b.year) return a.z + ((b.z - a.z) * (year - a.year)) / (b.year - a.year || 1);
   }
   return last.z;
+}
+
+/**
+ * The room's period objects, one per free stretch of wall in the archives part (they are objects of
+ * those years), the longest stretches first, alternating walls when it can.
+ */
+function placeProps(room: RoomId, bays: BayPlan[], arch: number | null, endZ: number): PropPlan[] {
+  const items = PROPS[room] ?? [];
+  const from = -FRONT - 0.6;
+  const to = arch !== null ? arch + 1.2 : endZ + 2.2;
+  const gaps: { side: 1 | -1; a: number; b: number }[] = [];
+  for (const side of [1, -1] as const) {
+    // what already stands against this wall: its bays (frame or panel to label), the introduction
+    const taken = bays
+      .filter((b) => b.side === side)
+      .map((b) => {
+        const ends = [b.z - 2.1 * side, b.z + 2.15 * side];
+        return { hi: Math.max(...ends) + 0.3, lo: Math.min(...ends) - 0.3 };
+      });
+    if (side === -1) taken.push({ hi: INTRO_Z + INTRO_HALF + 0.3, lo: INTRO_Z - INTRO_HALF - 0.3 });
+    taken.sort((p, q) => q.hi - p.hi);
+    let top = from;
+    for (const t of taken) {
+      if (t.hi < top) gaps.push({ side, a: top, b: Math.max(t.hi, to) });
+      top = Math.min(top, t.lo);
+    }
+    gaps.push({ side, a: top, b: to });
+  }
+  const free = gaps.filter((g) => g.a - g.b >= 1.4).sort((p, q) => q.a - q.b - (p.a - p.b));
+  return items.slice(0, free.length).map((item, i) => {
+    const g = free[i] as (typeof free)[number];
+    return { ...item, side: g.side, x: g.side * (WING_HALF - PROP_INSET), z: (g.a + g.b) / 2 };
+  });
 }
 
 /** Builds the museum from the rooms (in the order of rooms.json) and their exhibits. */
@@ -188,8 +235,9 @@ export function museumPlan(roomIds: RoomId[], exhibits: Exhibit[]): MuseumPlan {
           ];
     // one bench at the end of the walk, facing back down the timeline is the visitor's reward
     const benches = [{ x: 0, z: endZ + 1.3, ry: Math.PI }];
+    const props = placeProps(room, bays, arch, endZ);
 
-    return { index, room, angle, matrix, yaw: -angle, bays, segments, arch, endZ, timeline, benches };
+    return { index, room, angle, matrix, yaw: -angle, bays, segments, arch, endZ, timeline, benches, props };
   });
   return { wings, bays: wings.flatMap((w) => w.bays) };
 }
@@ -238,6 +286,7 @@ export function isWalkable(plan: MuseumPlan, x: number, z: number): boolean {
       const vx = b.side * (WING_HALF - VITRINE_Z);
       if (Math.hypot(l.x - vx, l.z - b.at) < VITRINE_R) return false;
     }
+    for (const p of w.props) if (Math.hypot(l.x - p.x, l.z - p.z) < PROP_R + 0.35) return false;
     for (const b of w.benches) {
       const along = Math.abs(Math.cos(b.ry)) > 0.5; // bench length across the wing (x) or along it (z)
       const dx = Math.abs(l.x - b.x);

@@ -11,7 +11,8 @@ import { getRoom } from "../../../lib/rooms";
 import { ARCH_PILLAR, DOOR_H, DOOR_W, FRONT, INTRO_HALF, INTRO_Z, WING_H, WING_HALF, type Segment, type WingPlan } from "../../../three/museumPlan";
 import { tiledBox, tiledPlane } from "../../../three/tiling";
 import { DecorModel } from "./Decor";
-import { blocker, useFinish, useTrim } from "./finishes";
+import { blocker, useFinish, useTrim, useWallFinish } from "./finishes";
+import { Props } from "./Props";
 import { Timeline } from "./Timeline";
 
 const W = WING_HALF * 2;
@@ -118,7 +119,7 @@ function Part({ wing, seg, onFloor }: { wing: WingPlan; seg: Segment; onFloor: F
   const mid = (seg.zStart + seg.zEnd) / 2;
   // glossy enough to mirror the room, never so glossy that a spotlight burns a white hole in it
   const floor = useFinish(t.floor, { roughness: Math.max(0.62, 1 - t.floorMirror * 0.45), flatRoughness: true });
-  const wall = useFinish(t.wall);
+  const wall = useWallFinish(t.wall);
   const trim = useTrim(t.trim);
   const geo = useMemo(
     () => ({
@@ -173,7 +174,7 @@ function Part({ wing, seg, onFloor }: { wing: WingPlan; seg: Segment; onFloor: F
 }
 
 function Dado({ geo, t, finish, side, mid, length, trim }: { geo: THREE.BufferGeometry; t: EraTokens; finish: NonNullable<EraTokens["dado"]>; side: number; mid: number; length: number; trim: THREE.Material }) {
-  const dado = useFinish(finish);
+  const dado = useWallFinish(finish);
   const h = t.dadoHeight ?? 1.1;
   return (
     <>
@@ -187,46 +188,63 @@ function Dado({ geo, t, finish, side, mid, length, trim }: { geo: THREE.BufferGe
 
 /* ------------------------------------------------------------------ doorway, introduction, arch, end */
 
+/** the stone jambs and soffit line the opening; the wing's own wall stops behind them */
+const JAMB = 0.3;
+/** the jambs stand proud of the opening by this much, so that no two faces ever share a plane */
+const PROUD = 0.02;
+/** the front wall is set back from the rotunda's drum (which meets it at z = 0 on the axis) */
+const SET_BACK = 0.05;
+
 function Doorway({ wing }: { wing: WingPlan }) {
   const first = THEMES[wing.room][wing.segments[0]?.era ?? "archives"];
-  const wall = useFinish(first.wall);
-  const stone = useFinish(ROTUNDA.wall);
+  const wall = useWallFinish(first.wall);
+  // matte: the stone's glossy flecks mirrored the studio light as white speckles
+  const stone = useFinish(ROTUNDA.wall, { roughness: 0.75, flatRoughness: true });
   const trim = useTrim(ROTUNDA.trim);
   const room = getRoom(wing.room);
-  const side = (WING_HALF - DOOR_W / 2) / 2 + DOOR_W / 2;
+  const inner = DOOR_W / 2 - PROUD; // the opening's edge
+  const wallFrom = DOOR_W / 2 + JAMB - 0.1; // the wall starts inside the jamb
+  const front = -SET_BACK;
+  const back = -FRONT;
+  const depth = front - back;
+  // the jamb runs from just inside the rotunda to just past the wing's side of the wall
+  const jambFront = 0.45;
+  const jambBack = back - 0.05;
+  const jambDepth = jambFront - jambBack;
+  const jambZ = (jambFront + jambBack) / 2;
   const geo = useMemo(
     () => ({
-      side: tiledBox(WING_HALF - DOOR_W / 2, WING_H, FRONT, first.wall.tile),
-      top: tiledBox(DOOR_W, WING_H - DOOR_H, FRONT, first.wall.tile),
-      jamb: tiledBox(0.3, DOOR_H, FRONT + 0.45, 3),
-      soffit: tiledBox(DOOR_W + 0.6, 0.3, FRONT + 0.45, 3),
+      side: tiledBox(WING_HALF - wallFrom, WING_H, depth, first.wall.tile),
+      top: tiledBox(wallFrom * 2, WING_H - DOOR_H - 0.3, depth, first.wall.tile),
+      jamb: tiledBox(JAMB, DOOR_H, jambDepth, 3),
+      soffit: tiledBox(DOOR_W + JAMB * 2, 0.32, jambDepth, 3),
     }),
-    [first.wall.tile],
+    [first.wall.tile, wallFrom, depth, jambDepth],
   );
   const band = THEMES[wing.room].band;
   return (
     <group>
       {[-1, 1].map((s) => (
         <group key={s}>
-          <mesh geometry={geo.side} material={wall} position={[s * side, WING_H / 2, -FRONT / 2]} {...blocker} />
-          <mesh geometry={geo.jamb} material={stone} position={[s * (DOOR_W / 2 + 0.15), DOOR_H / 2, -FRONT / 2 + 0.22]} {...blocker} />
-          {/* architrave, on both faces */}
-          {[0.24, -FRONT - 0.03].map((z) => (
-            <mesh key={z} material={trim} position={[s * (DOOR_W / 2 + 0.06), DOOR_H / 2, z]}>
+          <mesh geometry={geo.side} material={wall} position={[(s * (WING_HALF + wallFrom)) / 2, WING_H / 2, (front + back) / 2]} {...blocker} />
+          <mesh geometry={geo.jamb} material={stone} position={[s * (inner + JAMB / 2), DOOR_H / 2, jambZ]} {...blocker} />
+          {/* architrave, on both faces of the jamb */}
+          {[jambFront + 0.03, jambBack - 0.03].map((z) => (
+            <mesh key={z} material={trim} position={[s * (inner + 0.06), DOOR_H / 2, z]}>
               <boxGeometry args={[0.12, DOOR_H, 0.06]} />
             </mesh>
           ))}
           {/* the theme's colour runs up the doorway */}
-          <mesh position={[s * (DOOR_W / 2 + 0.001), DOOR_H / 2, -FRONT / 2 + 0.22]} rotation={[0, (s * Math.PI) / 2, 0]}>
+          <mesh position={[s * (inner - 0.004), DOOR_H / 2, jambZ]} rotation={[0, (-s * Math.PI) / 2, 0]}>
             <planeGeometry args={[0.12, DOOR_H - 0.3]} />
             <meshBasicMaterial color={band} toneMapped={false} />
           </mesh>
         </group>
       ))}
-      <mesh geometry={geo.top} material={wall} position={[0, (WING_H + DOOR_H) / 2, -FRONT / 2]} {...blocker} />
-      <mesh geometry={geo.soffit} material={stone} position={[0, DOOR_H + 0.15, -FRONT / 2 + 0.22]} />
-      {[0.24, -FRONT - 0.03].map((z) => (
-        <mesh key={z} material={trim} position={[0, DOOR_H + 0.06, z]}>
+      <mesh geometry={geo.top} material={wall} position={[0, (WING_H + DOOR_H + 0.3) / 2, (front + back) / 2]} {...blocker} />
+      <mesh geometry={geo.soffit} material={stone} position={[0, DOOR_H - PROUD + 0.16, jambZ]} />
+      {[jambFront + 0.03, jambBack - 0.03].map((z) => (
+        <mesh key={z} material={trim} position={[0, DOOR_H + 0.04, z]}>
           <boxGeometry args={[DOOR_W + 0.24, 0.12, 0.06]} />
         </mesh>
       ))}
@@ -283,7 +301,8 @@ function Introduction({ wing }: { wing: WingPlan }) {
 function Arch({ wing, z }: { wing: WingPlan; z: number }) {
   const past = THEMES[wing.room].archives;
   const future = THEMES[wing.room].future;
-  const stone = useFinish(ROTUNDA.wall);
+  // matte: the stone's glossy flecks mirrored the studio light as white speckles
+  const stone = useFinish(ROTUNDA.wall, { roughness: 0.75, flatRoughness: true });
   const pastTrim = useTrim(past.trim);
   const futureTrim = useTrim(future.trim);
   const x = WING_HALF - ARCH_PILLAR / 2;
@@ -332,7 +351,7 @@ function Arch({ wing, z }: { wing: WingPlan; z: number }) {
 function EndWall({ wing }: { wing: WingPlan }) {
   const last = wing.segments[wing.segments.length - 1];
   const t = THEMES[wing.room][last?.era ?? "archives"];
-  const wall = useFinish(t.wall);
+  const wall = useWallFinish(t.wall);
   const trim = useTrim(t.trim);
   const room = getRoom(wing.room);
   const geo = useMemo(() => tiledPlane(W, WING_H, t.wall.tile), [t.wall.tile]);
@@ -379,6 +398,9 @@ export function Wing({ wing, onFloor }: { wing: WingPlan; onFloor: FloorHandlers
       <Introduction wing={wing} />
       <Suspense fallback={null}>
         <Timeline wing={wing} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Props wing={wing} />
       </Suspense>
       {wing.arch !== null && (
         <Suspense fallback={null}>

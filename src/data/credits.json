@@ -428,5 +428,205 @@
     "url": "https://polyhaven.com/a/brass_vase_01",
     "file": "/models/decor/brass_vase_01.glb",
     "usedFor": "Vitrine décorative de la rotonde"
+  },
+  {
+    "kind": "model",
+    "title": "Seedling Tray 01",
+    "author": "Satyaki Mandal",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/seeding_tray_01",
+    "file": "/models/props/seeding_tray_01.glb",
+    "usedFor": "Objet d'époque, Climat : plateau de semis"
+  },
+  {
+    "kind": "model",
+    "title": "Lightbulb Led",
+    "author": "Josh Dean",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/lightbulb_led",
+    "file": "/models/props/lightbulb_led.glb",
+    "usedFor": "Objet d'époque, Climat : ampoule LED"
+  },
+  {
+    "kind": "model",
+    "title": "Watering Can Metal 01",
+    "author": "Charles Nderitu",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/watering_can_metal_01",
+    "file": "/models/props/watering_can_metal_01.glb",
+    "usedFor": "Objet d'époque, Climat : arrosoir"
+  },
+  {
+    "kind": "model",
+    "title": "Vintage Microscope",
+    "author": "Luis José Fernández Rodríguez",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/vintage_microscope",
+    "file": "/models/props/vintage_microscope.glb",
+    "usedFor": "Objet d'époque, Santé : microscope"
+  },
+  {
+    "kind": "model",
+    "title": "Chemistry Set",
+    "author": "Jiří Ptáček",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/chemistry_set",
+    "file": "/models/props/chemistry_set.glb",
+    "usedFor": "Objet d'époque, Santé : nécessaire de chimie"
+  },
+  {
+    "kind": "model",
+    "title": "Medical Box",
+    "author": "Ulan Cabanilla",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/medical_box",
+    "file": "/models/props/medical_box.glb",
+    "usedFor": "Objet d'époque, Santé : trousse de soins"
+  },
+  {
+    "kind": "model",
+    "title": "Vintage Spacecraft Instrument",
+    "author": "Michał Wiśniewski",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/vintage_spacecraft_instrument",
+    "file": "/models/props/vintage_spacecraft_instrument.glb",
+    "usedFor": "Objet d'époque, Espace : instrument de bord"
+  },
+  {
+    "kind": "model",
+    "title": "Seadogs Compass",
+    "author": "Benny Weimer",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/seadogs_compass",
+    "file": "/models/props/seadogs_compass.glb",
+    "usedFor": "Objet d'époque, Espace : compas de marine"
+  },
+  {
+    "kind": "model",
+    "title": "Vintage Binoculars",
+    "author": "Luke",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/vintage_binocular",
+    "file": "/models/props/vintage_binocular.glb",
+    "usedFor": "Objet d'époque, Espace : jumelles"
+  },
+  {
+    "kind": "model",
+    "title": "Wheelchair 01",
+    "author": "Garreth Dean",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/wheelchair_01",
+    "file": "/models/props/wheelchair_01.glb",
+    "usedFor": "Objet d'époque, Société : fauteuil roulant"
+  },
+  {
+    "kind": "model",
+    "title": "Vintage Radio Transceiver",
+    "author": "Mateusz Sadek",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/vintage_radio_transceiver",
+    "file": "/models/props/vintage_radio_transceiver.glb",
+    "usedFor": "Objet d'époque, Société : poste radio"
+  },
+  {
+    "kind": "model",
+    "title": "Portable Cassette Player",
+    "author": "Mateusz Sadek",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/portable_cassette_player",
+    "file": "/models/props/portable_cassette_player.glb",
+    "usedFor": "Objet d'époque, Société : baladeur à cassettes"
+  },
+  {
+    "kind": "model",
+    "title": "Retro Multimeter",
+    "author": "elli moeller",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/retro_multimeter",
+    "file": "/models/props/retro_multimeter.glb",
+    "usedFor": "Objet d'époque, Inventions : multimètre"
+  },
+  {
+    "kind": "model",
+    "title": "Vintage Hand Drill",
+    "author": "Yann Kervran, Benjamin McDonnell",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/vintage_hand_drill",
+    "file": "/models/props/vintage_hand_drill.glb",
+    "usedFor": "Objet d'époque, Inventions : chignole"
+  },
+  {
+    "kind": "model",
+    "title": "Vintage Video Camera",
+    "author": "James Ray Cock, Jenelle van Heerden",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/vintage_video_camera",
+    "file": "/models/props/vintage_video_camera.glb",
+    "usedFor": "Objet d'époque, Inventions : caméra vidéo"
+  },
+  {
+    "kind": "model",
+    "title": "Solar Impulse",
+    "author": "manilov.ap",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/solar-impulse-71a2d0dec7484149849938c9f7de3ead",
+    "file": "/models/exhibits/solar-impulse-2010.glb",
+    "usedFor": "Objet exposé : solar-impulse-2010"
+  },
+  {
+    "kind": "model",
+    "title": "Mosquito in amber",
+    "author": "Loïc Norgeot",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/mosquito-in-amber-53a61d58c09b4d2ab30e269aa3e22078",
+    "file": "/models/exhibits/fin-du-paludisme-2040.glb",
+    "usedFor": "Objet exposé : fin-du-paludisme-2040"
+  },
+  {
+    "kind": "model",
+    "title": "ESA Rosetta: Comet and Philae's landing site",
+    "author": "Steren",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/esa-rosetta-comet-and-philaes-landing-site-464c6be099f046bc9716a587c06a81b6",
+    "file": "/models/exhibits/rosetta-philae-2014.glb",
+    "usedFor": "Objet exposé : rosetta-philae-2014"
+  },
+  {
+    "kind": "model",
+    "title": "Classic Bicycle | LowPoly | Game ready",
+    "author": "by__Rx",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/classic-bicycle-lowpoly-game-ready-da6507928c0c4a5c8776008cdb9f747e",
+    "file": "/models/exhibits/velo-libre-service-2007.glb",
+    "usedFor": "Objet exposé : velo-libre-service-2007"
+  },
+  {
+    "kind": "model",
+    "title": "Mushroom Village - House",
+    "author": "Ergoni",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/mushroom-village-house-4597d460ff1d4ed795563293f83d39a8",
+    "file": "/models/exhibits/maison-champignon-2043.glb",
+    "usedFor": "Objet exposé : maison-champignon-2043"
   }
 ]
