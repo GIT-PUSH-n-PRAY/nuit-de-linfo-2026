@@ -1,0 +1,19 @@
+{
+  "id": "webb-2022",
+  "title": "Les premières images du télescope James Webb",
+  "year": 2022,
+  "room": "espace",
+  "inventor": "NASA, ESA et l'Agence spatiale canadienne",
+  "summary": "Un miroir doré de 6,5 mètres, déplié dans l'espace, montre des galaxies vieilles de plus de 13 milliards d'années.",
+  "story": "Le télescope James Webb décolle de Guyane le 25 décembre 2021, plié comme un origami dans la coiffe d'une fusée Ariane 5. Pendant un mois, il doit se déplier seul, à 1,5 million de kilomètres de la Terre : un pare-soleil grand comme un court de tennis, puis dix-huit miroirs hexagonaux recouverts d'or. Des centaines d'étapes, et aucune ne peut échouer. Tout fonctionne. Le 12 juillet 2022, les premières images sont publiées. On y voit des milliers de galaxies dans un minuscule bout de ciel, dont certaines lumières sont parties il y a plus de 13 milliards d'années. Webb regarde en infrarouge, à travers la poussière, là où naissent les étoiles.",
+  "image": "/media/webb-2022.webp",
+  "imageAlt": "La maquette d'un télescope spatial au grand miroir fait d'hexagones dorés, au-dessus d'un bouclier solaire argenté en plusieurs couches.",
+  "tags": [
+    "astronomie",
+    "télescope",
+    "europe",
+    "exploration"
+  ],
+  "real": true,
+  "hallSlot": "espace-2"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "organes-imprimes-2034",
+  "title": "Le premier rein imprimé",
+  "year": 2034,
+  "room": "sante",
+  "inventor": "Hôpital universitaire de Nantes et l'équipe BioPrint",
+  "summary": "Une imprimante à cellules fabrique un rein compatible à partir des propres cellules du patient : fini les listes d'attente.",
+  "story": "En 2034, Léa, dix-neuf ans, attend un rein depuis quatre ans. Les médecins prélèvent quelques-unes de ses cellules, les multiplient, puis une imprimante biologique les dépose couche après couche sur une structure qui se dissout ensuite. Trois semaines plus tard, le rein est prêt. Comme il est fait de ses propres cellules, son corps ne le rejette pas, et Léa n'aura pas besoin de médicaments antirejet à vie. Dans les dix années qui suivent, les listes d'attente pour les greffes de rein fondent dans les pays qui adoptent la technique. Léa est devenue infirmière dans le service qui l'a soignée.",
+  "image": "/media/organes-imprimes-2034.webp",
+  "imageAlt": "Un rein rose translucide imprimé en 3D dans un bocal stérile, à côté de la buse fine d'une bio-imprimante.",
+  "tags": [
+    "greffe",
+    "impression 3d",
+    "médecine",
+    "biologie"
+  ],
+  "real": false,
+  "hallSlot": "sante-3"
+}

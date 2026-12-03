@@ -1,0 +1,20 @@
+{
+  "id": "vaccins-arnm-2020",
+  "title": "Les vaccins à ARN messager",
+  "year": 2020,
+  "room": "sante",
+  "inventor": "Katalin Karikó, Drew Weissman et des milliers de chercheurs",
+  "summary": "Une technologie longtemps ignorée permet de créer un vaccin contre la Covid-19 en moins d'un an.",
+  "story": "Pendant des années, Katalin Karikó a eu du mal à faire financer ses recherches sur l'ARN messager. Avec l'immunologiste Drew Weissman, elle trouve en 2005 comment modifier cette molécule pour qu'elle ne déclenche pas d'inflammation. Quinze ans plus tard, quand la pandémie de Covid-19 frappe, cette découverte discrète change tout. Le principe : au lieu d'injecter un morceau de virus, on donne aux cellules la recette pour fabriquer elles-mêmes une protéine inoffensive du virus. Le système immunitaire apprend à la reconnaître. Les premiers vaccins sont autorisés en décembre 2020, moins d'un an après l'identification du virus. Karikó et Weissman reçoivent le prix Nobel de médecine en 2023.",
+  "image": "/media/vaccins-arnm-2020.webp",
+  "imageAlt": "Un petit flacon de vaccin à bouchon bleu, exposé seul sous une cloche de verre.",
+  "tags": [
+    "vaccin",
+    "pandémie",
+    "prix nobel",
+    "femmes scientifiques",
+    "biologie"
+  ],
+  "real": true,
+  "hallSlot": "sante-2"
+}

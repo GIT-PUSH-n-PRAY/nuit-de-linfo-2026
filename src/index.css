@@ -1,0 +1,301 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
+
+/* ------------------------------------------------------------------
+   Tokens
+   Nuit (midnight) + Lune (moon yellow) come from the Nuit de l'Info's
+   own identity; Mur is the cool grey of a gallery wall; Cartel is the
+   white of a museum label.
+   `static`: emit every variable even if no utility class uses it, because
+   room colours are referenced at runtime as var(--color-<roomId>).
+   ------------------------------------------------------------------ */
+@theme static {
+  --color-nuit: #121a3a;
+  --color-nuit-2: #1e2752;
+  --color-lune: #f2d45c;
+  --color-lune-pale: #fbefb8;
+  --color-mur: #e9ecf4;
+  --color-cartel: #ffffff;
+  --color-encre: #1b2036;
+  --color-gris: #4a5170;
+
+  --color-climat: #1f6b4f;
+  --color-sante: #a3324f;
+  --color-espace: #2a4fa8;
+  --color-societe: #8a4b0f;
+  --color-inventions: #6a36a0;
+
+  --font-display: "Bricolage Grotesque Variable", "Trebuchet MS", sans-serif;
+  --font-body: "Atkinson Hyperlegible Next Variable", "Verdana", sans-serif;
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+html {
+  font-size: 100%;
+  background: var(--color-mur);
+  color: var(--color-encre);
+  font-family: var(--font-body);
+  -webkit-text-size-adjust: 100%;
+}
+html[data-text-size="1"] { font-size: 112.5%; }
+html[data-text-size="2"] { font-size: 125%; }
+html[data-text-size="3"] { font-size: 150%; }
+
+body {
+  min-height: 100dvh;
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p { text-wrap: pretty; }
+
+::selection { background: var(--color-lune); color: var(--color-nuit); }
+
+/* Visible focus everywhere: a double ring that reads on light and dark backgrounds */
+:focus-visible {
+  outline: 3px solid var(--color-nuit);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--color-lune);
+  border-radius: 2px;
+}
+h1:focus { outline: none; }
+h1:focus-visible { outline: none; box-shadow: none; }
+
+.on-dark :focus-visible {
+  outline-color: var(--color-lune);
+  box-shadow: 0 0 0 6px var(--color-nuit);
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------
+   Buttons
+   ------------------------------------------------------------------ */
+@layer components {
+  .btn-primary,
+  .btn-secondary,
+  .btn-moon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.15rem;
+    border-radius: 999px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--color-nuit); color: var(--color-cartel); }
+  .btn-primary:hover { background: var(--color-nuit-2); }
+  .btn-secondary { background: transparent; color: var(--color-nuit); border: 2px solid currentColor; }
+  .btn-secondary:hover { background: var(--color-cartel); }
+  .btn-moon { background: var(--color-lune); color: var(--color-nuit); font-size: 1.125rem; padding: 0.75rem 1.6rem; }
+  .btn-moon:hover { background: var(--color-lune-pale); }
+  :is(.btn-primary, .btn-secondary, .btn-moon):disabled,
+  :is(.btn-primary, .btn-secondary, .btn-moon)[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+}
+
+/* ------------------------------------------------------------------
+   Cartel: the museum wall label used for every exhibit card
+   ------------------------------------------------------------------ */
+.cartel {
+  background: var(--color-cartel);
+  border-left: 6px solid var(--room, var(--color-nuit));
+}
+
+/* ------------------------------------------------------------------
+   Fading memories
+   Unvisited exhibits: the IMAGE is blurred and glitches (never the text,
+   which keeps AA contrast). The glitch fires once every 6 s for 0.3 s,
+   two jumps only: well under WCAG 2.3.1's 3 flashes per second.
+   ------------------------------------------------------------------ */
+.memory {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.memory img,
+.memory .memory-fallback {
+  transition: filter 1.4s ease-out, transform 1.4s ease-out;
+}
+.memory.is-faded img,
+.memory.is-faded .memory-fallback {
+  filter: blur(10px) grayscale(0.7) contrast(0.85);
+  transform: scale(1.08);
+}
+.memory.is-faded::before,
+.memory.is-faded::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: glitch 6s steps(1, end) infinite;
+}
+.memory.is-faded::before {
+  background: linear-gradient(90deg, rgb(0 220 255 / 0.55), transparent 40%);
+  clip-path: inset(18% 0 62% 0);
+}
+.memory.is-faded::after {
+  background: linear-gradient(270deg, rgb(255 40 160 / 0.5), transparent 45%);
+  clip-path: inset(58% 0 24% 0);
+  animation-delay: 0.15s;
+}
+@keyframes glitch {
+  0%, 95% { opacity: 0; transform: translateX(0); }
+  95.5% { opacity: 1; transform: translateX(-6px); }
+  97.5% { opacity: 1; transform: translateX(8px); }
+  98% { opacity: 0; transform: translateX(0); }
+}
+
+/* Restoration moment: the image sharpens in once, on the exhibit page */
+.memory.is-restoring img,
+.memory.is-restoring .memory-fallback {
+  animation: restore 1.6s ease-out both;
+}
+@keyframes restore {
+  from { filter: blur(14px) grayscale(0.8); transform: scale(1.06); }
+  to { filter: none; transform: none; }
+}
+
+/* ------------------------------------------------------------------
+   Moon phase progress
+   ------------------------------------------------------------------ */
+.moon-lit { transition: d 0.8s ease; }
+
+/* ------------------------------------------------------------------
+   Timeline (frise)
+   ------------------------------------------------------------------ */
+.frise {
+  scroll-snap-type: y proximity;
+}
+.frise > li { scroll-snap-align: start; }
+@media (min-width: 64rem) {
+  .frise {
+    scroll-snap-type: x mandatory;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .frise > li { scroll-snap-align: center; }
+}
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.reveal.is-in { opacity: 1; transform: none; }
+
+/* ------------------------------------------------------------------
+   Accessible tour: large text
+   ------------------------------------------------------------------ */
+.tour-accessible { font-size: 1.2rem; line-height: 1.75; }
+.tour-accessible h1 { font-size: 2.6rem; }
+.tour-accessible .memory img,
+.tour-accessible .memory .memory-fallback { animation: none; transition: none; }
+
+/* ------------------------------------------------------------------
+   Visitor settings (A11yToolbar)
+   ------------------------------------------------------------------ */
+html.easy-reading body,
+html.easy-reading h1,
+html.easy-reading h2,
+html.easy-reading h3 {
+  font-family: var(--font-body);
+  letter-spacing: 0.04em;
+  word-spacing: 0.16em;
+  font-style: normal;
+}
+html.easy-reading p,
+html.easy-reading li { line-height: 1.9; max-width: 65ch; text-align: left; }
+
+html.contrast-high {
+  --color-mur: #ffffff;
+  --color-encre: #000000;
+  --color-gris: #000000;
+  --color-nuit: #000000;
+  --color-nuit-2: #000000;
+  --color-lune: #ffe600;
+  --color-climat: #000000;
+  --color-sante: #000000;
+  --color-espace: #000000;
+  --color-societe: #000000;
+  --color-inventions: #000000;
+}
+html.contrast-high .cartel { border: 2px solid #000; border-left-width: 6px; }
+html.contrast-high a:not([class*="bg-"]) { text-decoration: underline; }
+
+/* Reduced motion: system setting or the museum's own toggle */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .memory.is-faded::before, .memory.is-faded::after { display: none; }
+  .reveal { opacity: 1; transform: none; }
+}
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html.reduce-motion .memory.is-faded::before,
+html.reduce-motion .memory.is-faded::after { display: none; }
+html.reduce-motion .reveal { opacity: 1; transform: none; }
+
+/* ------------------------------------------------------------------
+   Page transitions (View Transitions API, via React Router `viewTransition`)
+   The page crossfades and lifts slightly; exhibit images and years that
+   exist on both pages morph from one place to the other.
+   ------------------------------------------------------------------ */
+::view-transition-old(root) { animation: vt-out 0.2s ease-in both; }
+::view-transition-new(root) { animation: vt-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Faded cards sharpen a little on hover/focus: a hint that opening them restores the memory */
+.group:hover .memory.is-faded img,
+.group:focus-within .memory.is-faded img,
+.group:hover .memory.is-faded .memory-fallback,
+.group:focus-within .memory.is-faded .memory-fallback {
+  filter: blur(4px) grayscale(0.3);
+  transform: scale(1.03);
+}
+.group:hover .memory:not(.is-faded) img { transform: scale(1.03); }
+
+/* Moon glow each time a memory comes back */
+.moon-pulse { animation: moon-pulse 1.2s ease-out; }
+@keyframes moon-pulse {
+  0% { filter: drop-shadow(0 0 0 rgb(242 212 92 / 0)); transform: scale(1); }
+  30% { filter: drop-shadow(0 0 14px rgb(242 212 92 / 0.9)); transform: scale(1.15); }
+  100% { filter: drop-shadow(0 0 0 rgb(242 212 92 / 0)); transform: scale(1); }
+}
+
+/* Celebration dialog */
+dialog.celebration::backdrop { background: rgb(18 26 58 / 0.75); backdrop-filter: blur(4px); }
+dialog.celebration[open] { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px) scale(0.96); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+html.reduce-motion::view-transition-group(*),
+html.reduce-motion::view-transition-old(*),
+html.reduce-motion::view-transition-new(*) { animation: none !important; }

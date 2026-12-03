@@ -1,0 +1,19 @@
+{
+  "id": "fusion-2038",
+  "title": "La première centrale à fusion sur le réseau",
+  "year": 2038,
+  "room": "climat",
+  "inventor": "Consortium Soleil-sur-Terre",
+  "summary": "Un soleil miniature, confiné dans un anneau d'aimants, alimente pour la première fois une ville en électricité.",
+  "story": "On disait de la fusion qu'elle était « pour dans trente ans », et on le disait depuis soixante ans. En 2038, un consortium de laboratoires publics et de jeunes entreprises branche enfin un réacteur à fusion sur le réseau électrique. Le plasma, plus chaud que le cœur du Soleil, est tenu en l'air par des aimants supraconducteurs refroidis presque au zéro absolu. Pas de déchets à vie longue, pas de risque d'emballement : si quelque chose cloche, la réaction s'éteint d'elle-même. La première ville alimentée organise une fête la nuit de la mise en service. Toutes les lumières restent allumées jusqu'au matin, juste pour le plaisir.",
+  "image": "/media/fusion-2038.webp",
+  "imageAlt": "Sous une vitrine, la maquette d'un réacteur à fusion en forme d'anneau, au centre duquel brille un plasma violet.",
+  "tags": [
+    "énergie",
+    "fusion",
+    "électricité",
+    "physique"
+  ],
+  "real": false,
+  "hallSlot": "climat-3"
+}
