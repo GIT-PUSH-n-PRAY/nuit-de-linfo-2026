@@ -8,3 +8,6 @@ raw
 coverage
 coverage-artifacts
 test-results.json
+
+.vercel
+.env*
