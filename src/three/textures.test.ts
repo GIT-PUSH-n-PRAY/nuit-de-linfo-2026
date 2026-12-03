@@ -28,21 +28,20 @@ describe("getHaloTexture", () => {
 });
 
 describe("createMemoryMaterial", () => {
-  it("has calm defaults", () => {
+  it("starts as an opaque, fully restored memory", () => {
     const { material, uniforms } = createMemoryMaterial();
     expect(material).toBeInstanceOf(THREE.ShaderMaterial);
     expect(material.transparent).toBe(false);
     expect(material.side).toBe(THREE.DoubleSide);
-    expect(uniforms.uDisplace.value).toBe(0);
-    expect(uniforms.uShade.value).toBe(0);
+    expect(uniforms.uFaded.value).toBe(0);
+    expect(uniforms.uOpacity.value).toBe(1);
+    expect(uniforms.uHasMap.value).toBe(0);
     expect(uniforms.uTint.value.getHexString()).toBe("334155");
   });
 
-  it("takes relief, shading, tint and transparency options", () => {
-    const { material, uniforms } = createMemoryMaterial({ tint: "#ff0000", displace: 0.4, shade: 1, transparent: true });
+  it("takes a tint and transparency", () => {
+    const { material, uniforms } = createMemoryMaterial({ tint: "#ff0000", transparent: true });
     expect(material.transparent).toBe(true);
-    expect(uniforms.uDisplace.value).toBe(0.4);
-    expect(uniforms.uShade.value).toBe(1);
     expect(uniforms.uTint.value.getHexString()).toBe("ff0000");
   });
 
@@ -62,7 +61,7 @@ describe("loadTexture", () => {
     const load = fakeLoader();
     const texture = await loadTexture("/media/a.webp");
     expect(texture?.colorSpace).toBe(THREE.SRGBColorSpace);
-    expect(texture?.anisotropy).toBe(4);
+    expect(texture?.anisotropy).toBeGreaterThan(1); // sharp at grazing angles (exact value is tuning)
     expect(await loadTexture("/media/a.webp")).toBe(texture);
     expect(load).toHaveBeenCalledOnce();
   });
