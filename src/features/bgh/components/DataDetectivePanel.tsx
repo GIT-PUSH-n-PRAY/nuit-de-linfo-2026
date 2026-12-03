@@ -18,6 +18,11 @@ const timeFormat = new Intl.DateTimeFormat("fr-FR", {
   timeStyle: "medium",
 });
 
+function formatDateSafe(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : timeFormat.format(d);
+}
+
 function formatPts(score: number): string {
   return `${score.toFixed(2).replace(".", ",")} pts`;
 }
@@ -27,36 +32,36 @@ export function RelatedTrustBadge({ exhibit }: { exhibit: Exhibit }) {
 
   if (activeDecision?.status === "accepted") {
     return (
-      <a
-        href="#data-detective"
+      <Link
+        to="#data-detective"
         className="inline-flex items-center gap-2 rounded-full border border-climat px-3 py-1.5 font-mono text-xs font-semibold text-ink hover:border-accent"
       >
         <span aria-hidden="true">✓</span>
         <span>Correction validée ({report.scenarioShortLabel})</span>
-      </a>
+      </Link>
     );
   }
 
   if (activeDecision?.status === "flagged") {
     return (
-      <a
-        href="#data-detective"
+      <Link
+        to="#data-detective"
         className="inline-flex items-center gap-2 rounded-full border border-gold px-3 py-1.5 font-mono text-xs font-semibold text-ink hover:border-accent"
       >
         <span aria-hidden="true">⚠</span>
         <span>Anomalie à vérifier ({report.scenarioShortLabel})</span>
-      </a>
+      </Link>
     );
   }
 
   return (
-    <a
-      href="#data-detective"
+    <Link
+      to="#data-detective"
       className="inline-flex items-center gap-2 rounded-full border border-gold px-3 py-1.5 font-mono text-xs font-semibold text-ink hover:border-accent"
     >
       <span aria-hidden="true">🔍</span>
       <span>Anomalie détectée — Peut-on s'y fier ?</span>
-    </a>
+    </Link>
   );
 }
 
@@ -80,6 +85,13 @@ export function DataDetectivePanel({
   const [open, setOpen] = useState(
     () => defaultOpen || location.hash === "#data-detective",
   );
+  const [prevLocationKey, setPrevLocationKey] = useState(location.key);
+  if (location.key !== prevLocationKey) {
+    setPrevLocationKey(location.key);
+    if (location.hash === "#data-detective") {
+      setOpen(true);
+    }
+  }
   const [motif, setMotif] = useState("");
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -373,7 +385,7 @@ export function DataDetectivePanel({
                 </p>
                 <p className="mt-1 text-muted">
                   Motif : « {activeDecision.motif} » ·{" "}
-                  {timeFormat.format(new Date(activeDecision.createdAt))}
+                  {formatDateSafe(activeDecision.createdAt)}
                 </p>
               </div>
             )}
@@ -463,7 +475,7 @@ export function DataDetectivePanel({
                           — {entry.scenarioTitle}
                         </span>
                         <span className="text-muted">
-                          {timeFormat.format(new Date(entry.createdAt))}
+                          {formatDateSafe(entry.createdAt)}
                         </span>
                       </div>
                       <p className="text-sm text-ink">Motif : « {entry.motif} »</p>

@@ -9,6 +9,11 @@ const dateTimeFormat = new Intl.DateTimeFormat("fr-FR", {
   timeStyle: "medium",
 });
 
+function formatDateSafe(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : dateTimeFormat.format(d);
+}
+
 export function DataDetectivePage() {
   const { history } = useAuditState();
   const [selectedExhibitId, setSelectedExhibitId] = useState("crispr-2012");
@@ -188,7 +193,7 @@ export function DataDetectivePage() {
                     </span>
                   </div>
                   <span className="font-mono text-xs text-muted">
-                    {dateTimeFormat.format(new Date(record.createdAt))}
+                    {formatDateSafe(record.createdAt)}
                   </span>
                 </div>
 

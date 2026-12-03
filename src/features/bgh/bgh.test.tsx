@@ -221,3 +221,51 @@ describe("Dedicated /data-detective console & accessibility", () => {
     expect(results.violations).toEqual([]);
   });
 });
+
+describe("Final review regression guards", () => {
+  beforeEach(() => {
+    decisionStore.resetAll();
+  });
+
+  it("rejects schema-mismatched localStorage payload with unparseable createdAt date", () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        scenariosByExhibit: {},
+        activeByKey: {},
+        history: [
+          {
+            id: "bad-date-1",
+            exhibitId: "crispr-2012",
+            exhibitTitle: "CRISPR-Cas9",
+            scenarioId: "duplicate",
+            scenarioTitle: "Doublon",
+            status: "accepted",
+            motif: "Test",
+            createdAt: "not-a-valid-date",
+            initialSummary: "avant",
+            correctedSummary: "apres",
+          },
+        ],
+      }),
+    );
+
+    decisionStore.reloadFromStorage();
+    expect(decisionStore.getState().history).toEqual([]);
+  });
+
+  it("auto-expands DataDetectivePanel when clicking RelatedTrustBadge on /expo/crispr-2012", async () => {
+    const { user } = renderRoute("/expo/crispr-2012");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /CRISPR-Cas9/i }),
+    ).toBeInTheDocument();
+
+    expect(screen.queryByText(/Score\(A, B\) = \+2/i)).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("link", { name: /Anomalie détectée — Peut-on s'y fier/i }),
+    );
+
+    expect(screen.getByText(/Score\(A, B\) = \+2/i)).toBeInTheDocument();
+  });
+});

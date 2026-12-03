@@ -54,7 +54,10 @@ export const DecisionRecordSchema = z.object({
   scenarioTitle: z.string().min(1),
   status: DecisionStatusSchema,
   motif: z.string().min(1),
-  createdAt: z.string().min(1),
+  createdAt: z
+    .string()
+    .min(1)
+    .refine((v) => !Number.isNaN(Date.parse(v)), "Invalid ISO date"),
   initialSummary: z.string().min(1),
   correctedSummary: z.string().min(1),
 });
