@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { NavLink, type RouteObject } from "react-router";
+import { NavLink } from "react-router";
 import type { Exhibit } from "../lib/types";
 import { DataDetectivePanel } from "../features/bgh/components/DataDetectivePanel";
 import { useAuditState } from "../features/bgh/decisionStore";
@@ -28,5 +28,3 @@ export function DefiNavSlot(): ReactNode {
 export function DefiExhibitSlot({ exhibit }: { exhibit: Exhibit }): ReactNode {
   return <DataDetectivePanel exhibit={exhibit} headingLevel={3} />;
 }
-
-export const defiRoutes: RouteObject[] = [];

@@ -7,4 +7,5 @@
  *
  * Défi BGH Experts & Conseils — Data Detective : peut-on faire confiance à ce résultat ?
  */
-export { DefiExhibitSlot, DefiNavSlot, defiRoutes } from "./bgh";
+export { DefiExhibitSlot, DefiNavSlot } from "./bgh";
+export { defiRoutes } from "./routes";

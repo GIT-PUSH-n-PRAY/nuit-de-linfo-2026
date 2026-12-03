@@ -156,8 +156,7 @@ export const decisionStore = {
   replay(exhibitId: string, scenarioId?: AnomalyKind): void {
     const sc = scenarioId ?? this.getScenario(exhibitId);
     const key = makeDecisionKey(exhibitId, sc);
-    const nextActive = { ...currentState.activeByKey };
-    delete nextActive[key];
+    const { [key]: _removed, ...nextActive } = currentState.activeByKey;
     commit({
       ...currentState,
       scenariosByExhibit: {

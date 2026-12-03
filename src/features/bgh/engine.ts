@@ -100,6 +100,17 @@ function formatPts(n: number): string {
   return `${n.toFixed(2).replace(".", ",")} pts`;
 }
 
+function pickCandidateOrThrow(
+  list: ScoredCandidate[],
+  index: number,
+): ScoredCandidate {
+  const found = list[index] ?? list[0];
+  if (!found) {
+    throw new Error("Insufficient exhibits in catalog to build audit report.");
+  }
+  return found;
+}
+
 export function buildAuditReport(
   exhibit: Exhibit,
   scenarioId: AnomalyKind = "duplicate",
@@ -115,11 +126,11 @@ export function buildAuditReport(
 
   const cleanSorted = scoreCandidates(exhibit, baselineInputs, "clean");
 
-  let affected = cleanSorted[0]!;
-  let fieldLabel = "";
-  let rawValueLabel = "";
-  let cleanValueLabel = "";
-  let anomalySummary = "";
+  let affected: ScoredCandidate;
+  let fieldLabel: string;
+  let rawValueLabel: string;
+  let cleanValueLabel: string;
+  let anomalySummary: string;
 
   const perturbedInputs: RawCandidateInput[] = peers.map((p) => ({
     exhibit: p,
@@ -130,8 +141,9 @@ export function buildAuditReport(
   }));
 
   if (scenarioId === "duplicate") {
-    affected = cleanSorted[2]!;
-    const targetPeer = peers.find((p) => p.id === affected.id)!;
+    affected = pickCandidateOrThrow(cleanSorted, 2);
+    const entry = perturbedInputs.find((i) => i.exhibit.id === affected.id);
+    const targetPeer = entry?.exhibit ?? exhibit;
     const sharedTag =
       targetPeer.tags.find((t) => exhibit.tags.includes(t)) ??
       exhibit.tags[0] ??
@@ -139,39 +151,47 @@ export function buildAuditReport(
     const existingCount = targetPeer.tags.filter(
       (t) => normalizeTag(t) === normalizeTag(sharedTag),
     ).length;
-    const extraCopies = existingCount >= 1 ? [sharedTag, sharedTag] : [sharedTag, sharedTag, sharedTag];
+    const extraCopies =
+      existingCount >= 1
+        ? [sharedTag, sharedTag]
+        : [sharedTag, sharedTag, sharedTag];
     const duplicatedTags = [...targetPeer.tags, ...extraCopies];
 
-    const entry = perturbedInputs.find((i) => i.exhibit.id === affected.id)!;
-    entry.rawTags = duplicatedTags;
-    entry.hasAnomaly = true;
-    entry.anomalyNote = `Tag « ${sharedTag} » indexé ${existingCount + extraCopies.length} fois dans le paquet brut (sans dédoublonnage).`;
+    if (entry) {
+      entry.rawTags = duplicatedTags;
+      entry.hasAnomaly = true;
+      entry.anomalyNote = `Tag « ${sharedTag} » indexé ${existingCount + extraCopies.length} fois dans le paquet brut (sans dédoublonnage).`;
+    }
 
     fieldLabel = "tags[]";
     rawValueLabel = `[${duplicatedTags.map((t) => `"${t}"`).join(", ")}]`;
     cleanValueLabel = `[${deduplicateTags(targetPeer.tags).map((t) => `"${t}"`).join(", ")}]`;
     anomalySummary = `Dans le flux brut 2046 → 2026, le mot-clé « ${sharedTag} » de l'œuvre « ${targetPeer.title} » apparaît en triple. Comme l'algorithme multiplie chaque occurrence par +3 pts sans dédoublonner, son score est artificiellement gonflé.`;
   } else if (scenarioId === "missing") {
-    affected = cleanSorted[0]!;
-    const targetPeer = peers.find((p) => p.id === affected.id)!;
-    const entry = perturbedInputs.find((i) => i.exhibit.id === affected.id)!;
-    entry.rawRoom = null;
-    entry.rawTags = [];
-    entry.hasAnomaly = true;
-    entry.anomalyNote = "Champs `room` (null) et `tags` ([]) manquants lors de la transmission.";
+    affected = pickCandidateOrThrow(cleanSorted, 0);
+    const entry = perturbedInputs.find((i) => i.exhibit.id === affected.id);
+    const targetPeer = entry?.exhibit ?? exhibit;
+    if (entry) {
+      entry.rawRoom = null;
+      entry.rawTags = [];
+      entry.hasAnomaly = true;
+      entry.anomalyNote = "Champs `room` (null) et `tags` ([]) manquants lors de la transmission.";
+    }
 
     fieldLabel = "room & tags[]";
     rawValueLabel = `room: null, tags: []`;
     cleanValueLabel = `room: "${targetPeer.room}", tags: [${targetPeer.tags.map((t) => `"${t}"`).join(", ")}]`;
     anomalySummary = `La fiche source de « ${targetPeer.title} » a perdu sa salle (« ${targetPeer.room} ») et ses ${targetPeer.tags.length} mots-clés dans la transmission brute, annulant tous ses bonus d'affinité.`;
   } else {
-    affected = cleanSorted[1]!;
-    const targetPeer = peers.find((p) => p.id === affected.id)!;
+    affected = pickCandidateOrThrow(cleanSorted, 1);
+    const entry = perturbedInputs.find((i) => i.exhibit.id === affected.id);
+    const targetPeer = entry?.exhibit ?? exhibit;
     const corruptedYear = 2194;
-    const entry = perturbedInputs.find((i) => i.exhibit.id === affected.id)!;
-    entry.rawYear = corruptedYear;
-    entry.hasAnomaly = true;
-    entry.anomalyNote = `Année brute ${corruptedYear} hors bornes autorisées du musée (2006–2046).`;
+    if (entry) {
+      entry.rawYear = corruptedYear;
+      entry.hasAnomaly = true;
+      entry.anomalyNote = `Année brute ${corruptedYear} hors bornes autorisées du musée (2006–2046).`;
+    }
 
     fieldLabel = "year";
     rawValueLabel = `${corruptedYear} (hors intervalle 2006–2046)`;
@@ -184,8 +204,8 @@ export function buildAuditReport(
   const initialRanking = initialAll.slice(0, 3);
   const correctedRanking = correctedAll.slice(0, 3);
 
-  const rawAffected = initialAll.find((c) => c.id === affected.id)!;
-  const cleanAffected = correctedAll.find((c) => c.id === affected.id)!;
+  const rawAffected = initialAll.find((c) => c.id === affected.id) ?? affected;
+  const cleanAffected = correctedAll.find((c) => c.id === affected.id) ?? affected;
 
   const impactExplanation = `Avant contrôle, « ${affected.title} » obtient ${formatPts(rawAffected.score)} (rang #${rawAffected.rank}). Après correction de ${fieldLabel}, son score réel est de ${formatPts(cleanAffected.score)} (rang #${cleanAffected.rank}).`;
 
