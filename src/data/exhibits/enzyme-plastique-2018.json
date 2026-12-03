@@ -1,0 +1,20 @@
+{
+  "id": "enzyme-plastique-2018",
+  "title": "L'enzyme qui mange le plastique",
+  "year": 2018,
+  "room": "inventions",
+  "inventor": "Hasard heureux",
+  "summary": "En étudiant une enzyme qui digère les bouteilles en plastique, des chercheurs la rendent par accident encore plus efficace.",
+  "story": "En 2016, des chercheurs japonais découvrent, près d'une usine de recyclage, une bactérie capable de se nourrir de PET, le plastique des bouteilles. Deux ans plus tard, une équipe de l'université de Portsmouth et du laboratoire américain NREL veut comprendre comment fonctionne son enzyme. Pour l'étudier, ils en modifient légèrement la forme. Surprise : la version modifiée dégrade le plastique encore mieux que l'originale. Personne ne cherchait à l'améliorer. Cette découverte accidentelle lance une course mondiale aux enzymes recycleuses, capables de transformer de vieilles bouteilles en plastique neuf, encore et encore, sans perte de qualité.",
+  "image": "/media/enzyme-plastique-2018.webp",
+  "imageAlt": "Une bouteille en plastique transparente qui se désagrège en fines particules dans un bocal en verre, à côté d'une maquette de molécule colorée.",
+  "tags": [
+    "recyclage",
+    "plastique",
+    "biologie",
+    "accident",
+    "écologie"
+  ],
+  "real": true,
+  "hallSlot": "inventions-2"
+}

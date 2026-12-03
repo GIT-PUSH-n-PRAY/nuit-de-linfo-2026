@@ -1,0 +1,19 @@
+{
+  "id": "crispr-2012",
+  "title": "CRISPR-Cas9, les ciseaux génétiques",
+  "year": 2012,
+  "room": "sante",
+  "inventor": "Emmanuelle Charpentier et Jennifer Doudna",
+  "summary": "Deux chercheuses transforment un système de défense des bactéries en outil capable de modifier l'ADN avec précision.",
+  "story": "Certaines bactéries gardent dans leur ADN un souvenir des virus qui les ont attaquées, et s'en servent pour les découper la fois suivante. En 2012, la microbiologiste française Emmanuelle Charpentier et la biochimiste américaine Jennifer Doudna montrent qu'on peut reprogrammer ce mécanisme : il suffit de lui donner un petit guide pour qu'il coupe l'ADN exactement à l'endroit voulu. L'outil est simple, peu cher et marche sur presque tous les êtres vivants. En quelques années, des milliers de laboratoires l'adoptent, de la recherche sur les maladies rares à l'agriculture. En 2020, les deux chercheuses reçoivent le prix Nobel de chimie. C'est la première fois que ce prix est décerné à deux femmes seules.",
+  "image": "/media/crispr-2012.webp",
+  "imageAlt": "Une double hélice d'ADN en verre transparent sur un socle blanc, dont un segment est coupé par une minuscule paire de ciseaux dorés.",
+  "tags": [
+    "génétique",
+    "biologie",
+    "prix nobel",
+    "femmes scientifiques"
+  ],
+  "real": true,
+  "hallSlot": "sante-1"
+}

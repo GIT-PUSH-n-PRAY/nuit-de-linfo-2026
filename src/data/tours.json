@@ -1,0 +1,27 @@
+[
+  {
+    "id": "express",
+    "name": "Visite express",
+    "description": "Cinq souvenirs, un par salle, pour traverser quarante ans en dix minutes.",
+    "exhibits": [
+      "accord-de-paris-2015",
+      "crispr-2012",
+      "ingenuity-2021",
+      "langue-des-signes-2029",
+      "enzyme-plastique-2018"
+    ]
+  },
+  {
+    "id": "accessible",
+    "name": "Visite à écouter",
+    "description": "Une visite pensée pour l'écoute : grands caractères, aucune animation, et chaque histoire lue à voix haute.",
+    "accessible": true,
+    "exhibits": [
+      "be-my-eyes-2015",
+      "vaccins-arnm-2020",
+      "webb-2022",
+      "fusion-2038",
+      "chaussette-2032"
+    ]
+  }
+]

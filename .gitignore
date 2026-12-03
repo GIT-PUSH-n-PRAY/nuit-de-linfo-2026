@@ -1,0 +1,7 @@
+node_modules
+dist
+.playwright-mcp
+raw
+*.blend1
+.vercel
+.env*

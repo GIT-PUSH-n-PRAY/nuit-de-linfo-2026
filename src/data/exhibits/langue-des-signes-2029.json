@@ -1,0 +1,19 @@
+{
+  "id": "langue-des-signes-2029",
+  "title": "Les lunettes qui traduisent la langue des signes",
+  "year": 2029,
+  "room": "societe",
+  "inventor": "Collectif Mains Libres, avec des interprètes sourds",
+  "summary": "Des lunettes affichent en sous-titres ce qui est signé, et transforment la parole en avatar signant, dans les deux sens.",
+  "story": "Le projet est né dans une association de personnes sourdes, et c'est ce qui a tout changé : ce sont elles qui ont entraîné et corrigé le système, signe après signe, expression après expression. En 2029, les lunettes Mains Libres sont lancées. Quand une personne signe, la traduction s'affiche en sous-titres pour son interlocuteur. Quand quelqu'un parle, un petit avatar signe dans le verre. Le logiciel est ouvert et gratuit, et il apprend chaque dialecte local de la langue des signes. Les lunettes ne remplacent pas les interprètes, qui restent indispensables pour la justice ou la santé. Mais elles rendent possibles les milliers de petites conversations du quotidien.",
+  "image": "/media/langue-des-signes-2029.webp",
+  "imageAlt": "Une paire de lunettes fines sur un support, dont un verre affiche une petite silhouette lumineuse qui fait des signes.",
+  "tags": [
+    "accessibilité",
+    "handicap",
+    "langue des signes",
+    "intelligence artificielle"
+  ],
+  "real": false,
+  "hallSlot": "societe-2"
+}

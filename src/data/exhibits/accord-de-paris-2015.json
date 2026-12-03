@@ -1,0 +1,19 @@
+{
+  "id": "accord-de-paris-2015",
+  "title": "L'Accord de Paris",
+  "year": 2015,
+  "room": "climat",
+  "inventor": "Les 196 parties de la COP21",
+  "summary": "Pour la première fois, presque tous les pays du monde s'engagent ensemble à limiter le réchauffement bien en dessous de 2 °C.",
+  "story": "Le 12 décembre 2015, au Bourget, le marteau vert tombe et la salle se lève. Après deux semaines de négociations et des années d'échecs, 196 délégations adoptent un texte commun : contenir le réchauffement bien en dessous de 2 °C, et poursuivre les efforts pour rester à 1,5 °C. L'accord n'impose pas de chiffres à chaque pays. Il fait mieux : il oblige chacun à publier ses objectifs, à rendre des comptes et à faire plus tous les cinq ans. Les promesses de 2015 ne suffisaient pas, et tout le monde le savait. Mais pour la première fois, la planète entière avait signé le même plan, et on pouvait enfin mesurer l'écart entre les paroles et les actes.",
+  "image": "/media/accord-de-paris-2015.webp",
+  "imageAlt": "Un petit marteau vert en bois posé sur une pile de pages de traité signées, exposé sur un socle blanc.",
+  "tags": [
+    "climat",
+    "diplomatie",
+    "coopération",
+    "france"
+  ],
+  "real": true,
+  "hallSlot": "climat-2"
+}

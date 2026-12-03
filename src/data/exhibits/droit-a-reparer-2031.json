@@ -1,0 +1,20 @@
+{
+  "id": "droit-a-reparer-2031",
+  "title": "Le droit universel à réparer",
+  "year": 2031,
+  "room": "societe",
+  "inventor": "Une coalition de Repair Cafés et de citoyens",
+  "summary": "Tout objet vendu doit pouvoir être ouvert, réparé et mis à jour pendant au moins quinze ans.",
+  "story": "Tout commence dans les Repair Cafés, ces ateliers où des bénévoles aident chacun à réparer son grille-pain ou son téléphone. Leurs carnets notent, année après année, les vis introuvables, les pièces collées et les logiciels bloqués. Cette montagne de données finit par convaincre. En 2031, une loi impose que chaque objet électronique vendu puisse être démonté avec des outils courants, que ses pièces soient disponibles pendant quinze ans, et que ses mises à jour ne puissent plus le rendre lent ou inutilisable. Les ateliers de réparation se multiplient dans les quartiers. Le volume de déchets électroniques commence à baisser pour la première fois.",
+  "image": "/media/droit-a-reparer-2031.webp",
+  "imageAlt": "Un smartphone ouvert, toutes ses pièces rangées en rangées bien alignées à côté d'un petit tournevis.",
+  "tags": [
+    "réparation",
+    "écologie",
+    "déchets",
+    "loi",
+    "citoyens"
+  ],
+  "real": false,
+  "hallSlot": "societe-3"
+}
