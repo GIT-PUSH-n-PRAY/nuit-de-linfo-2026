@@ -1,0 +1,19 @@
+{
+  "id": "velo-libre-service-2007",
+  "title": "Le vélo en libre-service à grande échelle",
+  "year": 2007,
+  "room": "societe",
+  "inventor": "La Ville de Paris",
+  "summary": "Vingt mille vélos partagés envahissent une capitale : n'importe qui peut en prendre un, pédaler et le reposer ailleurs.",
+  "story": "Le 15 juillet 2007, Paris installe d'un coup sept cent cinquante stations et dix mille vélos gris, qu'on décroche avec un ticket ou une carte. D'autres villes avaient essayé avant, mais jamais à cette échelle. Les sceptiques prédisent des vélos volés, cassés, abandonnés. Il y en a. Mais en quelques semaines, les Parisiens adoptent ces vélos lourds et increvables pour aller travailler, rentrer tard ou simplement voir la ville autrement. Le système double l'année suivante. Des centaines de villes, de Montréal à Hangzhou, copient l'idée. Le vélo partagé change la façon dont on imagine la rue : il faut des pistes, des arceaux, moins de voitures. Quinze ans plus tard, aux heures de pointe, certaines rues de Paris voient passer plus de vélos que de voitures.",
+  "image": "/media/velo-libre-service-2007.webp",
+  "imageAlt": "Un vélo de ville gris robuste, avec son panier avant, exposé sur un socle blanc devant une borne de station.",
+  "tags": [
+    "mobilité",
+    "vélo",
+    "ville",
+    "partage"
+  ],
+  "real": true,
+  "model3d": "/models/exhibits/velo-libre-service-2007.glb"
+}

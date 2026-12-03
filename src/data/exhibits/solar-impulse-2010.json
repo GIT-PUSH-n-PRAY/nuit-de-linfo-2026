@@ -1,0 +1,19 @@
+{
+  "id": "solar-impulse-2010",
+  "title": "Le premier vol solaire de jour et de nuit",
+  "year": 2010,
+  "room": "climat",
+  "inventor": "Bertrand Piccard et André Borschberg",
+  "summary": "Un avion sans une goutte de carburant vole 26 heures d'affilée, la nuit comprise, grâce au seul soleil stocké dans ses batteries.",
+  "story": "Le 7 juillet 2010, au petit matin, un drôle d'avion décolle de Payerne, en Suisse. Ses ailes sont aussi longues que celles d'un avion de ligne, mais il pèse le poids d'une voiture et avance à la vitesse d'un vélo rapide. Sur ses ailes, près de douze mille cellules solaires. Toute la journée, André Borschberg grimpe et remplit les batteries. Puis le soleil se couche, et toute l'équipe retient son souffle : l'avion tiendra-t-il jusqu'à l'aube ? Il atterrit le lendemain matin, après 26 heures de vol, sans une goutte de carburant. Bertrand Piccard, qui a imaginé le projet, le dit simplement : ce n'est pas l'aviation de demain, c'est la preuve que les énergies propres peuvent faire l'impossible. Six ans plus tard, son successeur fera le tour du monde.",
+  "image": "/media/solar-impulse-2010.webp",
+  "imageAlt": "La maquette d'un avion solaire aux ailes immenses couvertes de cellules photovoltaïques, posée sur un socle blanc.",
+  "tags": [
+    "énergie",
+    "solaire",
+    "aviation",
+    "suisse"
+  ],
+  "real": true,
+  "model3d": "/models/exhibits/solar-impulse-2010.glb"
+}

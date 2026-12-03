@@ -1,0 +1,19 @@
+{
+  "id": "fin-du-paludisme-2040",
+  "title": "La fin du paludisme",
+  "year": 2040,
+  "room": "sante",
+  "inventor": "L'Alliance mondiale contre le paludisme",
+  "summary": "Pour la première fois depuis que les humains existent, plus personne ne meurt d'une piqûre de moustique infecté.",
+  "story": "Pendant des millénaires, le paludisme a tué plus que toutes les guerres. En 2021, il emportait encore plus de six cent mille personnes par an, surtout des enfants de moins de cinq ans. Puis les outils se sont additionnés : deux vaccins pour les tout-petits, des moustiquaires plus efficaces, des tests rapides vendus le prix d'un pain, des médicaments en une seule prise, et des milliers d'agents de santé de village équipés d'un téléphone. En 2040, l'Organisation mondiale de la santé confirme qu'aucun décès n'a été recensé depuis douze mois. Ce jour-là, dans une école de Ouagadougou, les élèves ont accroché au mur une moustiquaire géante couverte de leurs signatures. Elle est arrivée au musée l'année suivante, pliée dans une valise.",
+  "image": "/media/fin-du-paludisme-2040.webp",
+  "imageAlt": "La sculpture en verre d'un moustique, posée sous une cloche, au milieu d'une moustiquaire pliée couverte de signatures d'enfants.",
+  "tags": [
+    "santé",
+    "paludisme",
+    "vaccin",
+    "afrique"
+  ],
+  "real": false,
+  "model3d": "/models/exhibits/fin-du-paludisme-2040.glb"
+}

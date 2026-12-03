@@ -80,6 +80,20 @@
     "museumRoom": "espace"
   },
   {
+    "id": "2007-velo-libre-service",
+    "year": 2007,
+    "theme": "societe",
+    "title": "Le vélo en libre-service à grande échelle",
+    "summary": "Vingt mille vélos partagés envahissent une capitale : n'importe qui peut en prendre un, pédaler et le reposer ailleurs.",
+    "inventor": "La Ville de Paris",
+    "place": "Paris, France",
+    "source": "https://fr.wikipedia.org/wiki/V%C3%A9lib%27",
+    "speculative": false,
+    "room": "salle-societe",
+    "museumId": "velo-libre-service-2007",
+    "museumRoom": "societe"
+  },
+  {
     "id": "2008-glace-mars",
     "year": 2008,
     "theme": "espace",
@@ -155,6 +169,20 @@
     "source": "https://fr.wikipedia.org/wiki/Graphène",
     "speculative": false,
     "room": "salle-energie",
+    "museumRoom": "climat"
+  },
+  {
+    "id": "2010-solar-impulse",
+    "year": 2010,
+    "theme": "climat",
+    "title": "Le premier vol solaire de jour et de nuit",
+    "summary": "Un avion sans une goutte de carburant vole 26 heures d'affilée, la nuit comprise, grâce au seul soleil stocké dans ses batteries.",
+    "inventor": "Bertrand Piccard et André Borschberg",
+    "place": "Payerne, Suisse",
+    "source": "https://fr.wikipedia.org/wiki/Solar_Impulse",
+    "speculative": false,
+    "room": "salle-climat",
+    "museumId": "solar-impulse-2010",
     "museumRoom": "climat"
   },
   {
@@ -250,17 +278,18 @@
     "museumRoom": "climat"
   },
   {
-    "id": "2014-philae",
+    "id": "2014-rosetta-philae",
     "year": 2014,
     "theme": "espace",
-    "title": "Un robot se pose sur une comète",
-    "summary": "Après dix ans de voyage, le petit atterrisseur Philae rebondit puis s'immobilise sur la comète Tchouri. C'est une première dans l'histoire spatiale.",
-    "inventor": "ESA, mission Rosetta",
+    "title": "Philae se pose sur une comète",
+    "summary": "Après dix ans de voyage, un petit robot européen se pose pour la première fois sur le noyau d'une comète.",
+    "inventor": "L'Agence spatiale européenne",
     "place": "Comète 67P/Tchourioumov-Guérassimenko",
     "source": "https://fr.wikipedia.org/wiki/Philae_(atterrisseur)",
     "speculative": false,
     "room": "salle-espace",
-    "museumRoom": "espace"
+    "museumRoom": "espace",
+    "museumId": "rosetta-philae-2014"
   },
   {
     "id": "2015-accord-de-paris",
@@ -1029,6 +1058,20 @@
     "museumRoom": "sante"
   },
   {
+    "id": "2040-fin-du-paludisme",
+    "year": 2040,
+    "theme": "sante",
+    "title": "La fin du paludisme",
+    "summary": "Pour la première fois depuis que les humains existent, plus personne ne meurt d'une piqûre de moustique infecté.",
+    "inventor": "L'Alliance mondiale contre le paludisme",
+    "place": "Afrique subsaharienne",
+    "source": null,
+    "speculative": true,
+    "room": "salle-sante",
+    "museumId": "fin-du-paludisme-2040",
+    "museumRoom": "sante"
+  },
+  {
     "id": "2040-ia-explicable",
     "year": 2040,
     "theme": "numerique",
@@ -1118,6 +1161,20 @@
     "speculative": true,
     "room": "salle-energie",
     "museumRoom": "climat"
+  },
+  {
+    "id": "2043-maison-champignon",
+    "year": 2043,
+    "theme": "numerique",
+    "title": "La maison qui a poussé en une semaine",
+    "summary": "Les murs d'une maison entière poussent dans des moules, à partir de champignons nourris de déchets agricoles, puis sont posés en un jour.",
+    "inventor": "Les Mycobâtisseurs de Nantes",
+    "place": "Rotterdam, Pays-Bas",
+    "source": null,
+    "speculative": true,
+    "room": "salle-numerique",
+    "museumId": "maison-champignon-2043",
+    "museumRoom": "inventions"
   },
   {
     "id": "2043-memoire-adn",

@@ -1,17 +1,19 @@
 // One theme's gallery, in its own materials (src/design/themes.ts): the doorway from the rotunda
 // with the theme's name on the lintel, an introduction panel, the archives part, an arch at 2026,
-// the prospective part, and an end wall. Piers between the bays give each exhibit its recess.
-import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
+// the prospective part, and an end wall, with the timeline down the floor (Timeline.tsx).
+// The doorway is kept clear: nothing stands between it and the first exhibits.
+import { Suspense, useMemo } from "react";
 import { Text } from "@react-three/drei";
 import * as THREE from "three";
 import { FONTS } from "../../../design/fonts";
 import { ROTUNDA, THEMES, type EraTokens } from "../../../design/themes";
 import { getRoom } from "../../../lib/rooms";
-import { getHaloTexture } from "../../../three/halo";
-import { DOOR_H, DOOR_W, FRONT, PIER_DEPTH, PIER_W, WING_H, WING_HALF, type Segment, type WingPlan } from "../../../three/museumPlan";
+import { ARCH_PILLAR, DOOR_H, DOOR_W, FRONT, INTRO_HALF, INTRO_Z, WING_H, WING_HALF, type Segment, type WingPlan } from "../../../three/museumPlan";
 import { tiledBox, tiledPlane } from "../../../three/tiling";
 import { DecorModel } from "./Decor";
-import { blocker, useFinish, useTrim } from "./finishes";
+import { blocker, useFinish, useTrim, useWallFinish } from "./finishes";
+import { Props } from "./Props";
+import { Timeline } from "./Timeline";
 
 const W = WING_HALF * 2;
 
@@ -87,51 +89,26 @@ function Ceiling({ t, length, mid, zs }: { t: EraTokens; length: number; mid: nu
   );
 }
 
-/* ------------------------------------------------------------------ piers */
+/* ------------------------------------------------------------------ light from above */
 
-function Piers({ zs, t }: { zs: number[]; t: EraTokens }) {
-  const archives = t.font === FONTS.archives;
-  const wall = useFinish(t.wall);
-  const trim = useTrim(t.trim);
-  const body = useRef<THREE.InstancedMesh>(null);
-  const caps = useRef<THREE.InstancedMesh>(null);
-  const strips = useRef<THREE.InstancedMesh>(null);
-  const geo = useMemo(
-    () => ({
-      body: tiledBox(PIER_DEPTH, WING_H, PIER_W, t.wall.tile),
-      cap: new THREE.BoxGeometry(PIER_DEPTH + 0.14, 0.24, PIER_W + 0.14),
-      strip: new THREE.BoxGeometry(0.03, WING_H - 1.4, 0.05),
-    }),
-    [t.wall.tile],
-  );
-  const count = zs.length * 2;
-  useLayoutEffect(() => {
-    const m = new THREE.Matrix4();
-    let i = 0;
-    for (const z of zs)
-      for (const side of [-1, 1]) {
-        const x = side * (WING_HALF - PIER_DEPTH / 2);
-        body.current?.setMatrixAt(i, m.makeTranslation(x, WING_H / 2, z));
-        caps.current?.setMatrixAt(i * 2, m.makeTranslation(x, WING_H - 0.5, z));
-        caps.current?.setMatrixAt(i * 2 + 1, m.makeTranslation(x, 0.12, z));
-        strips.current?.setMatrixAt(i, m.makeTranslation(side * (WING_HALF - PIER_DEPTH - 0.012), WING_H / 2, z));
-        i++;
-      }
-    for (const r of [body, caps, strips]) if (r.current) r.current.instanceMatrix.needsUpdate = true;
-  }, [zs]);
-  if (!count) return null;
-  return (
-    <>
-      <instancedMesh ref={body} args={[geo.body, archives ? wall : trim, count]} {...blocker} />
-      {archives ? (
-        <instancedMesh ref={caps} args={[geo.cap, trim, count * 2]} />
-      ) : (
-        <instancedMesh ref={strips} args={[geo.strip, undefined, count]}>
-          <meshBasicMaterial color={t.accent} toneMapped={false} />
-        </instancedMesh>
-      )}
-    </>
-  );
+let uplight: THREE.Texture | null = null;
+/** A vertical fade, for the light that the cornice throws up the top of the walls. */
+function getUplight() {
+  if (uplight) return uplight;
+  const c = document.createElement("canvas");
+  c.width = 4;
+  c.height = 128;
+  const ctx = c.getContext("2d");
+  if (ctx) {
+    const g = ctx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, "rgba(255,255,255,0.9)");
+    g.addColorStop(0.35, "rgba(255,255,255,0.3)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 4, 128);
+  }
+  uplight = new THREE.CanvasTexture(c);
+  return uplight;
 }
 
 /* ------------------------------------------------------------------ one era of the wing */
@@ -142,7 +119,7 @@ function Part({ wing, seg, onFloor }: { wing: WingPlan; seg: Segment; onFloor: F
   const mid = (seg.zStart + seg.zEnd) / 2;
   // glossy enough to mirror the room, never so glossy that a spotlight burns a white hole in it
   const floor = useFinish(t.floor, { roughness: Math.max(0.62, 1 - t.floorMirror * 0.45), flatRoughness: true });
-  const wall = useFinish(t.wall);
+  const wall = useWallFinish(t.wall);
   const trim = useTrim(t.trim);
   const geo = useMemo(
     () => ({
@@ -152,7 +129,13 @@ function Part({ wing, seg, onFloor }: { wing: WingPlan; seg: Segment; onFloor: F
     }),
     [length, t],
   );
-  const zs = useMemo(() => wing.piers.filter((z) => z <= seg.zStart && z >= seg.zEnd), [wing.piers, seg]);
+  // the ceiling's rhythm: a beam every three metres
+  const zs = useMemo(() => {
+    const out: number[] = [];
+    for (let z = seg.zStart - 1.5; z > seg.zEnd + 0.5; z -= 3) out.push(z);
+    return out;
+  }, [seg]);
+  const up = useMemo(() => getUplight(), []);
   return (
     <group>
       <mesh geometry={geo.floor} material={floor} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, mid]} {...onFloor} />
@@ -165,6 +148,11 @@ function Part({ wing, seg, onFloor }: { wing: WingPlan; seg: Segment; onFloor: F
           </mesh>
           <mesh material={trim} position={[side * (WING_HALF - 0.07), WING_H - 0.08, mid]}>
             <boxGeometry args={[0.14, 0.16, length]} />
+          </mesh>
+          {/* the cornice lights the top of the wall, so the room reads tall */}
+          <mesh position={[side * (WING_HALF - 0.05), WING_H - 1.05, mid]} rotation={[0, -side * (Math.PI / 2), 0]}>
+            <planeGeometry args={[length, 1.9]} />
+            <meshBasicMaterial map={up} color={t.light} transparent opacity={0.16} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
           </mesh>
           {seg.era === "future" && (
             <mesh position={[side * (WING_HALF - 0.04), 0.26, mid]}>
@@ -181,13 +169,12 @@ function Part({ wing, seg, onFloor }: { wing: WingPlan; seg: Segment; onFloor: F
         </group>
       ))}
       <Ceiling t={t} length={length} mid={mid} zs={zs} />
-      <Piers zs={zs} t={t} />
     </group>
   );
 }
 
 function Dado({ geo, t, finish, side, mid, length, trim }: { geo: THREE.BufferGeometry; t: EraTokens; finish: NonNullable<EraTokens["dado"]>; side: number; mid: number; length: number; trim: THREE.Material }) {
-  const dado = useFinish(finish);
+  const dado = useWallFinish(finish);
   const h = t.dadoHeight ?? 1.1;
   return (
     <>
@@ -201,46 +188,63 @@ function Dado({ geo, t, finish, side, mid, length, trim }: { geo: THREE.BufferGe
 
 /* ------------------------------------------------------------------ doorway, introduction, arch, end */
 
+/** the stone jambs and soffit line the opening; the wing's own wall stops behind them */
+const JAMB = 0.3;
+/** the jambs stand proud of the opening by this much, so that no two faces ever share a plane */
+const PROUD = 0.02;
+/** the front wall is set back from the rotunda's drum (which meets it at z = 0 on the axis) */
+const SET_BACK = 0.05;
+
 function Doorway({ wing }: { wing: WingPlan }) {
   const first = THEMES[wing.room][wing.segments[0]?.era ?? "archives"];
-  const wall = useFinish(first.wall);
-  const stone = useFinish(ROTUNDA.wall);
+  const wall = useWallFinish(first.wall);
+  // matte: the stone's glossy flecks mirrored the studio light as white speckles
+  const stone = useFinish(ROTUNDA.wall, { roughness: 0.75, flatRoughness: true });
   const trim = useTrim(ROTUNDA.trim);
   const room = getRoom(wing.room);
-  const side = (WING_HALF - DOOR_W / 2) / 2 + DOOR_W / 2;
+  const inner = DOOR_W / 2 - PROUD; // the opening's edge
+  const wallFrom = DOOR_W / 2 + JAMB - 0.1; // the wall starts inside the jamb
+  const front = -SET_BACK;
+  const back = -FRONT;
+  const depth = front - back;
+  // the jamb runs from just inside the rotunda to just past the wing's side of the wall
+  const jambFront = 0.45;
+  const jambBack = back - 0.05;
+  const jambDepth = jambFront - jambBack;
+  const jambZ = (jambFront + jambBack) / 2;
   const geo = useMemo(
     () => ({
-      side: tiledBox(WING_HALF - DOOR_W / 2, WING_H, FRONT, first.wall.tile),
-      top: tiledBox(DOOR_W, WING_H - DOOR_H, FRONT, first.wall.tile),
-      jamb: tiledBox(0.3, DOOR_H, FRONT + 0.45, 3),
-      soffit: tiledBox(DOOR_W + 0.6, 0.3, FRONT + 0.45, 3),
+      side: tiledBox(WING_HALF - wallFrom, WING_H, depth, first.wall.tile),
+      top: tiledBox(wallFrom * 2, WING_H - DOOR_H - 0.3, depth, first.wall.tile),
+      jamb: tiledBox(JAMB, DOOR_H, jambDepth, 3),
+      soffit: tiledBox(DOOR_W + JAMB * 2, 0.32, jambDepth, 3),
     }),
-    [first.wall.tile],
+    [first.wall.tile, wallFrom, depth, jambDepth],
   );
   const band = THEMES[wing.room].band;
   return (
     <group>
       {[-1, 1].map((s) => (
         <group key={s}>
-          <mesh geometry={geo.side} material={wall} position={[s * side, WING_H / 2, -FRONT / 2]} {...blocker} />
-          <mesh geometry={geo.jamb} material={stone} position={[s * (DOOR_W / 2 + 0.15), DOOR_H / 2, -FRONT / 2 + 0.22]} {...blocker} />
-          {/* architrave, on both faces */}
-          {[0.24, -FRONT - 0.03].map((z) => (
-            <mesh key={z} material={trim} position={[s * (DOOR_W / 2 + 0.06), DOOR_H / 2, z]}>
+          <mesh geometry={geo.side} material={wall} position={[(s * (WING_HALF + wallFrom)) / 2, WING_H / 2, (front + back) / 2]} {...blocker} />
+          <mesh geometry={geo.jamb} material={stone} position={[s * (inner + JAMB / 2), DOOR_H / 2, jambZ]} {...blocker} />
+          {/* architrave, on both faces of the jamb */}
+          {[jambFront + 0.03, jambBack - 0.03].map((z) => (
+            <mesh key={z} material={trim} position={[s * (inner + 0.06), DOOR_H / 2, z]}>
               <boxGeometry args={[0.12, DOOR_H, 0.06]} />
             </mesh>
           ))}
           {/* the theme's colour runs up the doorway */}
-          <mesh position={[s * (DOOR_W / 2 + 0.001), DOOR_H / 2, -FRONT / 2 + 0.22]} rotation={[0, (s * Math.PI) / 2, 0]}>
+          <mesh position={[s * (inner - 0.004), DOOR_H / 2, jambZ]} rotation={[0, (-s * Math.PI) / 2, 0]}>
             <planeGeometry args={[0.12, DOOR_H - 0.3]} />
             <meshBasicMaterial color={band} toneMapped={false} />
           </mesh>
         </group>
       ))}
-      <mesh geometry={geo.top} material={wall} position={[0, (WING_H + DOOR_H) / 2, -FRONT / 2]} {...blocker} />
-      <mesh geometry={geo.soffit} material={stone} position={[0, DOOR_H + 0.15, -FRONT / 2 + 0.22]} />
-      {[0.24, -FRONT - 0.03].map((z) => (
-        <mesh key={z} material={trim} position={[0, DOOR_H + 0.06, z]}>
+      <mesh geometry={geo.top} material={wall} position={[0, (WING_H + DOOR_H + 0.3) / 2, (front + back) / 2]} {...blocker} />
+      <mesh geometry={geo.soffit} material={stone} position={[0, DOOR_H - PROUD + 0.16, jambZ]} />
+      {[jambFront + 0.03, jambBack - 0.03].map((z) => (
+        <mesh key={z} material={trim} position={[0, DOOR_H + 0.04, z]}>
           <boxGeometry args={[DOOR_W + 0.24, 0.12, 0.06]} />
         </mesh>
       ))}
@@ -269,9 +273,9 @@ function Introduction({ wing }: { wing: WingPlan }) {
   const n = wing.bays.length;
   return (
     // on the left wall, just inside the doorway, facing across the wing
-    <group position={[-WING_HALF + 0.05, 0, -FRONT - 2.3]} rotation={[0, Math.PI / 2, 0]}>
+    <group position={[-WING_HALF + 0.05, 0, INTRO_Z]} rotation={[0, Math.PI / 2, 0]}>
       <mesh position={[0, 2.45, 0.02]}>
-        <boxGeometry args={[3.4, 2.9, 0.04]} />
+        <boxGeometry args={[INTRO_HALF * 2, 2.9, 0.04]} />
         <meshStandardMaterial color={t.label.card} roughness={0.85} />
       </mesh>
       <mesh position={[-1.7 + 0.04, 2.45, 0.045]}>
@@ -288,7 +292,7 @@ function Introduction({ wing }: { wing: WingPlan }) {
         {room?.description ?? ""}
       </Text>
       <Text font={FONTS.mono} fontSize={0.065} maxWidth={2.95} lineHeight={1.4} position={[-1.45, 1.22, 0.05]} anchorX="left" anchorY="bottom" color={t.label.muted}>
-        {"D'abord les archives, jusqu'en 2026.\nPassé l'arche, les souvenirs du futur."}
+        {"Suivez la ligne du temps au sol : 2006 ici,\n2026 sous l'arche, 2046 au fond de la salle."}
       </Text>
     </group>
   );
@@ -297,11 +301,11 @@ function Introduction({ wing }: { wing: WingPlan }) {
 function Arch({ wing, z }: { wing: WingPlan; z: number }) {
   const past = THEMES[wing.room].archives;
   const future = THEMES[wing.room].future;
-  const stone = useFinish(ROTUNDA.wall);
+  // matte: the stone's glossy flecks mirrored the studio light as white speckles
+  const stone = useFinish(ROTUNDA.wall, { roughness: 0.75, flatRoughness: true });
   const pastTrim = useTrim(past.trim);
   const futureTrim = useTrim(future.trim);
-  const halo = useMemo(() => getHaloTexture(), []);
-  const x = WING_HALF - 0.7;
+  const x = WING_HALF - ARCH_PILLAR / 2;
   const h = WING_H - 1.3;
   return (
     <group position={[0, 0, z]}>
@@ -340,10 +344,6 @@ function Arch({ wing, z }: { wing: WingPlan; z: number }) {
       <Text font={FONTS.future} fontSize={0.3} position={[0, h + 0.45, -0.61]} rotation={[0, Math.PI, 0]} color={future.accent} anchorX="center" anchorY="middle">
         ← RETOUR EN 2026
       </Text>
-      <mesh position={[0, h / 2, 0]}>
-        <planeGeometry args={[(x - 0.7) * 2, h]} />
-        <meshBasicMaterial map={halo} color="#fbbf24" transparent opacity={0.16} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
-      </mesh>
     </group>
   );
 }
@@ -351,7 +351,7 @@ function Arch({ wing, z }: { wing: WingPlan; z: number }) {
 function EndWall({ wing }: { wing: WingPlan }) {
   const last = wing.segments[wing.segments.length - 1];
   const t = THEMES[wing.room][last?.era ?? "archives"];
-  const wall = useFinish(t.wall);
+  const wall = useWallFinish(t.wall);
   const trim = useTrim(t.trim);
   const room = getRoom(wing.room);
   const geo = useMemo(() => tiledPlane(W, WING_H, t.wall.tile), [t.wall.tile]);
@@ -396,6 +396,12 @@ export function Wing({ wing, onFloor }: { wing: WingPlan; onFloor: FloorHandlers
         <EndWall wing={wing} />
       </Suspense>
       <Introduction wing={wing} />
+      <Suspense fallback={null}>
+        <Timeline wing={wing} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Props wing={wing} />
+      </Suspense>
       {wing.arch !== null && (
         <Suspense fallback={null}>
           <Arch wing={wing} z={wing.arch} />
@@ -405,16 +411,17 @@ export function Wing({ wing, onFloor }: { wing: WingPlan; onFloor: FloorHandlers
         {wing.benches.map((b, i) => (
           <DecorModel key={i} url="/models/decor/painted_wooden_bench.glb" size={1.9} position={[b.x, 0, b.z]} rotation={b.ry} />
         ))}
+        {/* plants in the far corners, out of the way of the walk and of every label */}
         {wing.room === "climat" &&
-          [-1, 1].map((s) => <DecorModel key={s} url="/models/decor/potted_plant_02.glb" size={1.5} position={[s * 3.7, 0, -FRONT - 0.7]} />)}
+          [-1, 1].map((s) => <DecorModel key={s} url="/models/decor/potted_plant_02.glb" size={1.5} position={[s * 3.6, 0, wing.endZ + 0.8]} />)}
         {wing.room === "inventions" &&
           wing.bays
             .filter((b) => b.era === "archives")
-            .map((b) => <DecorModel key={b.exhibit.id} url="/models/decor/hanging_industrial_lamp.glb" size={0.9} position={[b.side * 1.4, WING_H - 0.2, b.z]} hang />)}
+            .map((b) => <DecorModel key={b.exhibit.id} url="/models/decor/hanging_industrial_lamp.glb" size={0.9} position={[b.side * 1.6, WING_H - 0.2, b.at]} hang />)}
         {wing.room === "sante" &&
           wing.bays
             .filter((b) => b.era === "future")
-            .map((b) => <DecorModel key={b.exhibit.id} url="/models/decor/modern_ceiling_lamp_01.glb" size={0.8} position={[0, WING_H, b.z]} hang />)}
+            .map((b) => <DecorModel key={b.exhibit.id} url="/models/decor/modern_ceiling_lamp_01.glb" size={0.8} position={[b.side * 1.6, WING_H, b.at]} hang />)}
       </Suspense>
     </group>
   );
