@@ -1,7 +1,7 @@
 // Lookups over rooms and tours (content rules themselves live in exhibits.test.ts).
 import { describe, expect, it } from "vitest";
 import { makeExhibit } from "../test/factories";
-import { exhibitsInRoom, getRoom, rooms } from "./rooms";
+import { exhibitsInRoom, getRoom, roomJump, rooms, roomYear } from "./rooms";
 import { getTour, next, prev, stepOf, tours } from "./tours";
 
 describe("rooms", () => {
@@ -17,6 +17,19 @@ describe("rooms", () => {
   it("filters any exhibit list by room", () => {
     const list = [makeExhibit({ id: "a", room: "sante" }), makeExhibit({ id: "b", room: "espace" })];
     expect(exhibitsInRoom("sante", list).map((e) => e.id)).toEqual(["a"]);
+  });
+
+  it.each(rooms.map((r) => [r.id]))("lands a jump into %s on the median year of its exhibits", (id) => {
+    const years = exhibitsInRoom(id).map((e) => e.year).sort((a, b) => a - b);
+    const year = roomYear(id);
+    expect(years).toContain(year);
+    expect(years.filter((y) => y < year).length).toBeLessThanOrEqual(years.filter((y) => y > year).length);
+  });
+
+  it("lands an empty room in 2026, and jumps in the room's nebula colour", () => {
+    expect(roomYear("nowhere")).toBe(2026);
+    const room = rooms[0]!;
+    expect(roomJump(room)).toEqual({ year: roomYear(room.id), color: room.nebula[0] });
   });
 });
 
