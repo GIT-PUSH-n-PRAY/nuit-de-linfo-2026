@@ -12,10 +12,10 @@ A museum of humanity's achievements from 2006 to 2046, "ouvert à toutes et tous
 | | |
 | --- | --- |
 | 5 thematic rooms, 15 exhibits | 9 authentic (2007–2022), 6 "souvenirs du futur" (2029–2038) |
-| Fading memories | Unvisited exhibits are blurred everywhere; progress kept in `localStorage`; celebration at 15/15 |
+| Fading memories | Unvisited exhibits lose their colour (sharp, with a short glitch now and then); progress kept in `localStorage`; celebration at 15/15 |
 | Cosmos | One persistent WebGL scene (simplex-noise nebula tinted per room, stars, portal, planets) behind every page; lazy-loaded, paused when hidden |
 | Hyperspace warp | 850 ms jump between rooms (1,500 star streaks, FOV 50°→98°→50°); plain view transition with reduced motion |
-| Holographic exhibits | Relief 3D (image displaced by luminance, drag/arrows to turn), 360° orbit from Dreamina frames, or a .glb model; the flat image with its alt text always stays underneath |
+| Holographic exhibits | Vue 3D (sharp floating panel that sways, drag/arrows to turn), 360° orbit from Dreamina frames, or a .glb model; the flat image with its alt text always stays underneath |
 | Timeline `/frise` | Camera flies along a 3D curve past monoliths and decade arches; Chrono-Scrubber (keyboard dots, range slider), wheel/drag/arrows; 2D list fallback |
 | Guided tours | Express tour and an audio-first accessible tour (large text, no motion) |
 | Search | Fuse.js over titles, inventors, tags and summaries, accent-insensitive |

@@ -48,7 +48,7 @@ function Monolith({ stop, curve, faded, active, onHover, onOpen }: MonolithProps
   const texture = useImageTexture(exhibit.image);
   const room = getRoom(exhibit.room);
   const color = room?.nebula[0] ?? "#38bdf8";
-  const { material, uniforms } = useMemo(() => createMemoryMaterial({ tint: color, displace: 0.12, shade: 0.5 }), [color]);
+  const { material, uniforms } = useMemo(() => createMemoryMaterial({ tint: color }), [color]);
   const glow = useRef<THREE.MeshBasicMaterial>(null);
   const body = useRef<THREE.Group>(null);
   const reduced = useReducedMotion();
@@ -95,7 +95,7 @@ function Monolith({ stop, curve, faded, active, onHover, onOpen }: MonolithProps
         <meshBasicMaterial ref={glow} color={color} transparent opacity={0.35} toneMapped={false} />
       </mesh>
       <mesh material={material} onPointerOver={over} onPointerOut={out} onClick={(e) => (e.stopPropagation(), onOpen(exhibit.id))}>
-        <planeGeometry args={[3.1, 1.73, 64, 36]} />
+        <planeGeometry args={[3.1, 1.73]} />
       </mesh>
       {/* the monolith's body under the image */}
       <mesh position={[0, -2.15, -0.3]}>

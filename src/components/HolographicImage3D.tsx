@@ -62,13 +62,13 @@ function Turntable({ exhibit, count }: { exhibit: Exhibit; count: number }) {
 
 const LABELS: Record<Mode, string> = {
   image: "Image",
-  relief: "Relief 3D",
+  relief: "Vue 3D",
   orbit: "Orbite 360°",
   model: "Modèle 3D",
 };
 
 /**
- * The exhibit's picture as a hologram you can turn: relief 3D (displacement by luminance),
+ * The exhibit's picture as a hologram you can turn: a sharp floating panel (Vue 3D),
  * 360° orbit from extracted video frames, or a .glb model. The flat image always stays
  * underneath: it carries the alt text, the shared-element transition and the restoration.
  */
