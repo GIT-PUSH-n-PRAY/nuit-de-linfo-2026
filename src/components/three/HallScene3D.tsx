@@ -27,7 +27,7 @@ function Hologram({ slot, focused, faded, pedestal, onOpen, onHover }: HologramP
   const texture = useImageTexture(slot.exhibit.image);
   const room = rooms.find((r) => r.id === slot.exhibit.room);
   const color = room?.nebula[0] ?? "#38bdf8";
-  const { material, uniforms } = useMemo(() => createMemoryMaterial({ tint: color, displace: 0.1, shade: 0.4 }), [color]);
+  const { material, uniforms } = useMemo(() => createMemoryMaterial({ tint: color }), [color]);
   const float = useRef<THREE.Group>(null);
   const beam = useRef<THREE.MeshBasicMaterial>(null);
   const reduced = useReducedMotion();
@@ -83,7 +83,7 @@ function Hologram({ slot, focused, faded, pedestal, onOpen, onHover }: HologramP
             <meshBasicMaterial color={focused ? "#ffffff" : color} transparent opacity={focused ? 0.9 : 0.45} toneMapped={false} />
           </mesh>
           <mesh material={material} onClick={(e) => (e.stopPropagation(), onOpen(slot.exhibit.id))} onPointerOver={over} onPointerOut={out}>
-            <planeGeometry args={[2.1, 1.18, 48, 27]} />
+            <planeGeometry args={[2.1, 1.18]} />
           </mesh>
           <Text font={DISPLAY_FONT} fontSize={0.2} position={[0, -0.82, 0]} anchorY="top" color="#e8eef8" maxWidth={2.2} textAlign="center">
             {`${slot.exhibit.year} · ${slot.exhibit.title}`}

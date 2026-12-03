@@ -50,7 +50,7 @@ export function Entrance() {
             <li className="panel rounded-2xl p-4">
               <p className="font-semibold">Des souvenirs qui s'effacent</p>
               <p className="mt-1 text-sm text-muted">
-                Les œuvres jamais vues sont brouillées. L'anneau doré, en haut, se remplit au fil de la visite.
+                Les œuvres jamais vues ont perdu leurs couleurs. L'anneau doré, en haut, se remplit au fil de la visite.
               </p>
             </li>
             <li className="panel rounded-2xl p-4">

@@ -1,5 +1,5 @@
-// "Relief 3D": the exhibit image projected on a 160×90 grid and pushed out by its own luminance,
-// lit from the side, turnable with the pointer or the arrow keys within gentle limits.
+// "Vue 3D": the exhibit image as a sharp floating panel that sways by itself and turns
+// with the pointer or the arrow keys within gentle limits.
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Sparkles } from "@react-three/drei";
@@ -21,7 +21,7 @@ function Relief({ exhibit, restoring, rot, onReady }: { exhibit: Exhibit; restor
   const mesh = useRef<THREE.Mesh>(null);
   const texture = useImageTexture(exhibit.image);
   const reduced = useReducedMotion();
-  const { material, uniforms } = useMemo(() => createMemoryMaterial({ displace: 0.42, shade: 1 }), []);
+  const { material, uniforms } = useMemo(() => createMemoryMaterial(), []);
   const faded = useRef(restoring ? 1 : 0);
 
   useEffect(() => {
@@ -48,7 +48,7 @@ function Relief({ exhibit, restoring, rot, onReady }: { exhibit: Exhibit; restor
 
   return (
     <mesh ref={mesh} material={material}>
-      <planeGeometry args={[W, H, 160, 90]} />
+      <planeGeometry args={[W, H]} />
     </mesh>
   );
 }
@@ -66,8 +66,8 @@ export default function ReliefViewer({ exhibit, restoring, onReady }: { exhibit:
     <div
       tabIndex={0}
       role="group"
-      aria-roledescription="image en relief"
-      aria-label={`${exhibit.imageAlt}. Image en relief : flèches pour la faire pivoter.`}
+      aria-roledescription="image en 3D"
+      aria-label={`${exhibit.imageAlt}. Image en 3D : flèches pour la faire pivoter.`}
       className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
       onKeyDown={(e) => {
         const step = 0.12;
