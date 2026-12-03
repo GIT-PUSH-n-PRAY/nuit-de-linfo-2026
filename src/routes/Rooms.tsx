@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { cosmosStore } from "../context/cosmosStore";
 import { useCosmos, useWarpLink } from "../hooks/useCosmos";
 import { useVisited } from "../hooks/useVisited";
-import { exhibitsInRoom, rooms } from "../lib/rooms";
+import { exhibitsInRoom, roomJump, rooms } from "../lib/rooms";
 import { roomStyle } from "../components/roomStyle";
 import type { Room } from "../lib/types";
 
@@ -20,7 +20,7 @@ function RoomCard({ room, index }: { room: Room; index: number }) {
     <li style={roomStyle(room.id)}>
       <Link
         to={to}
-        onClick={warpLink(to, room.nebula[0])}
+        onClick={warpLink(to, roomJump(room))}
         onPointerEnter={light}
         onPointerLeave={dim}
         onFocus={light}
@@ -73,7 +73,7 @@ export function Rooms() {
           <li>
             <Link
               to="/frise"
-              onClick={warpLink("/frise", "#FBBF24")}
+              onClick={warpLink("/frise", { color: "#FBBF24" })}
               className="panel group pointer-events-auto flex items-center gap-4 rounded-2xl border-dashed p-4"
             >
               <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-gold/20 text-gold">●</span>

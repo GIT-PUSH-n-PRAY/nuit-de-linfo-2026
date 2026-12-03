@@ -9,7 +9,7 @@ import { getRoom } from "../lib/rooms";
 export type Stage = "portal" | "constellation" | "room" | "exhibit" | "timeline" | "hall" | "content";
 
 /** Routes that bring their own full-screen WebGL scene: the cosmos pauses underneath. */
-export const COVERED_STAGES: readonly Stage[] = ["timeline", "hall"];
+export const COVERED_STAGES: readonly Stage[] = ["timeline", "hall", "room"];
 
 export const DEFAULT_NEBULA: [string, string] = ["#38BDF8", "#8B5CF6"];
 

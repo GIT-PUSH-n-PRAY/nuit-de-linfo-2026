@@ -15,5 +15,29 @@
     "exploration"
   ],
   "real": true,
-  "hallSlot": "espace-2"
+  "hallSlot": "espace-2",
+  "model3d": "/models/exhibits/webb-2022.glb",
+  "hotspots": [
+    {
+      "x": 0,
+      "y": 0.1,
+      "z": 0.05,
+      "label": "Le miroir doré",
+      "text": "Dix-huit miroirs hexagonaux en béryllium, couverts d'une fine couche d'or, forment un miroir de 6,5 mètres. L'or renvoie très bien la lumière infrarouge, celle des galaxies les plus lointaines."
+    },
+    {
+      "x": 0.2,
+      "y": -0.36,
+      "z": -0.3,
+      "label": "Le pare-soleil",
+      "text": "Cinq voiles très fines, grandes comme un court de tennis, font de l'ombre au télescope. Côté soleil il fait environ 85 °C ; côté miroir, moins de −230 °C."
+    },
+    {
+      "x": 0,
+      "y": -0.46,
+      "z": 0.05,
+      "label": "Le module de service",
+      "text": "Sous le pare-soleil, du côté chaud, se trouvent l'ordinateur, les antennes vers la Terre, le carburant et le panneau solaire qui alimente tout le télescope."
+    }
+  ]
 }

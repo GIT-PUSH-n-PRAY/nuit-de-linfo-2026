@@ -35,7 +35,7 @@ export function Entrance() {
           </div>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link to="/salles" onClick={warpLink("/salles", "#38BDF8")} className="btn-glow">
+            <Link to="/salles" onClick={warpLink("/salles", { color: "#38BDF8" })} className="btn-glow">
               {started ? "Reprendre le voyage" : "Traverser le portail"}
             </Link>
             <Link to="/visites" viewTransition className="btn-ghost">

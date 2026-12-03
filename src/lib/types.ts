@@ -30,13 +30,29 @@ export const ExhibitSchema = z
     hallSlot: z.string().optional(),
     /** Number of frames extracted from a Dreamina orbit video, in /media/frames/<id>/frame_001.webp… */
     orbitFrames: z.number().int().min(2).optional(),
-    /** Optional hero 3D model (.glb) shown in the exhibit viewer */
-    model: mediaPath.optional(),
+    /** Optional hero 3D model (.glb, optimized with npm run optimize-model) */
+    model3d: mediaPath.optional(),
+    /**
+     * Points of interest on the 3D model. x, y, z are relative to the model's bounding box,
+     * from -0.5 to 0.5 on each axis (0, 0, 0 is its centre).
+     */
+    hotspots: z
+      .array(
+        z.object({
+          x: z.number().min(-0.6).max(0.6),
+          y: z.number().min(-0.6).max(0.6),
+          z: z.number().min(-0.6).max(0.6),
+          label: z.string().min(1),
+          text: z.string().min(1),
+        }),
+      )
+      .optional(),
   })
   .refine((e) => !e.video || !!e.captions, {
     message: "an exhibit with a video needs a captions (.vtt) file",
     path: ["captions"],
-  });
+  })
+  .refine((e) => !e.hotspots || !!e.model3d, { message: "hotspots need a model3d", path: ["hotspots"] });
 export type Exhibit = z.infer<typeof ExhibitSchema>;
 
 export const RoomSchema = z.object({

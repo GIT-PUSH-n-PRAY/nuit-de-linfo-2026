@@ -15,5 +15,22 @@
     "coopération"
   ],
   "real": true,
-  "hallSlot": "climat-1"
+  "hallSlot": "climat-1",
+  "model3d": "/models/exhibits/grande-muraille-verte-2007.glb",
+  "hotspots": [
+    {
+      "x": 0.25,
+      "y": 0.25,
+      "z": 0,
+      "label": "Un jeune plant",
+      "text": "La muraille n'est pas une ligne d'arbres : c'est une mosaïque de forêts, de champs et de jardins confiés aux villages qui vivent sur ces terres."
+    },
+    {
+      "x": -0.3,
+      "y": -0.45,
+      "z": 0,
+      "label": "Le sol",
+      "text": "Avant de planter, on restaure la terre avec des techniques anciennes, comme les demi-lunes et le zaï, qui retiennent l'eau de pluie autour des racines."
+    }
+  ]
 }

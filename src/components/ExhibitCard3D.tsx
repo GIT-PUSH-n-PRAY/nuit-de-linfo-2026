@@ -14,7 +14,8 @@ interface Props {
 
 /**
  * An exhibit as a holographic card: it tilts towards the mouse and catches a specular highlight.
- * Faded (blur, grey, glitch) until the visitor has opened it. The whole card is one link.
+ * Faded (desaturated, cold) until the visitor has opened it. The whole card is one link; its year
+ * morphs into the exhibit page's title through a view transition.
  */
 export function ExhibitCard3D({ exhibit, headingLevel = 2 }: Props) {
   const { isVisited } = useVisited();

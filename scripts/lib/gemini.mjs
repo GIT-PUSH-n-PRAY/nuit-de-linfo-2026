@@ -1,13 +1,15 @@
 // Minimal Gemini REST client for build-time scripts. Reads the key from .env (never shipped to the browser).
 import { readFileSync, existsSync } from "node:fs";
 
+// Google AI Studio key: GEMINI_API_KEY or GOOGLE_API_KEY, from the environment or from .env
 function readKey() {
-  if (process.env.GOOGLE_API_KEY) return process.env.GOOGLE_API_KEY;
+  const fromEnv = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
+  if (fromEnv) return fromEnv;
   if (existsSync(".env")) {
-    const m = readFileSync(".env", "utf8").match(/^\s*google_api_key\s*=\s*"?([^"\r\n]+)"?/im);
+    const m = readFileSync(".env", "utf8").match(/^\s*(?:gemini|google)_api_key\s*=\s*"?([^"\r\n]+)"?/im);
     if (m) return m[1].trim();
   }
-  throw new Error("No Google API key: add google_api_key=... to .env");
+  throw new Error("No Google AI Studio key: add GEMINI_API_KEY=... (or google_api_key=...) to .env");
 }
 
 const KEY = readKey();

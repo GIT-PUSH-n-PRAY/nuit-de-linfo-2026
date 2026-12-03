@@ -1,5 +1,6 @@
-// Hyperspace jump: 1 500 stars stretched into light-speed streaks, field of view 50° → 98° → 50°,
-// tinted with the destination's nebula colour. Driven by cosmosStore.warp (see useWarp).
+// ChronoJump: 1 500 stars stretched into light-speed streaks, field of view 50° → 98° → 50°.
+// Towards the future they rush past forwards in the room's colour; back to the archives they
+// recede, amber, as if time ran in reverse. Driven by cosmosStore.warp (see useWarp).
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -12,11 +13,13 @@ const vertex = /* glsl */ `
   attribute float aEnd;
   uniform float uWarp;
   uniform float uOffset;
+  uniform float uDir;
   varying float vEnd;
   void main() {
     vec3 p = position;
     p.z = mod(p.z + uOffset, ${DEPTH.toFixed(1)}) - ${DEPTH.toFixed(1)};
-    p.z -= aEnd * (0.15 + uWarp * uWarp * 22.0);
+    // the tail trails behind the motion: away from us going forwards, towards us going back
+    p.z -= uDir * aEnd * (0.15 + uWarp * uWarp * 22.0);
     vEnd = aEnd;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }
@@ -61,7 +64,7 @@ export function WarpField() {
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { uWarp: { value: 0 }, uOffset: { value: 0 }, uColor: { value: new THREE.Color("#38bdf8") } },
+        uniforms: { uWarp: { value: 0 }, uOffset: { value: 0 }, uDir: { value: 1 }, uColor: { value: new THREE.Color("#38bdf8") } },
         vertexShader: vertex,
         fragmentShader: fragment,
         transparent: true,
@@ -79,7 +82,7 @@ export function WarpField() {
     const warp = cosmosStore.get().warp;
     if (baseFov.current === null) baseFov.current = cam.fov;
     const u = material.uniforms;
-    if (!g || !u.uWarp || !u.uOffset || !u.uColor) return;
+    if (!g || !u.uWarp || !u.uOffset || !u.uColor || !u.uDir) return;
 
     if (!warp) {
       g.visible = false;
@@ -95,8 +98,10 @@ export function WarpField() {
     g.visible = true;
     g.position.copy(cam.position);
     g.quaternion.copy(cam.quaternion);
+    const dir = warp.direction === "past" ? -1 : 1;
     u.uWarp.value = w;
-    u.uOffset.value += dt * (8 + 260 * w * w);
+    u.uDir.value = dir;
+    u.uOffset.value += dir * dt * (8 + 260 * w * w);
     (u.uColor.value as THREE.Color).set(warp.color);
     cam.fov = baseFov.current + 48 * w;
     cam.updateProjectionMatrix();
