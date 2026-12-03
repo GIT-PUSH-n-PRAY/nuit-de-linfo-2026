@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exhibits, getExhibit } from "../../lib/exhibits";
 import { buildAuditReport } from "./engine";
+import { decisionStore, STORAGE_KEY } from "./decisionStore";
 
 describe("BGH Data Detective engine", () => {
   it("demonstrates the duplicate tag bias on crispr-2012 and restores true rank after deduplication", () => {
@@ -50,5 +51,44 @@ describe("BGH Data Detective engine", () => {
         expect(Number.isNaN(r.correctedRanking[0]!.score)).toBe(false);
       }
     }
+  });
+});
+
+describe("decisionStore traceability & edge cases", () => {
+  it("rejects blank or whitespace-only motifs without mutating storage", () => {
+    decisionStore.resetAll();
+    const res = decisionStore.submitDecision({
+      exhibitId: "crispr-2012",
+      scenarioId: "duplicate",
+      status: "accepted",
+      motif: "   ",
+    });
+    expect(res.ok).toBe(false);
+    expect(decisionStore.getState().history).toHaveLength(0);
+  });
+
+  it("persists accepted and flagged decisions to localStorage and keeps history on replay", () => {
+    decisionStore.resetAll();
+    const saved = decisionStore.submitDecision({
+      exhibitId: "crispr-2012",
+      scenarioId: "duplicate",
+      status: "accepted",
+      motif: "Doublon du tag biologie confirmé dans le flux JSON.",
+    });
+    expect(saved.ok).toBe(true);
+    expect(decisionStore.getActiveDecision("crispr-2012", "duplicate")?.status).toBe("accepted");
+
+    const rawPersisted = localStorage.getItem(STORAGE_KEY);
+    expect(rawPersisted).toContain("Doublon du tag biologie confirmé");
+
+    decisionStore.replay("crispr-2012", "duplicate");
+    expect(decisionStore.getActiveDecision("crispr-2012", "duplicate")).toBeUndefined();
+    expect(decisionStore.getState().history).toHaveLength(1);
+  });
+
+  it("recovers safely from corrupted localStorage JSON", () => {
+    localStorage.setItem(STORAGE_KEY, "{not-valid-json");
+    expect(() => decisionStore.reloadFromStorage()).not.toThrow();
+    expect(decisionStore.getState().history).toEqual([]);
   });
 });
