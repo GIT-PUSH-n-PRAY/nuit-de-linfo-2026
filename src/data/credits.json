@@ -428,5 +428,55 @@
     "url": "https://polyhaven.com/a/brass_vase_01",
     "file": "/models/decor/brass_vase_01.glb",
     "usedFor": "Vitrine décorative de la rotonde"
+  },
+  {
+    "kind": "model",
+    "title": "Round Wooden Table 02",
+    "author": "Ulan Cabanilla",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/round_wooden_table_02",
+    "file": "/models/decor/table_ronde.glb",
+    "usedFor": "MNÉMO, la Table du Temps (rotonde)"
+  },
+  {
+    "kind": "model",
+    "title": "Vintage Grandfather Clock 01",
+    "author": "Yann Kervran, James Ray Cock",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+    "file": "/models/decor/horloge_comtoise.glb",
+    "usedFor": "MNÉMO, la Table du Temps (rotonde)"
+  },
+  {
+    "kind": "model",
+    "title": "Vintage Pocket Watch",
+    "author": "Tal Swicegood",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/vintage_pocket_watch",
+    "file": "/models/decor/montre_gousset.glb",
+    "usedFor": "MNÉMO, la Table du Temps (rotonde)"
+  },
+  {
+    "kind": "model",
+    "title": "Painted Wooden Stool",
+    "author": "Kirill Sannikov",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/painted_wooden_stool",
+    "file": "/models/decor/tabouret.glb",
+    "usedFor": "MNÉMO, la Table du Temps (rotonde)"
+  },
+  {
+    "kind": "model",
+    "title": "Vintage Oil Lamp",
+    "author": "Monsta3D",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/vintage_oil_lamp",
+    "file": "/models/decor/lampe_huile.glb",
+    "usedFor": "MNÉMO, la Table du Temps (rotonde)"
   }
 ]

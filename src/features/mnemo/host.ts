@@ -6,6 +6,8 @@ export type MnemoHost = {
   embedded: boolean
   /** Real cards revealed at the table: restore these museum memories (exhibit ids). */
   onRecall?: (museumIds: string[]) => void
+  /** Inside the 3D museum: "Voir l'œuvre" walks to the exhibit instead of opening its page. */
+  onVisit?: (museumId: string) => void
 }
 
 export const STANDALONE: MnemoHost = { embedded: false }

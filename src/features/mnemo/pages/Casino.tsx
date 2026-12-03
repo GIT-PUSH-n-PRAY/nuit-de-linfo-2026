@@ -13,16 +13,15 @@ import { IconDice } from '../ui/icons'
 import { MemoryMeter } from '../ui/MemoryMeter'
 import { useMediaQuery } from '../ui/useMediaQuery'
 import { usePageTitle } from '../ui/usePageTitle'
-import { useReducedMotion, useView2D } from '../ui/useMotion'
+import { useReducedMotion } from '../ui/useMotion'
 import { useHost } from '../host'
 import { WheelSvg } from '../wheel/WheelSvg'
 import { useWheel } from '../wheel/useWheel'
-import { useCan3D, useWheel3D } from '../wheel/useWheel3D'
-import { usePrefs } from '../game/usePrefs'
 import { CasinoBar } from './CasinoBar'
 import styles from './Casino.module.css'
 import { Main } from '../ui/Main'
 import { at } from '../core/at'
+import { announce } from '../game/announce'
 
 /**
  * Layout: MNÉMO's voice + controls on the left, the wheel rising from the
@@ -35,25 +34,9 @@ export default function Casino() {
   // Pointer faces the text: 9 o'clock on desktop, 6 o'clock on small screens.
   const pointer = compact ? POINTER_COMPACT : POINTER_DESKTOP
   const reduced = useReducedMotion()
-  const view2d = useView2D()
   const host = useHost()
   const wheel = useWheel(pointer, reduced)
   const game = useRound(wheel.controller, updateWallet, host.onRecall)
-  const [prefs, updatePrefs] = usePrefs()
-  // The 3D wheel needs a real GPU (WebGL, not software rendering) and no reduced-motion request.
-  // null = not probed yet (the probe waits for the player's first input).
-  const can3D = useCan3D(reduced)
-  const wheelHost = useRef<HTMLDivElement>(null)
-  const is3D = useWheel3D({
-    controller: wheel.controller,
-    svgViewRef: wheel.svgViewRef,
-    host: wheelHost,
-    // Reduced motion and the "Roue 3D" switch both fall back to the 2D wheel.
-    enabled: can3D === true && !prefs.flat && !view2d,
-    pointer,
-    highlight: wheel.state === 'landed' ? wheel.index : null,
-    themeKey: prefs.tapis ? 'tapis' : 'minuit',
-  })
   const { round } = game
   const spinning = wheel.state === 'spinning'
   const busy = spinning || round.phase === 'dealing' || round.phase === 'revealing'
@@ -182,18 +165,6 @@ export default function Casino() {
                 <span className="visually-hidden">&nbsp;: le hasard choisit une salle du musée et vous y emmène</span>
               </button>
             )}
-            {!reduced && (
-              <button
-                type="button"
-                // Space is reserved from the first paint; the switch shows once the GPU is known good.
-                className={`${styles.mode} ${can3D ? '' : styles.modePending}`}
-                aria-pressed={!prefs.flat}
-                aria-disabled={spinning}
-                onClick={() => wheel.controller.state !== 'spinning' && updatePrefs({ flat: !prefs.flat })}
-              >
-                Roue 3D
-              </button>
-            )}
             <p className={styles.odds}>
               Chaque année a <span className="num">1</span> chance sur <span className="num">{POCKETS}</span>. Le bluff
               se cache dans <span className="num">1</span> carte sur <span className="num">3</span>, et le démasquer
@@ -203,10 +174,9 @@ export default function Casino() {
           <MemoryMeter />
         </section>
 
-        <div className={styles.wheelWrap} data-wheel={is3D ? '3d' : '2d'}>
-          <div ref={wheelHost} className={styles.wheel3d} aria-hidden="true" />
+        {/* The 2D page's wheel. The 3D one stands in the museum's rotunda (museum/RouletteTable). */}
+        <div className={styles.wheelWrap} data-wheel="2d">
           <WheelSvg
-            className={is3D ? styles.svgHidden : undefined}
             rotation={wheel.initialRotation}
             pointer={pointer}
             highlight={wheel.state === 'landed' ? wheel.index : null}
@@ -223,37 +193,4 @@ export default function Casino() {
       <Table game={game} chips={wallet.chips} reducedMotion={reduced} onRespin={respin} />
     </div>
   )
-}
-
-const SLOTS = ['A', 'B', 'C']
-
-function announce(
-  wheelState: string,
-  year: number | null,
-  round: ReturnType<typeof useRound>['round'],
-): string {
-  if (wheelState === 'spinning') return 'La bille est lancée. Rien ne va plus.'
-  if (!year) return ''
-  const landed =
-    year === JACKPOT_YEAR ? `La bille s’arrête sur ${JACKPOT_YEAR}, le zéro vert. Jackpot.` : `La bille s’arrête sur ${year}.`
-  switch (round.phase) {
-    case 'dealing':
-      return `${landed} MNÉMO réfléchit…`
-    case 'betting':
-      return `${landed} Trois souvenirs sont sur la table. Lequel MNÉMO a-t-il inventé ?`
-    case 'error':
-      return `${landed} ${round.error ?? ''}`
-    case 'revealing':
-      return 'MNÉMO retourne les cartes…'
-    case 'revealed': {
-      const r = round.reveal
-      if (!r) return ''
-      const fake = SLOTS[r.fakeIndex]
-      return r.correct
-        ? `Bien vu : la carte ${fake} était inventée. Vous gagnez ${round.stake * PAYOUT} jetons.`
-        : `Perdu : la carte ${fake} était inventée. Vous perdez ${round.stake} jeton${round.stake > 1 ? 's' : ''}.`
-    }
-    default:
-      return landed
-  }
 }

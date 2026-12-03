@@ -209,13 +209,15 @@ async function openGallery(url = "/hall-3d") {
   const museum = await screen.findByTestId("museum-3d", {}, { timeout: 10_000 });
   const nav = scene.museum.nav;
   const drawer = screen.getByRole("navigation", { name: "Œuvres exposées" });
-  const pieces = () => within(drawer).getAllByRole("button").slice(1);
+  // the fold toggle, then MNÉMO's table (the rotunda's station), then the exhibits
+  const pieces = () => within(drawer).getAllByRole("button").slice(2);
+  const table = () => within(drawer).getAllByRole("button")[1]!;
   /** the list starts folded: unfold it */
   const openList = () => fireEvent.click(within(drawer).getByRole("button", { name: `Toutes les œuvres (${exhibits.length})` }));
   const titlePanel = screen.getByRole("heading", { level: 1 }).closest<HTMLElement>(".glass")!;
   const stage = museum.closest<HTMLElement>(".fixed")!;
   const live = () => document.querySelector<HTMLElement>("p.sr-only[aria-live=polite]")!.textContent;
-  return { ...view, museum, nav, drawer, pieces, openList, titlePanel, stage, live };
+  return { ...view, museum, nav, drawer, pieces, table, openList, titlePanel, stage, live };
 }
 
 const enzyme = getExhibit("enzyme-plastique-2018")!; // has a model with hotspots
@@ -292,8 +294,28 @@ describe("museum", () => {
     expect(nav.get().focus).toBeNull();
   });
 
+  it("lists MNÉMO's table first, under the rotunda: a press walks up to it, Entrée sits down, Échap gets up", async () => {
+    const { user, nav, table, openList, live } = await openGallery();
+    openList();
+    expect(table()).toHaveTextContent("La Table du Temps");
+
+    await user.click(table());
+    expect(nav.get().focus).toBe("mnemo");
+    expect(table()).toHaveAttribute("aria-current", "location");
+    expect(live()).toContain("Devant : La Table du Temps");
+    expect(screen.getByRole("button", { name: /Jouer/ })).toBeInTheDocument();
+
+    fireEvent.keyDown(document.body, { key: "Enter", code: "Enter" });
+    expect(nav.get().inspect).toEqual({ id: "mnemo", mode: "model" });
+    expect(live()).toContain("MNÉMO vous attend");
+
+    fireEvent.keyDown(document.body, { key: "Escape", code: "Escape" });
+    expect(nav.get().inspect).toBeNull();
+    expect(nav.get().focus).toBe("mnemo");
+  });
+
   it("moves through the list with the arrow keys, without walking", async () => {
-    const { nav, pieces, openList } = await openGallery();
+    const { nav, pieces, table, openList } = await openGallery();
     openList();
     const list = pieces();
     act(() => list[0]!.focus());
@@ -301,6 +323,8 @@ describe("museum", () => {
     expect(list[1]).toHaveFocus();
     fireEvent.keyDown(list[1]!, { key: "ArrowUp", code: "ArrowUp" });
     fireEvent.keyDown(list[0]!, { key: "ArrowUp", code: "ArrowUp" });
+    expect(table()).toHaveFocus();
+    fireEvent.keyDown(table(), { key: "ArrowUp", code: "ArrowUp" });
     expect(list.at(-1)).toHaveFocus();
     expect(nav.keys.size).toBe(0);
   });

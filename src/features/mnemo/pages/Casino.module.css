@@ -121,7 +121,7 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   cursor: pointer;
-  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+  border-radius: var(--radius);
   transition: filter var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .spin:hover {
@@ -184,23 +184,7 @@
 
 /* The 3D canvas covers the SVG wheel's box exactly; the SVG keeps the layout
    and stays underneath as the fallback until three.js is ready. */
-.wheel3d {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 600ms var(--ease-out);
-}
-[data-wheel='3d'] > .wheel3d {
-  opacity: 1;
-}
 /* Cross-fade: the 2D wheel bows out as the 3D one takes the light. */
-.svgHidden {
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 600ms var(--ease-out),
-    visibility 0s 600ms;
-}
 
 /* ── Small screens: wheel on top as a half sunrise ───── */
 @media (max-width: 860px) {
@@ -316,40 +300,3 @@
 }
 
 /* ── P3: 2D/3D wheel switch (a pressed toggle, mono like the odds) ── */
-.mode {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  padding: 0 var(--s-3);
-  background: none;
-  border: 1px solid var(--brass-dim);
-  color: var(--ivory-dim);
-  font: 500 var(--step--1) / 1 var(--font-mono);
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-.mode::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border: 1px solid var(--brass);
-  rotate: 45deg;
-}
-.mode[aria-pressed='true'] {
-  color: var(--ivory);
-  border-color: var(--brass);
-}
-.mode[aria-pressed='true']::before {
-  background: var(--brass);
-}
-.mode:hover {
-  border-color: var(--brass-2);
-}
-.modePending {
-  visibility: hidden;
-}
-.mode[aria-disabled='true'] {
-  opacity: 0.6;
-  cursor: not-allowed;
-}

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 /** MNÉMO inside the Musée du Futur: entry points, shared memory, shared display settings. */
@@ -43,12 +44,13 @@ async function mockApi(page: Page) {
 const visited = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('musee-futur:visited') ?? '[]') as string[])
 
-test('the museum navigation leads to the Casino du Temps', async ({ page, isMobile }) => {
+test('the museum navigation leads to the Casino du Temps: MNÉMO’s table in the rotunda', async ({ page, isMobile }) => {
+  test.slow() // a WebGL museum, on a software GPU
   await page.goto('/salles')
   if (isMobile) await page.getByRole('button', { name: 'Menu' }).click()
   await page.getByRole('link', { name: 'Casino du Temps' }).first().click()
   await expect(page).toHaveURL(/\/casino$/)
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Vos souvenirs de 2046')
+  await expect(page.getByRole('heading', { name: 'MNÉMO, le croupier du temps' })).toBeVisible({ timeout: 30_000 })
   // One page, one main: the museum's.
   await expect(page.locator('main')).toHaveCount(1)
   await expect(page.locator('#contenu')).toHaveCount(1)
@@ -64,7 +66,7 @@ test('every exhibit invites to play its year at the table', async ({ page }) => 
 
 test('a real card revealed at the table restores that museum memory', async ({ page }) => {
   await mockApi(page)
-  await page.goto('/casino')
+  await page.goto('/casino?vue=2d')
   expect(await visited(page)).not.toContain('crispr-2012')
 
   await page.locator('#spin').click()
@@ -79,11 +81,11 @@ test('a real card revealed at the table restores that museum memory', async ({ p
   await expect(page.getByRole('link', { name: 'Visiter la salle →' })).toHaveAttribute('href', '/salle/espace')
 })
 
-test('the museum’s 2D view keeps the casino in 2D, even when 3D is asked for', async ({ page }) => {
+test('the museum’s 2D view keeps the casino a 2D page: no WebGL museum is loaded', async ({ page }) => {
   const chunks: string[] = []
-  page.on('request', (r) => r.url().includes('Wheel3D') && chunks.push(r.url()))
+  page.on('request', (r) => /GalleryScene|RouletteTable/.test(r.url()) && chunks.push(r.url()))
   await page.addInitScript(() => localStorage.setItem('musee-futur:a11y', JSON.stringify({ view2d: true })))
-  await page.goto('/casino?roue=3d')
+  await page.goto('/casino')
   await page.mouse.move(200, 200)
   await page.keyboard.press('Shift')
   await page.waitForTimeout(1500)
@@ -93,7 +95,23 @@ test('the museum’s 2D view keeps the casino in 2D, even when 3D is asked for',
 
 test('the museum’s “reduce motion” setting makes the spin instant', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('musee-futur:a11y', JSON.stringify({ reduceMotion: true })))
-  await page.goto('/casino')
+  await page.goto('/casino?vue=2d')
   await page.locator('#spin').click()
   await expect(page.locator('#spin')).toHaveText('Relancer la bille', { timeout: 600 })
+})
+
+test('/casino seats the visitor at MNÉMO’s table in the rotunda; Échap gets up, Échap leaves the table', async ({ page }) => {
+  test.slow() // a WebGL museum, on a software GPU
+  await page.goto('/casino')
+  const title = page.getByRole('heading', { name: 'MNÉMO, le croupier du temps' })
+  await expect(title).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: 'Lancer la bille' })).toBeVisible()
+  const axe = await new AxeBuilder({ page }).include('section[aria-labelledby="mnemo-panel-titre"]').analyze()
+  expect(axe.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(" ")} ${n.failureSummary ?? ""}`))).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(title).toBeHidden()
+  await expect(page.getByText('La Table du Temps', { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /Jouer/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('heading', { level: 1, name: 'La rotonde' })).toBeVisible()
 })

@@ -37,7 +37,7 @@ export function drawDisc(canvas: HTMLCanvasElement, t: WheelTheme): void {
   })
 
   // Engraved years.
-  ctx.font = '500 21px "JetBrains Mono Variable", ui-monospace, monospace'
+  ctx.font = '500 21px "IBM Plex Mono", ui-monospace, monospace'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   YEARS.forEach((year, i) => {

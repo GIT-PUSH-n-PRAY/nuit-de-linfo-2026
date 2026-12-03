@@ -1,5 +1,7 @@
 /* ── Felt table ──────────────────────────────────────── */
 .table {
+  /* Lays out by its own width, not the screen's: the same table fills the 2D page or the museum's panel. */
+  container: mnemo-table / inline-size;
   position: relative;
   z-index: 1;
   scroll-margin-top: var(--s-4);
@@ -240,7 +242,7 @@
   font-size: var(--step-0);
   font-weight: 600;
   cursor: pointer;
-  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+  border-radius: var(--radius);
 }
 .reveal:focus-visible {
   outline: none;
@@ -336,7 +338,7 @@
 }
 
 /* ── Small screens ───────────────────────────────────── */
-@media (max-width: 860px) {
+@container mnemo-table (max-width: 860px) {
   .inner {
     grid-template-columns: 1fr;
     grid-template-rows: none;
@@ -360,5 +362,12 @@
   ul.cards[aria-label='Cartes face cachée'] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s-3);
+  }
+}
+
+/* In a narrow panel (the museum's): less felt around the cards. */
+@container mnemo-table (max-width: 560px) {
+  .inner {
+    padding: var(--s-5) var(--s-4) var(--s-6);
   }
 }

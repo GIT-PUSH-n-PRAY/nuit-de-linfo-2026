@@ -15,7 +15,7 @@ async function expectLandedYear(page: Page, timeout = 8000) {
 
 test.describe('Casino page', () => {
   test('loads with MNÉMO’s voice, the odds and the table', async ({ page }) => {
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await expect(page).toHaveTitle(/^La roulette du temps – Le Musée du Futur/)
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Vos souvenirs de 2046')
     await expect(page.getByText(/chance sur/)).toContainText('41')
@@ -24,7 +24,7 @@ test.describe('Casino page', () => {
   })
 
   test('has no detectable accessibility violations (WCAG 2.1 AA)', async ({ page }) => {
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze()
@@ -33,7 +33,7 @@ test.describe('Casino page', () => {
 
   test('a full spin works with the keyboard only', async ({ page, isMobile }) => {
     test.skip(isMobile, 'keyboard flow is a desktop concern')
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await page.getByRole('heading', { level: 1 }).waitFor()
     // Tab past the skip link and the museum's HUD, then the casino bar, to the spin button.
     for (let i = 0; i < 40; i++) {
@@ -49,7 +49,7 @@ test.describe('Casino page', () => {
   })
 
   test('mashing the button starts only one spin', async ({ page }) => {
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     const btn = spinButton(page)
     await btn.click()
     await btn.click({ force: true })
@@ -60,7 +60,7 @@ test.describe('Casino page', () => {
   })
 
   test('skip lands immediately', async ({ page }) => {
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await spinButton(page).click()
     await page.getByRole('button', { name: 'Passer l’animation' }).click()
     await expectLandedYear(page, 1000)
@@ -68,7 +68,7 @@ test.describe('Casino page', () => {
 
   test('Escape skips the animation', async ({ page, isMobile }) => {
     test.skip(isMobile)
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await spinButton(page).click()
     await page.keyboard.press('Escape')
     await expectLandedYear(page, 1000)
@@ -85,7 +85,7 @@ test.describe('Casino page', () => {
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
   test('the result is instant, with no animation', async ({ page }) => {
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await spinButton(page).click()
     await expectLandedYear(page, 500)
   })
