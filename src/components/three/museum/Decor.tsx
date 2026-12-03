@@ -24,7 +24,7 @@ export function DecorModel({ url, size, position, rotation = 0, hang = false }: 
     return { object, scale: s, offset: new THREE.Vector3(-c.x * s, hang ? -box.max.y * s : -box.min.y * s, -c.z * s) };
   }, [scene, size, hang]);
   return (
-    <group position={position} rotation={[0, rotation, 0]}>
+    <group position={position} rotation={[0, rotation, 0]} userData={{ casts: !hang }}>
       <group position={offset} scale={scale}>
         <primitive object={object} />
       </group>

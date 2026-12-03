@@ -10,6 +10,19 @@ import { FONTS } from "./fonts";
 export type Era = "archives" | "future";
 export const eraOf = (year: number): Era => (year <= 2026 ? "archives" : "future");
 
+/** Relative luminance (0–1) of a #rrggbb colour. */
+export function luminance(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = (v: number) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+}
+
+/** Ink that reads on a surface of this colour: near-black on light ones, near-white on dark ones. */
+export const inkOn = (hex: string) => (luminance(hex) > 0.18 ? "#1d1710" : "#f3f6fb");
+
 /** A PBR finish: maps at `${map}_{color|normal|rough}.webp`, tinted by `color`, tiled every `tile` metres. */
 export interface Finish {
   map: string;

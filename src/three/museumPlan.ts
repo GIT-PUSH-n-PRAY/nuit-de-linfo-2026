@@ -1,7 +1,8 @@
 // The museum's floor plan: a domed rotunda with five doorways, one gallery wing per theme
-// radiating from it. Inside a wing: an introduction, the archives bays (≤ 2026), an arch at
-// 2026, then the prospective bays. One exhibit per bay, in its own recess between two piers,
-// with its picture, its object in a vitrine, its label and its spotlight, all anchored together.
+// radiating from it. Every wing is a walk through time: a timeline runs down its floor from 2006
+// at the doorway to 2046 at the end wall, the 2026 arch stands at the present, and each exhibit
+// hangs at its own year, on alternate walls. One exhibit per bay, with its picture, its object in
+// a vitrine, its label and its spotlight, all anchored together.
 //
 // Coordinates: y up, the visitor spawns in the rotunda looking towards -z (the first wing).
 // A wing has its own local frame: x across (−left / +right), z along it, from 0 at its doorway
@@ -25,8 +26,21 @@ export const WING_H = 7.5;
 /** thickness of a wing's front wall, the one with the doorway */
 export const FRONT = 0.8;
 export const BAY = 5; // length of wall per exhibit
-export const PIER_DEPTH = 0.5;
-export const PIER_W = 0.7;
+/** how close the visitor may come to the walls (labels, feature panels, the arch's pillars) */
+export const WALL_CLEAR = 0.5;
+/** metres of floor per year of the timeline, where exhibits leave it free to */
+export const YEAR_M = 0.62;
+export const TIME_START = 2006;
+export const TIME_END = 2046;
+/** the arch stands between 2026 and 2027 */
+export const PRESENT_ARCH = 2026.5;
+/** where 2006 is on a wing's floor, just inside the doorway */
+export const TIME_Z0 = -FRONT - 1;
+/** the introduction panel, on the left wall just inside the doorway: its centre and half width */
+export const INTRO_Z = -FRONT - 2.3;
+export const INTRO_HALF = 1.7;
+/** the arch's pillars stand this far into the wing from each wall */
+export const ARCH_PILLAR = 1.4;
 export const EYE = 1.65;
 export const ART_W = 2.4;
 export const ART_H = ART_W / 1.6;
@@ -50,6 +64,8 @@ export interface BayPlan {
   side: 1 | -1;
   /** position of the bay's centre along its wing (local z) */
   z: number;
+  /** where its picture and vitrine are along the wing: its year on the timeline */
+  at: number;
   /** bay frame → world */
   matrix: THREE.Matrix4;
 }
@@ -74,9 +90,9 @@ export interface WingPlan {
   /** z of the 2026 arch, when the wing has both eras */
   arch: number | null;
   endZ: number;
-  /** z of the piers on both walls */
-  piers: number[];
-  /** benches (local x, z, rotation): one facing the introduction, one facing the end wall */
+  /** the floor's time scale: (year, z) points, z going down as the years go up; linear between them */
+  timeline: { year: number; z: number }[];
+  /** benches (local x, z, rotation) */
   benches: { x: number; z: number; ry: number }[];
 }
 
@@ -98,56 +114,82 @@ export function bayMatrix(wing: THREE.Matrix4, side: 1 | -1, z: number) {
   return wing.clone().multiply(local);
 }
 
+/** z of a year on a wing's floor, before exhibits push each other apart */
+const idealZ = (year: number) => TIME_Z0 - (year - TIME_START) * YEAR_M;
+
+/** z of a year on a wing's own time scale (piecewise linear through its anchors). */
+export function zOfYearIn(w: Pick<WingPlan, "timeline">, year: number): number {
+  const t = w.timeline;
+  const first = t[0];
+  const last = t[t.length - 1];
+  if (!first || !last) return idealZ(year);
+  if (year <= first.year) return first.z - (year - first.year) * YEAR_M;
+  if (year >= last.year) return last.z - (year - last.year) * YEAR_M;
+  for (let i = 1; i < t.length; i++) {
+    const a = t[i - 1];
+    const b = t[i];
+    if (a && b && year <= b.year) return a.z + ((b.z - a.z) * (year - a.year)) / (b.year - a.year || 1);
+  }
+  return last.z;
+}
+
 /** Builds the museum from the rooms (in the order of rooms.json) and their exhibits. */
 export function museumPlan(roomIds: RoomId[], exhibits: Exhibit[]): MuseumPlan {
   const wings = roomIds.map((room, index): WingPlan => {
     const angle = wingAngle(index);
     const matrix = wingMatrix(angle);
     const list = exhibits.filter((e) => e.room === room).sort((a, b) => a.year - b.year || a.id.localeCompare(b.id));
-    const archives = list.filter((e) => eraOf(e.year) === "archives");
-    const future = list.filter((e) => eraOf(e.year) === "future");
+    const lastArchive = list.filter((e) => eraOf(e.year) === "archives").length - 1;
+    const hasBoth = lastArchive >= 0 && lastArchive < list.length - 1;
 
+    // Each exhibit at its year, on alternate walls (the first on the right, facing the
+    // introduction), pushed further only when it would crowd a neighbour, the introduction or the arch.
     const bays: BayPlan[] = [];
-    let z = -FRONT - 4.2 - BAY / 2; // after the introduction
-    const place = (e: Exhibit) => {
-      const side: 1 | -1 = bays.length % 2 === 0 ? -1 : 1;
-      bays.push({ exhibit: e, room, era: eraOf(e.year), wing: index, side, z, matrix: bayMatrix(matrix, side, z) });
-    };
-    // two bays face each other across the wing, then the next pair
-    archives.forEach((e, i) => {
-      place(e);
-      if (i % 2 === 1 || i === archives.length - 1) z -= BAY;
-    });
+    // a bay's wall reaches this far either side of its picture (frame or feature panel, then the label)
+    const reach = 2.75;
     let arch: number | null = null;
-    if (archives.length && future.length) {
-      arch = z + BAY / 2 - 1.2;
-      z -= 2.4;
-    }
-    future.forEach((e, i) => {
-      // keep alternating walls across the arch
-      place(e);
-      if (i % 2 === 1 || i === future.length - 1) z -= BAY;
+    list.forEach((e, i) => {
+      const side: 1 | -1 = i % 2 === 0 ? 1 : -1;
+      let at = idealZ(e.year);
+      const prev = bays[i - 1];
+      const sameWall = bays[i - 2];
+      if (prev) at = Math.min(at, prev.at - 1.6); // nodes never touch on the floor
+      if (sameWall) at = Math.min(at, sameWall.at - BAY);
+      // clear of the doorway on the right, of the introduction panel on the left
+      at = Math.min(at, side === 1 ? -FRONT - reach - 0.3 : INTRO_Z - INTRO_HALF - reach - 0.2);
+      if (hasBoth && i === lastArchive + 1) {
+        arch = Math.min(idealZ(PRESENT_ARCH), (prev?.at ?? 0) - 3.5);
+        at = Math.min(at, arch - 3.5);
+      }
+      const z = at - side * ART_X; // the picture is left of the bay's centre
+      bays.push({ exhibit: e, room, era: eraOf(e.year), wing: index, side, z, at, matrix: bayMatrix(matrix, side, z) });
     });
-    const endZ = z + BAY / 2 - 2.6;
+    const lastAt = bays[bays.length - 1]?.at ?? TIME_Z0;
+    const endYearZ = Math.min(idealZ(TIME_END), lastAt - 1);
+    const endZ = Math.min(endYearZ - 2.6, lastAt - reach - 0.6);
+
+    const timeline: { year: number; z: number }[] = [{ year: TIME_START, z: TIME_Z0 }];
+    const anchor = (year: number, z: number) => {
+      const last = timeline[timeline.length - 1];
+      if (last && year > last.year && z < last.z) timeline.push({ year, z });
+    };
+    for (const b of bays) {
+      if (arch !== null && b.era === "future") anchor(PRESENT_ARCH, arch);
+      anchor(b.exhibit.year, b.at);
+    }
+    anchor(TIME_END, endYearZ);
 
     const segments: Segment[] =
       arch === null
-        ? [{ era: archives.length ? "archives" : "future", zStart: 0, zEnd: endZ }]
+        ? [{ era: list[0] && eraOf(list[0].year) === "future" ? "future" : "archives", zStart: 0, zEnd: endZ }]
         : [
             { era: "archives", zStart: 0, zEnd: arch },
             { era: "future", zStart: arch, zEnd: endZ },
           ];
+    // one bench at the end of the walk, facing back down the timeline is the visitor's reward
+    const benches = [{ x: 0, z: endZ + 1.3, ry: Math.PI }];
 
-    // a pier on either side of every bay (shared between neighbours), none inside the arch
-    const piers = new Set<number>();
-    for (const b of bays) for (const p of [b.z + BAY / 2, b.z - BAY / 2]) piers.add(Math.round(p * 100) / 100);
-    const pierList = [...piers].filter((p) => p < -FRONT - 0.5 && p > endZ + 0.4 && (arch === null || Math.abs(p - arch) > 1));
-    const benches = [
-      { x: 2.9, z: -FRONT - 2.3, ry: Math.PI / 2 },
-      { x: 0, z: endZ + 1.5, ry: Math.PI },
-    ];
-
-    return { index, room, angle, matrix, yaw: -angle, bays, segments, arch, endZ, piers: pierList, benches };
+    return { index, room, angle, matrix, yaw: -angle, bays, segments, arch, endZ, timeline, benches };
   });
   return { wings, bays: wings.flatMap((w) => w.bays) };
 }
@@ -190,11 +232,11 @@ export function isWalkable(plan: MuseumPlan, x: number, z: number): boolean {
     // the doorway, through the rotunda wall and the wing's front wall
     if (l.z <= 0.9 && l.z >= -FRONT - MARGIN && Math.abs(l.x) < DOOR_W / 2 - MARGIN) return true;
     if (l.z > -FRONT - MARGIN || l.z < w.endZ + MARGIN) continue;
-    if (Math.abs(l.x) > WING_HALF - PIER_DEPTH - MARGIN) continue;
+    if (Math.abs(l.x) > WING_HALF - WALL_CLEAR - MARGIN) continue;
+    if (w.arch !== null && Math.abs(l.z - w.arch) < 0.6 + MARGIN && Math.abs(l.x) > WING_HALF - ARCH_PILLAR - MARGIN) return false;
     for (const b of w.bays) {
       const vx = b.side * (WING_HALF - VITRINE_Z);
-      const vz = b.z + b.side * ART_X; // the vitrine is in front of the picture, shifted like it
-      if (Math.hypot(l.x - vx, l.z - vz) < VITRINE_R) return false;
+      if (Math.hypot(l.x - vx, l.z - b.at) < VITRINE_R) return false;
     }
     for (const b of w.benches) {
       const along = Math.abs(Math.cos(b.ry)) > 0.5; // bench length across the wing (x) or along it (z)
@@ -269,7 +311,8 @@ export function wingEntrance(w: WingPlan): Pose {
 export function bayView(b: BayPlan): Pose {
   const eye = fromBay(b, ART_X + 0.45, 0, 4.15);
   const look = fromBay(b, ART_X + 0.45, 0, 0);
-  return { x: eye.x, z: eye.z, yaw: yawTowards(eye.x, eye.z, look.x, look.z), pitch: 0.05 };
+  // tilted up a little: the year above the picture is in view too
+  return { x: eye.x, z: eye.z, yaw: yawTowards(eye.x, eye.z, look.x, look.z), pitch: 0.16 };
 }
 
 /** World positions of a bay's parts, for lights, inspection and hotspots. */
