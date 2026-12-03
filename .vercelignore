@@ -1,0 +1,10 @@
+# never upload secrets or local working files
+.env
+.env*
+.playwright-mcp
+coverage
+dist
+node_modules
+*.blend
+*.blend1
+le_mus_e_du_futur_*.md

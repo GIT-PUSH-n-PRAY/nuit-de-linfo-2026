@@ -79,7 +79,7 @@ export function About() {
             les « Souvenirs du futur » et leurs inventeurs sont imaginaires.
           </dd>
           <dt className="font-semibold">Polices</dt>
-          <dd>Syne, Plus Jakarta Sans, JetBrains Mono et Atkinson Hyperlegible Next (Braille Institute), sous licence SIL Open Font.</dd>
+          <dd>Fraunces (Undercase Type), Space Grotesk (Florian Karsten), IBM Plex Mono (IBM) et Atkinson Hyperlegible Next (Braille Institute), sous licence SIL Open Font.</dd>
         </dl>
       </section>
 

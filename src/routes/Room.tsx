@@ -1,6 +1,6 @@
+import { lazy, Suspense } from "react";
 import { Link, useParams } from "react-router";
 import { ExhibitCard3D } from "../components/ExhibitCard3D";
-import { MuseumExperience } from "../components/MuseumExperience";
 import { roomStyle } from "../components/roomStyle";
 import { useWarpLink } from "../hooks/useCosmos";
 import { hasWebGL, useView2D } from "../hooks/useReducedMotion";
@@ -9,34 +9,7 @@ import { exhibitsInRoom, getRoom, roomJump, rooms } from "../lib/rooms";
 import type { Room as RoomData } from "../lib/types";
 import { NotFound } from "./NotFound";
 
-/** The five universes as a row of chips: each one a ChronoJump to that room. */
-function RoomSelector({ current }: { current: RoomData }) {
-  const warpLink = useWarpLink();
-  return (
-    <nav aria-label="Changer de salle" className="mt-3">
-      <ul className="flex flex-wrap gap-1.5">
-        {rooms.map((r) => (
-          <li key={r.id} style={roomStyle(r.id)}>
-            <Link
-              to={`/salle/${r.id}`}
-              onClick={warpLink(`/salle/${r.id}`, roomJump(r))}
-              aria-current={r.id === current.id ? "page" : undefined}
-              className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-semibold hover:border-[var(--room)] aria-[current=page]:border-[var(--room)] aria-[current=page]:bg-ink/10"
-            >
-              <span aria-hidden="true">{r.emoji}</span>
-              <span className="sr-only sm:not-sr-only">{r.name}</span>
-            </Link>
-          </li>
-        ))}
-        <li>
-          <Link to="/salles" viewTransition className="flex h-9 items-center rounded-full px-3 text-sm font-semibold text-accent underline">
-            Constellation
-          </Link>
-        </li>
-      </ul>
-    </nav>
-  );
-}
+const MuseumExperience = lazy(() => import("../components/MuseumExperience"));
 
 /** The room without WebGL: its exhibits as cards. */
 function RoomGrid({ room }: { room: RoomData }) {
@@ -87,30 +60,12 @@ export function Room() {
   const { roomId } = useParams();
   const room = getRoom(roomId);
   const view2d = useView2D();
-  const { isVisited } = useVisited();
   if (!room) return <NotFound />;
   if (view2d || !hasWebGL()) return <RoomGrid room={room} />;
 
-  const list = exhibitsInRoom(room.id);
-  const restored = list.filter((e) => isVisited(e.id)).length;
-  const i = rooms.indexOf(room);
   return (
-    <div style={roomStyle(room.id)}>
-      <MuseumExperience
-        key={room.id}
-        exhibits={list}
-        label={`Univers // ${String(i + 1).padStart(2, "0")} — ${restored}/${list.length} souvenirs restaurés`}
-        title={
-          <>
-            <span aria-hidden="true">{room.emoji} </span>
-            {room.name}
-          </>
-        }
-        intro={room.description}
-        accent={room.nebula[0]}
-      >
-        <RoomSelector current={room} />
-      </MuseumExperience>
-    </div>
+    <Suspense fallback={<p className="grid h-dvh place-items-center font-mono text-sm text-muted" role="status">Le musée se construit…</p>}>
+      <MuseumExperience startRoom={room.id} />
+    </Suspense>
   );
 }

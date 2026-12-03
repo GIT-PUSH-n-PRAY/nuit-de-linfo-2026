@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { Exhibit } from "../../lib/types";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
-import { DISPLAY_FONT } from "../../three/memoryMaterial";
+import { FONTS } from "../../design/fonts";
 
 const FIT = 2; // the model's largest side, in scene units
 
@@ -82,7 +82,7 @@ function Model({ url, exhibit, active, accent, onHotspot, onReady }: ModelProps 
             <circleGeometry args={[0.062, 32]} />
             <meshBasicMaterial color={i === active ? "#fbbf24" : accent} toneMapped={false} depthTest={false} transparent opacity={0.95} />
           </mesh>
-          <Text font={DISPLAY_FONT} fontSize={0.07} position={[0, 0, 0.01]} color="#04060c" anchorX="center" anchorY="middle" renderOrder={2} material-depthTest={false}>
+          <Text font={FONTS.mono} fontSize={0.07} position={[0, 0, 0.01]} color="#04060c" anchorX="center" anchorY="middle" renderOrder={2} material-depthTest={false}>
             {String(i + 1)}
           </Text>
         </Billboard>

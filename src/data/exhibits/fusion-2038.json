@@ -15,5 +15,6 @@
     "physique"
   ],
   "real": false,
-  "hallSlot": "climat-3"
+  "hallSlot": "climat-3",
+  "model3d": "/models/exhibits/fusion-2038.glb"
 }

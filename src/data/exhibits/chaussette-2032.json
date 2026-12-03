@@ -15,5 +15,6 @@
     "textile"
   ],
   "real": false,
-  "hallSlot": "inventions-3"
+  "hallSlot": "inventions-3",
+  "model3d": "/models/exhibits/chaussette-2032.glb"
 }

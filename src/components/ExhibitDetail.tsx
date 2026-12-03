@@ -10,7 +10,7 @@ import { ExhibitCard3D } from "./ExhibitCard3D";
 import { ExhibitInspector3D } from "./ExhibitInspector3D";
 import { RealBadge } from "./RealBadge";
 import { VideoPlayer } from "./VideoPlayer";
-import { roomStyle } from "./roomStyle";
+import { eraOf, themeStyle } from "../design/themes";
 
 interface Props {
   exhibit: Exhibit;
@@ -35,7 +35,7 @@ export function ExhibitDetail({ exhibit, context, showRelated = true, audioFirst
   const audio = <AudioGuide exhibit={exhibit} prominent={audioFirst} />;
 
   return (
-    <article style={roomStyle(exhibit.room)} className="px-4 sm:px-6">
+    <article style={themeStyle(exhibit.room, eraOf(exhibit.year))} data-era={eraOf(exhibit.year)} className="px-4 sm:px-6">
       <div className="mx-auto grid max-w-7xl gap-8 py-6 lg:grid-cols-[1.35fr_1fr] lg:py-8">
         <div>
           <ExhibitInspector3D exhibit={exhibit} restoring={wasFaded} />
