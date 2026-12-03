@@ -61,6 +61,14 @@ export function useFinish(f: Finish, o: FinishOptions = {}): THREE.MeshStandardM
   return material;
 }
 
+/**
+ * A wall: never glossy enough to mirror the studio light. Glossy walls (Espace's dark glass) and
+ * the shiny flecks of scanned roughness maps showed its grid softbox as a blurred square.
+ */
+export function useWallFinish(f: Finish): THREE.MeshStandardMaterial {
+  return useFinish(f, { roughness: Math.max(0.65, f.roughness ?? 1), flatRoughness: true });
+}
+
 /** Plain metal for frames, rails and capitals. */
 export function useTrim(trim: { color: string; metalness: number; roughness: number }) {
   const material = useMemo(

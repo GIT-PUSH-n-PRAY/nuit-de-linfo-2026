@@ -8,7 +8,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Billboard, Text, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { FONTS } from "../../../design/fonts";
-import { inkOn, luminance, THEMES, type EraTokens } from "../../../design/themes";
+import { THEMES, type EraTokens } from "../../../design/themes";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import { getRoom } from "../../../lib/rooms";
 import type { Exhibit } from "../../../lib/types";
@@ -16,7 +16,7 @@ import { getHaloTexture } from "../../../three/halo";
 import { createMemoryMaterial, setMemoryMap, useImageTexture } from "../../../three/memoryMaterial";
 import { ART_H, ART_W, ART_X, ART_Y, bayPoints, LABEL_X, LABEL_Y, VITRINE_Z, type BayPlan } from "../../../three/museumPlan";
 import { tiledBox } from "../../../three/tiling";
-import { useFinish, useTrim } from "./finishes";
+import { useTrim, useWallFinish } from "./finishes";
 import type { InspectMode } from "./nav";
 import { glow, RAIL_Y } from "./glow";
 
@@ -340,11 +340,16 @@ function BayLight({ bay, t, active }: { bay: BayPlan; t: EraTokens; active: bool
 function WallYear({ year, t, archives }: { year: number; t: EraTokens; archives: boolean }) {
   const trim = useTrim(t.trim);
   const light = useMemo(() => new THREE.MeshBasicMaterial({ color: glow(t.accent, 1.4), toneMapped: false }), [t.accent]);
-  const ink = !archives && luminance(t.wall.color) < 0.18 ? t.accent : inkOn(t.wall.color);
+  // on a plaque in the label's colours: readable on every wall, plaster, felt, moss or metal
+  const ink = archives ? t.label.ink : t.accent;
   const base = ART_Y + ART_H / 2 + (t.feature ? 0.72 : 0.5);
   return (
     <group position={[ART_X, 0, 0.03]}>
-      <Text font={t.font} fontSize={0.5} position={[0, base, 0]} anchorX="center" anchorY="bottom" color={ink} letterSpacing={0.02}>
+      <mesh position={[0, base + 0.2, -0.008]}>
+        <boxGeometry args={[1.45, 0.62, 0.016]} />
+        <meshStandardMaterial color={t.label.card} emissive={t.label.card} emissiveIntensity={0.3} roughness={0.85} />
+      </mesh>
+      <Text font={t.font} fontSize={0.5} position={[0, base + 0.02, 0.002]} anchorX="center" anchorY="bottom" color={ink} letterSpacing={0.02}>
         {String(year)}
       </Text>
       <mesh material={archives ? trim : light} position={[0, (base + 0.48 + RAIL_Y) / 2, -0.01]}>
@@ -358,7 +363,7 @@ function WallYear({ year, t, archives }: { year: number; t: EraTokens; archives:
 }
 
 function FeaturePanel({ finish }: { finish: NonNullable<EraTokens["feature"]> }) {
-  const material = useFinish(finish);
+  const material = useWallFinish(finish);
   const geo = useMemo(() => tiledBox(ART_W + 0.7, ART_H + 1.5, 0.06, finish.tile), [finish.tile]);
   return <mesh geometry={geo} material={material} position={[ART_X, ART_Y - 0.1, 0.03]} />;
 }

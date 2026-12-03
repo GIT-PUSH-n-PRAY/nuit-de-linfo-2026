@@ -93,6 +93,22 @@ describe("museum plan", () => {
     }
   });
 
+  it("stands every period object against a free stretch of wall, in the archives, out of the way", () => {
+    for (const w of plan.wings) {
+      expect(w.props.length).toBeGreaterThan(0);
+      for (const p of w.props) {
+        for (const b of w.bays.filter((b) => b.side === p.side)) {
+          const ends = [b.z - 2.1 * b.side, b.z + 2.15 * b.side];
+          expect(p.z < Math.min(...ends) || p.z > Math.max(...ends), `${p.name} / ${b.exhibit.id}`).toBe(true);
+        }
+        if (w.arch !== null) expect(p.z).toBeGreaterThan(w.arch);
+        if (p.side === -1) expect(Math.abs(p.z - INTRO_Z)).toBeGreaterThan(INTRO_HALF);
+        const at = fromWingPoint(w, p.x, p.z);
+        expect(isWalkable(plan, at.x, at.z)).toBe(false);
+      }
+    }
+  });
+
   it("keeps the doorway, the introduction panel and the arch clear of every bay", () => {
     for (const w of plan.wings) {
       for (const b of w.bays) {

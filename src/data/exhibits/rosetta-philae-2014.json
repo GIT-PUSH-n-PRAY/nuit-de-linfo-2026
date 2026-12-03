@@ -1,0 +1,19 @@
+{
+  "id": "rosetta-philae-2014",
+  "title": "Philae se pose sur une comète",
+  "year": 2014,
+  "room": "espace",
+  "inventor": "L'Agence spatiale européenne",
+  "summary": "Après dix ans de voyage, un petit robot européen se pose pour la première fois sur le noyau d'une comète.",
+  "story": "La sonde Rosetta quitte la Terre en 2004, accrochée à une fusée Ariane. Elle met dix ans à rattraper la comète Tchourioumov-Guérassimenko, un bloc de glace et de poussière de quatre kilomètres qui file autour du Soleil. Le 12 novembre 2014, Rosetta lâche son passager, Philae, un robot de la taille d'une machine à laver. Les harpons qui devaient l'ancrer ne se déclenchent pas. Philae rebondit deux fois et s'arrête dans l'ombre d'une falaise. Il a juste assez d'énergie pour travailler soixante heures et envoyer ses mesures avant de s'endormir. Les chercheurs y trouvent des molécules organiques, des briques de la chimie de la vie. Deux ans plus tard, Rosetta se pose à son tour, doucement, pour finir sa mission sur la comète.",
+  "image": "/media/rosetta-philae-2014.webp",
+  "imageAlt": "La maquette d'une sonde spatiale aux deux grands panneaux solaires, et à côté un petit robot à trois pattes posé sur un morceau de comète sombre.",
+  "tags": [
+    "espace",
+    "comète",
+    "europe",
+    "robotique"
+  ],
+  "real": true,
+  "model3d": "/models/exhibits/rosetta-philae-2014.glb"
+}

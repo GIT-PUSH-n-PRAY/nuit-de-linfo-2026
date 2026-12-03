@@ -20,6 +20,9 @@ const SHADOWED = 3;
 
 /** Phones and tablets get the plain renderer: no ambient occlusion, bloom or shadows. */
 const RICH = typeof window === "undefined" || !window.matchMedia?.("(pointer: coarse)").matches;
+/** development: ?fx=ao,shadows,bloom keeps only those effects, to compare */
+const FX = import.meta.env.DEV && typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("fx") : null;
+const fx = (name: string) => RICH && (FX === null || FX.split(",").includes(name));
 
 /**
  * A fixed pool of real spotlights, moved every frame onto the bays nearest the visitor (those of
@@ -40,7 +43,7 @@ function SpotPool({ plan, nav }: { plan: MuseumPlan; nav: Nav }) {
   useLayoutEffect(() => {
     lights.forEach((l, i) => {
       // decided once: a light that starts or stops casting shadows recompiles every material
-      l.castShadow = RICH && i < SHADOWED;
+      l.castShadow = fx("shadows") && i < SHADOWED;
       l.shadow.mapSize.set(1024, 1024);
       l.shadow.bias = -0.0004;
       l.shadow.normalBias = 0.03;
@@ -226,9 +229,9 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug }: Galler
       {RICH && (
         <EffectComposer multisampling={4}>
           {/* contact shadows in every corner, under every case: what gives the rooms their depth */}
-          <N8AO aoRadius={1.1} distanceFalloff={0.8} intensity={2.4} quality="medium" halfRes />
+          {fx("ao") ? <N8AO aoRadius={1.1} distanceFalloff={0.8} intensity={2.4} quality="medium" halfRes /> : <></>}
           {/* only what is brighter than white glows: the lines of light, the fixtures, the timeline */}
-          <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.55} />
+          {fx("bloom") ? <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.55} /> : <></>}
           <ToneMapping mode={ToneMappingMode.NEUTRAL} />
           <Vignette offset={0.28} darkness={0.42} />
         </EffectComposer>
