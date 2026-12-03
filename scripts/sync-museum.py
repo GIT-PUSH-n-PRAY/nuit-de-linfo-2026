@@ -32,6 +32,11 @@ MAP = {
     "carte-des-abysses-2033": (None, "espace", "Océans du monde", None),
     "organes-imprimes-2034": (None, "sante", "Nantes, France", None),
     "fusion-2038": (None, "energie", "Cadarache, France", None),
+    "rosetta-philae-2014": ("2014-philae", "espace", "Comète 67P/Tchourioumov-Guérassimenko", None),
+    "solar-impulse-2010": (None, "climat", "Payerne, Suisse", "https://fr.wikipedia.org/wiki/Solar_Impulse"),
+    "velo-libre-service-2007": (None, "societe", "Paris, France", "https://fr.wikipedia.org/wiki/V%C3%A9lib%27"),
+    "fin-du-paludisme-2040": (None, "sante", "Afrique subsaharienne", None),
+    "maison-champignon-2043": (None, "numerique", "Rotterdam, Pays-Bas", None),
 }
 
 # Museum rooms are climat | sante | espace | societe | inventions; the deck uses salle-<theme>.
@@ -57,7 +62,10 @@ def main() -> int:
     for m in museum:
         deck_id, theme, place, source = MAP[m["id"]]
         slug = m["id"].rsplit("-", 1)[0]
-        card = by_id.pop(deck_id) if deck_id else {}
+        # already synced: the card that carries this museumId; else the deck card the MAP names; else a new one
+        linked = next((i for i, e in by_id.items() if e.get("museumId") == m["id"]), None)
+        key = linked or (deck_id if deck_id in by_id else None)
+        card = by_id.pop(key) if key else {}
         card.update(
             {
                 "id": f"{m['year']}-{slug}",

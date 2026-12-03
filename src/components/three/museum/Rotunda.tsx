@@ -60,7 +60,9 @@ function cofferTexture(base: string) {
 }
 
 function Drum({ n }: { n: number }) {
-  const wall = useFinish(ROTUNDA.wall, { side: THREE.BackSide });
+  const wall = useFinish(ROTUNDA.wall, { side: THREE.BackSide, roughness: 0.75, flatRoughness: true });
+  // the pilasters are solid boxes: seen from outside, not through their back faces
+  const stone = useFinish(ROTUNDA.wall, { roughness: 0.75, flatRoughness: true });
   const trim = useTrim(ROTUNDA.trim);
   const tile = ROTUNDA.wall.tile;
   const geo = useMemo(() => {
@@ -77,6 +79,16 @@ function Drum({ n }: { n: number }) {
   }, [n, tile]);
   useEffect(() => () => [...geo.gaps, ...geo.lintels].forEach((g) => g.dispose()), [geo]);
 
+  // the drum's solid stretches between doorways, as cylinder theta (start, length)
+  const skirting = useMemo(() => {
+    const out: { start: number; length: number }[] = [];
+    for (let i = 0; i < n; i++) {
+      const here = theta(wingAngle(i));
+      const next = theta(wingAngle((i + 1) % n)) + (i + 1 === n ? -Math.PI * 2 : 0);
+      out.push({ start: next + DOOR_HALF, length: here - next - DOOR_HALF * 2 });
+    }
+    return out;
+  }, [n]);
   const pilasters = useMemo(() => {
     const out: { x: number; z: number; ry: number }[] = [];
     for (let i = 0; i < n; i++)
@@ -97,7 +109,7 @@ function Drum({ n }: { n: number }) {
       ))}
       {pilasters.map((p, i) => (
         <group key={i} position={[p.x, 0, p.z]} rotation={[0, p.ry, 0]}>
-          <mesh material={wall} position={[0, ROTUNDA_H / 2, 0]} {...blocker}>
+          <mesh material={stone} position={[0, ROTUNDA_H / 2, 0]} {...blocker}>
             <boxGeometry args={[0.6, ROTUNDA_H - 0.2, 0.32]} />
           </mesh>
           <mesh material={trim} position={[0, ROTUNDA_H - 0.55, -0.02]}>
@@ -108,10 +120,17 @@ function Drum({ n }: { n: number }) {
           </mesh>
         </group>
       ))}
-      {/* skirting, a string course at the doors' height, and the cornice under the dome */}
+      {/* the skirting stops at every doorway (it used to run across the thresholds) */}
+      {skirting.map((p, i) => (
+        <group key={`s${i}`} position={[0, 0.1, 0]} rotation={[0, p.start + p.length - Math.PI / 2, 0]}>
+          <mesh material={trim} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[R - 0.05, 0.1, 8, Math.ceil(p.length * 30), p.length]} />
+          </mesh>
+        </group>
+      ))}
+      {/* a string course above the doors, and the cornice under the dome */}
       {(
         [
-          [0.1, 0.1],
           [DOOR_H + 0.62, 0.05],
           [ROTUNDA_H - 0.1, 0.2],
         ] as const

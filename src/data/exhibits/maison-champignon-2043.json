@@ -1,0 +1,19 @@
+{
+  "id": "maison-champignon-2043",
+  "title": "La maison qui a poussé en une semaine",
+  "year": 2043,
+  "room": "inventions",
+  "inventor": "Les Mycobâtisseurs de Nantes",
+  "summary": "Les murs d'une maison entière poussent dans des moules, à partir de champignons nourris de déchets agricoles, puis sont posés en un jour.",
+  "story": "Tout commence par une erreur. Dans un laboratoire de Nantes, un bac de paille oublié se couvre d'un épais feutre blanc : le mycélium, les racines des champignons. Une fois séché, le bloc est léger, solide, isolant, et il ne brûle presque pas. L'équipe se pose la question qui fait rire tout le monde : et si on faisait pousser des murs ? En 2043, la première maison sort de terre. Ses panneaux ont grandi six jours dans des moules remplis de déchets agricoles, sans four, sans ciment, presque sans énergie. Un jour suffit pour les assembler. Quand la maison sera trop vieille, ses murs iront au compost. Les enfants du quartier l'appellent la maison champignon, et l'odeur de sous-bois, paraît-il, disparaît au bout d'une semaine.",
+  "image": "/media/maison-champignon-2043.webp",
+  "imageAlt": "La maquette d'une petite maison aux murs blancs et feutrés, à côté d'un bloc de mycélium et de quelques champignons.",
+  "tags": [
+    "construction",
+    "champignons",
+    "matériaux",
+    "recyclage"
+  ],
+  "real": false,
+  "model3d": "/models/exhibits/maison-champignon-2043.glb"
+}
