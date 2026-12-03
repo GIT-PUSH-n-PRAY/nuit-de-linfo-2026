@@ -1,8 +1,10 @@
 // The whole museum in one canvas: the rotunda, the five theme wings, one bay per exhibit, real
 // spotlights on the exhibits nearest the visitor, and the visitor (Navigator / InspectRig).
-import { Suspense, useCallback, useEffect, useMemo, type RefObject } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, type RefObject } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
+import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import { THEMES, ROTUNDA } from "../../../design/themes";
 import { bayPoints, EYE, isWalkable, type BayPlan, type MuseumPlan } from "../../../three/museumPlan";
@@ -13,6 +15,11 @@ import { Rotunda } from "./Rotunda";
 import { Wing, type FloorHandlers } from "./Wing";
 
 const SPOTS = 6;
+/** the nearest spotlights also cast shadows (vitrines, benches, the visitor's way) */
+const SHADOWED = 3;
+
+/** Phones and tablets get the plain renderer: no ambient occlusion, bloom or shadows. */
+const RICH = typeof window === "undefined" || !window.matchMedia?.("(pointer: coarse)").matches;
 
 /**
  * A fixed pool of real spotlights, moved every frame onto the bays nearest the visitor (those of
@@ -24,12 +31,23 @@ function SpotPool({ plan, nav }: { plan: MuseumPlan; nav: Nav }) {
   const lights = useMemo(
     () =>
       Array.from({ length: SPOTS }, () => {
-        const l = new THREE.SpotLight("#fff3db", 0, 9, 0.4, 0.7, 1.4);
+        const l = new THREE.SpotLight("#fff6ea", 0, 10, 0.42, 0.75, 1.3);
         scene.add(l.target);
         return l;
       }),
     [scene],
   );
+  useLayoutEffect(() => {
+    lights.forEach((l, i) => {
+      // decided once: a light that starts or stops casting shadows recompiles every material
+      l.castShadow = RICH && i < SHADOWED;
+      l.shadow.mapSize.set(1024, 1024);
+      l.shadow.bias = -0.0004;
+      l.shadow.normalBias = 0.03;
+      l.shadow.camera.near = 0.5;
+      l.shadow.camera.far = 10;
+    });
+  }, [lights]);
   useEffect(
     () => () => {
       for (const l of lights) {
@@ -59,7 +77,7 @@ function SpotPool({ plan, nav }: { plan: MuseumPlan; nav: Nav }) {
       l.target.position.copy(s.p.target);
       const c = colors.get(s.b);
       if (c) l.color.copy(c);
-      l.intensity = 45;
+      l.intensity = 70;
     });
   });
 
@@ -109,13 +127,36 @@ function Wings({ plan, nav, onFloor }: { plan: MuseumPlan; nav: Nav; onFloor: Fl
   );
 }
 
+/**
+ * Gallery objects cast shadows (vitrines, models, benches, plants), every opaque surface receives
+ * them. Set on each mesh once, the first time it is seen, before it is first drawn.
+ */
+function ShadowFlags() {
+  const scene = useThree((s) => s.scene);
+  useFrame(() => {
+    if (!RICH) return;
+    scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || m.userData.shadowed) return;
+      m.userData.shadowed = true;
+      const mat = m.material as THREE.Material;
+      if (mat.transparent || (mat as THREE.MeshBasicMaterial).isMeshBasicMaterial) return;
+      m.receiveShadow = true;
+      let p: THREE.Object3D | null = m;
+      while (p && !p.userData.casts) p = p.parent;
+      m.castShadow = !!p;
+    });
+  });
+  return null;
+}
+
 /** Development only: the renderer and scene on window.__museum, to measure them from the console. */
-function DevProbe() {
+function DevProbe({ nav }: { nav: Nav }) {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
     if (!import.meta.env.DEV) return;
-    (window as unknown as { __museum?: unknown }).__museum = { gl, scene, camera, THREE };
-  }, [gl, scene, camera]);
+    (window as unknown as { __museum?: unknown }).__museum = { gl, scene, camera, THREE, nav };
+  }, [gl, scene, camera, nav]);
   return null;
 }
 
@@ -157,7 +198,8 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug }: Galler
       // a portrait phone sees the same width of wall as a laptop, not a slit
       camera={{ fov: typeof window !== "undefined" && window.innerHeight > window.innerWidth ? 80 : 62, near: 0.05, far: 80, position: [start.x, EYE, start.z] }}
       dpr={[1, 1.5]}
-      gl={{ antialias: true, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 0.95 }}
+      gl={{ antialias: !RICH, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 0.95 }}
+      shadows={RICH ? { enabled: true, type: THREE.PCFShadowMap } : false}
       aria-hidden="true"
       onPointerMissed={() => {
         nav.reticle.visible = false;
@@ -166,9 +208,10 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug }: Galler
       <color attach="background" args={[ROTUNDA.fog]} />
       <fogExp2 attach="fog" args={[ROTUNDA.fog, 0.022]} />
       <Suspense fallback={null}>
-        <Environment files="/hdr/studio.hdr" background={false} environmentIntensity={0.45} />
+        <Environment files="/hdr/studio.hdr" background={false} environmentIntensity={0.38} />
       </Suspense>
-      <hemisphereLight args={["#f2efe8", "#191510", 0.5]} />
+      {/* a low fill: the spotlights, not the room, should light the exhibits */}
+      <hemisphereLight args={["#f2efe8", "#1a1815", 0.34]} />
       <Suspense fallback={null}>
         <Rotunda plan={plan} onFloor={onFloor} />
         <Wings plan={plan} nav={nav} onFloor={onFloor} />
@@ -178,7 +221,18 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug }: Galler
       <Navigator nav={nav} debug={debug} />
       <InspectRig nav={nav} />
       <Reticle nav={nav} />
-      <DevProbe />
+      <DevProbe nav={nav} />
+      <ShadowFlags />
+      {RICH && (
+        <EffectComposer multisampling={4}>
+          {/* contact shadows in every corner, under every case: what gives the rooms their depth */}
+          <N8AO aoRadius={1.1} distanceFalloff={0.8} intensity={2.4} quality="medium" halfRes />
+          {/* only what is brighter than white glows: the lines of light, the fixtures, the timeline */}
+          <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.55} />
+          <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+          <Vignette offset={0.28} darkness={0.42} />
+        </EffectComposer>
+      )}
     </Canvas>
   );
 }

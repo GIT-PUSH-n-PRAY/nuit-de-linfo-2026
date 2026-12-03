@@ -8,7 +8,7 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Billboard, Text, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { FONTS } from "../../../design/fonts";
-import { THEMES, type EraTokens } from "../../../design/themes";
+import { inkOn, luminance, THEMES, type EraTokens } from "../../../design/themes";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import { getRoom } from "../../../lib/rooms";
 import type { Exhibit } from "../../../lib/types";
@@ -18,6 +18,7 @@ import { ART_H, ART_W, ART_X, ART_Y, bayPoints, LABEL_X, LABEL_Y, VITRINE_Z, typ
 import { tiledBox } from "../../../three/tiling";
 import { useFinish, useTrim } from "./finishes";
 import type { InspectMode } from "./nav";
+import { glow, RAIL_Y } from "./glow";
 
 function bevelledFrame(w: number, h: number, border: number, depth = 0.05) {
   const outer = new THREE.Shape();
@@ -335,6 +336,27 @@ function BayLight({ bay, t, active }: { bay: BayPlan; t: EraTokens; active: bool
   );
 }
 
+/** The exhibit's year, large on the wall above it, hanging from the timeline rail. */
+function WallYear({ year, t, archives }: { year: number; t: EraTokens; archives: boolean }) {
+  const trim = useTrim(t.trim);
+  const light = useMemo(() => new THREE.MeshBasicMaterial({ color: glow(t.accent, 1.4), toneMapped: false }), [t.accent]);
+  const ink = !archives && luminance(t.wall.color) < 0.18 ? t.accent : inkOn(t.wall.color);
+  const base = ART_Y + ART_H / 2 + (t.feature ? 0.72 : 0.5);
+  return (
+    <group position={[ART_X, 0, 0.03]}>
+      <Text font={t.font} fontSize={0.5} position={[0, base, 0]} anchorX="center" anchorY="bottom" color={ink} letterSpacing={0.02}>
+        {String(year)}
+      </Text>
+      <mesh material={archives ? trim : light} position={[0, (base + 0.48 + RAIL_Y) / 2, -0.01]}>
+        <boxGeometry args={[0.025, RAIL_Y - base - 0.48, 0.02]} />
+      </mesh>
+      <mesh material={archives ? trim : light} position={[0, RAIL_Y, 0]}>
+        <sphereGeometry args={[0.06, 16, 12]} />
+      </mesh>
+    </group>
+  );
+}
+
 function FeaturePanel({ finish }: { finish: NonNullable<EraTokens["feature"]> }) {
   const material = useFinish(finish);
   const geo = useMemo(() => tiledBox(ART_W + 0.7, ART_H + 1.5, 0.06, finish.tile), [finish.tile]);
@@ -356,10 +378,11 @@ export function Bay({ bay, faded, active, inspecting, onHover, onSelect }: BayPr
       <group position={[ART_X, ART_Y, t.feature ? 0.07 : 0.02]}>
         <Picture bay={bay} faded={faded} active={active} t={t} events={imageEvents} />
       </group>
+      <WallYear year={bay.exhibit.year} t={t} archives={bay.era === "archives"} />
       <group position={[LABEL_X, LABEL_Y, 0.09]}>
         <WallLabel exhibit={bay.exhibit} t={t} />
       </group>
-      <group position={[ART_X, 0, VITRINE_Z]}>
+      <group position={[ART_X, 0, VITRINE_Z]} userData={{ casts: true }}>
         <Vitrine bay={bay} t={t} active={active} inspecting={inspecting === "model"} events={modelEvents} />
       </group>
       <BayLight bay={bay} t={t} active={active} />

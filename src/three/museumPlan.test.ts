@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exhibits } from "../lib/exhibits";
 import { rooms } from "../lib/rooms";
+import { ARCH_PILLAR, INTRO_HALF, INTRO_Z, PRESENT_ARCH, TIME_END, TIME_START, zOfYearIn } from "./museumPlan";
 import { ART_X, ART_Y, bayView, fromBay, isWalkable, LABEL_X, LABEL_Y, museumPlan, route, SPAWN, toWing, walkTowards, wingEntrance, zoneAt, BAY, WING_HALF } from "./museumPlan";
 
 const plan = museumPlan(
@@ -77,4 +78,43 @@ describe("museum plan", () => {
       from = reached;
     }
   });
+
+  it("lays every wing out as a timeline: each exhibit at its own year, the arch at 2026, later further in", () => {
+    for (const w of plan.wings) {
+      const years = w.timeline.map((p) => p.year);
+      const zs = w.timeline.map((p) => p.z);
+      expect(years[0]).toBe(TIME_START);
+      expect(years.at(-1)).toBe(TIME_END);
+      years.slice(1).forEach((y, i) => expect(y).toBeGreaterThan(years[i]!));
+      zs.slice(1).forEach((z, i) => expect(z).toBeLessThan(zs[i]!));
+      for (const b of w.bays) expect(zOfYearIn(w, b.exhibit.year)).toBeCloseTo(b.at);
+      if (w.arch !== null) expect(zOfYearIn(w, PRESENT_ARCH)).toBeCloseTo(w.arch);
+      expect(zOfYearIn(w, TIME_END)).toBeGreaterThan(w.endZ);
+    }
+  });
+
+  it("keeps the doorway, the introduction panel and the arch clear of every bay", () => {
+    for (const w of plan.wings) {
+      for (const b of w.bays) {
+        // along its wall a bay runs from its frame or feature panel (bay x -2.1) to its label (+2.15);
+        // bay x points to the doorway on the right wall, away from it on the left one
+        const ends = [b.z - 2.1 * b.side, b.z + 2.15 * b.side];
+        const [top, bottom] = [Math.max(...ends), Math.min(...ends)];
+        expect(top).toBeLessThan(-0.8); // inside the front wall
+        if (b.side === -1) expect(top).toBeLessThan(INTRO_Z - INTRO_HALF);
+        if (w.arch !== null) expect(top < w.arch - 0.6 || bottom > w.arch + 0.6).toBe(true);
+      }
+      // nothing to bump into in the arch's pillars
+      if (w.arch !== null) {
+        const p = fromWingPoint(w, WING_HALF - ARCH_PILLAR / 2, w.arch);
+        expect(isWalkable(plan, p.x, p.z)).toBe(false);
+      }
+    }
+  });
 });
+
+function fromWingPoint(w: (typeof plan.wings)[number], x: number, z: number) {
+  const v = { x, z };
+  const e = w.matrix.elements;
+  return { x: e[0]! * v.x + e[8]! * v.z + e[12]!, z: e[2]! * v.x + e[10]! * v.z + e[14]! };
+}
