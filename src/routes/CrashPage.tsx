@@ -14,7 +14,7 @@ export function CrashPage() {
   if (import.meta.env.DEV) console.error(error);
 
   return (
-    <main id="contenu" className="mx-auto max-w-3xl px-4 py-20 text-center">
+    <main id="contenu" className="mx-auto max-w-3xl px-4 pb-20 pt-32 text-center">
       <h1 className="font-display text-4xl font-extrabold">Une salle du musée ne s'est pas ouverte</h1>
       <p className="mt-4 text-lg">
         Une erreur a empêché cette page de s'afficher. Rechargez la page, ou revenez à l'entrée du musée.

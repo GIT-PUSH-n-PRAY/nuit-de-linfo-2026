@@ -13,7 +13,7 @@ export function About() {
   const { progress, reset } = useVisited();
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <div className="mx-auto max-w-3xl px-4 pb-10 pt-24">
       <h1 className="text-4xl font-extrabold sm:text-5xl">À propos du musée</h1>
       <p className="mt-4 text-lg">
         Le Musée du Futur a été imaginé et construit en une nuit, pendant la Nuit de l'Info 2026, la 20ᵉ édition.
@@ -23,11 +23,11 @@ export function About() {
 
       <section aria-labelledby="equipe" className="mt-10">
         <h2 id="equipe" className="text-2xl font-bold">L'équipe</h2>
-        <ul className="mt-4 divide-y divide-nuit/10 border-y border-nuit/10">
+        <ul className="mt-4 divide-y divide-line border-y border-line">
           {TEAM.map((m, i) => (
             <li key={i} className="flex flex-col py-3 sm:flex-row sm:justify-between">
               <span className="font-semibold">{m.name}</span>
-              <span className="text-gris">{m.role}</span>
+              <span className="text-muted">{m.role}</span>
             </li>
           ))}
         </ul>
@@ -44,7 +44,8 @@ export function About() {
           <li>chaque histoire peut être écoutée, avec un audioguide enregistré ou la voix de votre appareil ;</li>
           <li>le bouton « Affichage » permet d'agrandir le texte, de renforcer le contraste, d'espacer les lettres et de couper les animations ;</li>
           <li>l'effet de brouillage ne clignote jamais plus de trois fois par seconde, et disparaît si vous avez demandé moins d'animations ;</li>
-          <li>le hall 3D est un bonus : tout ce qu'il montre est aussi accessible dans les salles.</li>
+          <li>la 3D est un bonus : le bouton « Vue 2D » la retire entièrement, et tout ce qu'elle montre est aussi dans les salles ;</li>
+          <li>les sauts dans l'hyperespace et les mouvements de caméra s'arrêtent si vous demandez moins d'animations.</li>
         </ul>
         <p className="mt-3">
           Un problème d'accès ? Dites-le-nous : c'est un défaut du musée, pas de votre côté.
@@ -54,19 +55,21 @@ export function About() {
       <section aria-labelledby="credits" className="mt-10">
         <h2 id="credits" className="text-2xl font-bold">Crédits</h2>
         <dl className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-[12rem_1fr]">
-          <dt className="font-semibold">Images et vidéos</dt>
-          <dd>Générées avec Dreamina (CapCut) et Higgsfield, à partir de nos propres descriptions.</dd>
+          <dt className="font-semibold">Images</dt>
+          <dd>Générées avec Gemini (Google AI Studio) à partir de nos propres descriptions, dans un style de photo de musée commun.</dd>
+          <dt className="font-semibold">Vidéos et orbites 360°</dt>
+          <dd>Vidéos générées avec Dreamina (CapCut), découpées en images par ffmpeg pour les vues à 360°.</dd>
           <dt className="font-semibold">Voix de l'audioguide</dt>
-          <dd>Synthèse vocale Microsoft Edge (voix fr-FR-DeniseNeural), via l'outil libre edge-tts.</dd>
-          <dt className="font-semibold">Hall 3D</dt>
-          <dd>Modélisé dans Blender avec l'aide de MCP for Blender ; affiché avec three.js et React Three Fiber.</dd>
+          <dd>Synthèse vocale Gemini (Google AI Studio) ; la voix de votre appareil prend le relais si un fichier manque.</dd>
+          <dt className="font-semibold">3D</dt>
+          <dd>Observatoire, frise spatio-temporelle et hologrammes construits avec three.js et React Three Fiber ; hall Blender facultatif, préparé avec MCP for Blender.</dd>
           <dt className="font-semibold">Textes</dt>
           <dd>
-            Écrits par l'équipe, avec l'aide de Claude (Anthropic). Les pièces « Authentique » s'appuient sur des faits publics ;
+            Écrits par l'équipe, avec l'aide de Claude (Anthropic). Les « Archives authentiques » s'appuient sur des faits publics ;
             les « Souvenirs du futur » et leurs inventeurs sont imaginaires.
           </dd>
           <dt className="font-semibold">Polices</dt>
-          <dd>Atkinson Hyperlegible Next (Braille Institute) et Bricolage Grotesque, sous licence SIL Open Font.</dd>
+          <dd>Syne, Plus Jakarta Sans, JetBrains Mono et Atkinson Hyperlegible Next (Braille Institute), sous licence SIL Open Font.</dd>
         </dl>
       </section>
 
@@ -76,7 +79,7 @@ export function About() {
           Vous avez restauré {progress.visited} souvenir{progress.visited > 1 ? "s" : ""} sur {progress.total}.
           Ces informations restent dans votre navigateur.
         </p>
-        <button type="button" onClick={reset} className="btn-secondary mt-4" disabled={progress.visited === 0}>
+        <button type="button" onClick={reset} className="btn-ghost mt-4" disabled={progress.visited === 0}>
           Tout oublier et recommencer la visite
         </button>
       </section>

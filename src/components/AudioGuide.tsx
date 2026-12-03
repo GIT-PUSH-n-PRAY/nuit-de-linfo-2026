@@ -13,12 +13,12 @@ export function AudioGuide({ exhibit, prominent = false }: { exhibit: Exhibit; p
   const text = `${exhibit.title}. ${exhibit.year}. ${exhibit.story}`;
   const speech = useSpeech(text);
 
-  const box = `rounded-lg border-2 border-nuit/15 bg-cartel p-4 ${prominent ? "text-lg" : ""}`;
+  const box = `panel rounded-2xl p-5 ${prominent ? "text-lg" : ""}`;
 
   if (!mp3Failed) {
     return (
       <section aria-labelledby={`audio-${exhibit.id}`} className={box}>
-        <h2 id={`audio-${exhibit.id}`} className="mb-2 text-lg font-bold">Audioguide</h2>
+        <h2 id={`audio-${exhibit.id}`} className="mb-3 flex items-center gap-2 text-lg font-bold"><span aria-hidden="true" className="inline-block size-2 rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)]" />Audioguide</h2>
         <audio
           key={src}
           controls
@@ -35,7 +35,7 @@ export function AudioGuide({ exhibit, prominent = false }: { exhibit: Exhibit; p
 
   return (
     <section aria-labelledby={`audio-${exhibit.id}`} className={box}>
-      <h2 id={`audio-${exhibit.id}`} className="mb-2 text-lg font-bold">Audioguide</h2>
+      <h2 id={`audio-${exhibit.id}`} className="mb-3 flex items-center gap-2 text-lg font-bold"><span aria-hidden="true" className="inline-block size-2 rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)]" />Audioguide</h2>
       {speech.supported ? (
         <div className="flex flex-wrap gap-2">
           {speech.status === "playing" ? (
@@ -47,7 +47,7 @@ export function AudioGuide({ exhibit, prominent = false }: { exhibit: Exhibit; p
               {speech.status === "paused" ? "Reprendre l'écoute" : "Écouter l'histoire"}
             </button>
           )}
-          <button type="button" onClick={speech.stop} disabled={speech.status === "idle"} className="btn-secondary">
+          <button type="button" onClick={speech.stop} disabled={speech.status === "idle"} className="btn-ghost">
             Arrêter
           </button>
           <p className="sr-only" aria-live="polite">
@@ -55,7 +55,7 @@ export function AudioGuide({ exhibit, prominent = false }: { exhibit: Exhibit; p
           </p>
         </div>
       ) : (
-        <p className="text-gris">Votre navigateur ne peut pas lire le texte à voix haute. L'histoire complète est juste en dessous.</p>
+        <p className="text-muted">Votre navigateur ne peut pas lire le texte à voix haute. L'histoire complète est juste en dessous.</p>
       )}
     </section>
   );

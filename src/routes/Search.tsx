@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useSearchParams } from "react-router";
 import { searchExhibits } from "../lib/search";
-import { ExhibitCard } from "../components/ExhibitCard";
+import { ExhibitCard3D } from "../components/ExhibitCard3D";
 
 export function Search() {
   const [params, setParams] = useSearchParams();
@@ -16,7 +16,7 @@ export function Search() {
       : `${results.length} pièce${results.length > 1 ? "s" : ""} trouvée${results.length > 1 ? "s" : ""}`;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 pb-10 pt-24">
       <h1 className="text-4xl font-extrabold sm:text-5xl">Rechercher dans le musée</h1>
 
       <form role="search" className="mt-6 max-w-2xl" onSubmit={(e) => e.preventDefault()}>
@@ -30,7 +30,7 @@ export function Search() {
           onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })}
           placeholder="ex. : Mars, vaccin, Charpentier, recyclage"
           autoComplete="off"
-          className="mt-2 w-full rounded-lg border-2 border-nuit/30 bg-cartel px-4 py-3 text-lg focus-visible:border-nuit"
+          className="mt-2 w-full rounded-lg border-2 border-line bg-ink/5 px-4 py-3 text-lg focus-visible:border-accent"
         />
       </form>
 
@@ -42,7 +42,7 @@ export function Search() {
         <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((e) => (
             <li key={e.id}>
-              <ExhibitCard exhibit={e} />
+              <ExhibitCard3D exhibit={e} />
             </li>
           ))}
         </ul>

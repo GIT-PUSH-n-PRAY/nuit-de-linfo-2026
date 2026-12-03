@@ -1,39 +1,14 @@
-import { useEffect, useState } from "react";
-import { readJSON, writeJSON } from "../lib/storage";
+import { useSyncExternalStore } from "react";
+import { a11yStore, type A11ySettings } from "../context/a11yStore";
 
-export interface A11ySettings {
-  textSize: 0 | 1 | 2 | 3;
-  easyReading: boolean;
-  highContrast: boolean;
-  reduceMotion: boolean;
-}
+export type { A11ySettings };
 
-const KEY = "musee-futur:a11y";
-const DEFAULTS: A11ySettings = { textSize: 0, easyReading: false, highContrast: false, reduceMotion: false };
-
-export function applyA11ySettings(s: A11ySettings) {
-  const root = document.documentElement;
-  root.dataset.textSize = String(s.textSize);
-  root.classList.toggle("easy-reading", s.easyReading);
-  root.classList.toggle("contrast-high", s.highContrast);
-  root.classList.toggle("reduce-motion", s.reduceMotion);
-}
-
-export function loadA11ySettings(): A11ySettings {
-  return { ...DEFAULTS, ...readJSON<Partial<A11ySettings>>(KEY, {}) };
-}
-
-/** Visitor display preferences, applied as classes on <html> and remembered between visits. */
+/** Shared visitor display settings (text size, easy reading, contrast, motion, 2D view). */
 export function useA11ySettings() {
-  const [settings, setSettings] = useState<A11ySettings>(loadA11ySettings);
-
-  useEffect(() => {
-    applyA11ySettings(settings);
-    writeJSON(KEY, settings);
-  }, [settings]);
-
-  const update = (patch: Partial<A11ySettings>) => setSettings((s) => ({ ...s, ...patch }));
-  const reset = () => setSettings(DEFAULTS);
-
-  return { settings, update, reset };
+  const settings = useSyncExternalStore(a11yStore.subscribe, a11yStore.get, a11yStore.get);
+  return {
+    settings,
+    update: (patch: Partial<A11ySettings>) => a11yStore.set(patch),
+    reset: () => a11yStore.reset(),
+  };
 }

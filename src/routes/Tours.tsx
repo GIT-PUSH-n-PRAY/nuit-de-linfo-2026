@@ -5,18 +5,18 @@ import { getRoom } from "../lib/rooms";
 
 export function Tours() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 pb-10 pt-24">
       <h1 className="text-4xl font-extrabold sm:text-5xl">Visites guidées</h1>
-      <p className="mt-3 max-w-2xl text-lg text-gris">
+      <p className="mt-3 max-w-2xl text-lg text-muted">
         Laissez-vous guider d'une pièce à l'autre. Vous pouvez quitter une visite à tout moment.
       </p>
 
       <ul className="mt-8 grid gap-6 md:grid-cols-2">
         {tours.map((tour) => (
-          <li key={tour.id} className="cartel flex flex-col gap-4 p-6">
+          <li key={tour.id} className="panel rounded-2xl flex flex-col gap-4 p-6">
             <h2 className="text-2xl font-bold">{tour.name}</h2>
             <p className="text-lg">{tour.description}</p>
-            <ol className="list-decimal space-y-1 pl-6 text-gris">
+            <ol className="list-decimal space-y-1 pl-6 text-muted">
               {tour.exhibits.map((id) => {
                 const e = getExhibit(id);
                 return e ? (
