@@ -31,7 +31,8 @@ A museum of humanity's achievements from 2006 to 2046, "ouvert à toutes et tous
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm test             # content + lib tests (vitest)
+npm test             # all tests (vitest)
+npm run coverage     # tests + coverage report in coverage/index.html
 npm run lint
 npm run typecheck
 npm run build
