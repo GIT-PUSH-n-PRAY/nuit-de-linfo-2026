@@ -15,5 +15,6 @@
     "biologie"
   ],
   "real": false,
-  "hallSlot": "sante-3"
+  "hallSlot": "sante-3",
+  "model3d": "/models/exhibits/organes-imprimes-2034.glb"
 }

@@ -101,11 +101,11 @@
   },
   {
     "kind": "model",
-    "title": "Classic Laptop",
-    "author": "Arrangemonk",
-    "source": "Poly Haven",
-    "license": "CC0",
-    "url": "https://polyhaven.com/a/classic_laptop",
+    "title": "ASUS TUF A15 - Updated with stickers",
+    "author": "just_banana3",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/asus-tuf-a15-updated-with-stickers-fabec192a52d4e7ba93826f7a84320f3",
     "file": "/models/exhibits/nuit-de-l-info-2007.glb",
     "usedFor": "Œuvre : la première Nuit de l'Info"
   },
@@ -148,5 +148,285 @@
     "url": "https://polyhaven.com/a/bronze_whale_statue",
     "file": "/models/decor/bronze_whale.glb",
     "usedFor": "Décor de la salle Espace & Océans"
+  },
+  {
+    "kind": "texture",
+    "title": "Plaster 001",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Plaster001",
+    "file": "/textures/themes/plaster_*.webp",
+    "usedFor": "Murs peints des ailes (Climat, Santé, Espace)"
+  },
+  {
+    "kind": "texture",
+    "title": "Tiles 107",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Tiles107",
+    "file": "/textures/themes/tiles_*.webp",
+    "usedFor": "Lambris carrelé, Santé & Vivant (archives)"
+  },
+  {
+    "kind": "texture",
+    "title": "Terrazzo 013",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Terrazzo013",
+    "file": "/textures/themes/terrazzo_*.webp",
+    "usedFor": "Sol, Santé & Vivant"
+  },
+  {
+    "kind": "texture",
+    "title": "Bricks 051",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Bricks051",
+    "file": "/textures/themes/brick_terracotta_*.webp",
+    "usedFor": "Murs, Société & Inclusion (archives)"
+  },
+  {
+    "kind": "texture",
+    "title": "Bricks 097",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Bricks097",
+    "file": "/textures/themes/brick_workshop_*.webp",
+    "usedFor": "Murs, Hasards heureux (archives)"
+  },
+  {
+    "kind": "texture",
+    "title": "Moss 002",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Moss002",
+    "file": "/textures/themes/moss_*.webp",
+    "usedFor": "Mur végétal, Climat & Énergie (futur)"
+  },
+  {
+    "kind": "texture",
+    "title": "WoodSiding 008",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=WoodSiding008",
+    "file": "/textures/themes/slats_*.webp",
+    "usedFor": "Lames de bois, Climat & Énergie"
+  },
+  {
+    "kind": "texture",
+    "title": "Fabric 061",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Fabric061",
+    "file": "/textures/themes/felt_*.webp",
+    "usedFor": "Panneaux de feutre, Société & Inclusion (futur)"
+  },
+  {
+    "kind": "texture",
+    "title": "SheetMetal 004",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=SheetMetal004",
+    "file": "/textures/themes/perforated_*.webp",
+    "usedFor": "Tôle perforée cuivre, Hasards heureux (futur)"
+  },
+  {
+    "kind": "texture",
+    "title": "Concrete 034",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Concrete034",
+    "file": "/textures/themes/concrete_*.webp",
+    "usedFor": "Panneaux blancs, Santé & Vivant (futur)"
+  },
+  {
+    "kind": "texture",
+    "title": "Marble 012",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Marble012",
+    "file": "/textures/themes/marble_white_*.webp",
+    "usedFor": "Sol de la rotonde"
+  },
+  {
+    "kind": "texture",
+    "title": "Marble 016",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Marble016",
+    "file": "/textures/themes/marble_black_*.webp",
+    "usedFor": "Murs, Espace & Océans (futur)"
+  },
+  {
+    "kind": "texture",
+    "title": "WoodFloor 064",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=WoodFloor064",
+    "file": "/textures/themes/oak_*.webp",
+    "usedFor": "Lambris et sols en chêne"
+  },
+  {
+    "kind": "model",
+    "title": "Cell Shaded Double Helix",
+    "author": "sucholudek",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/cell-shaded-double-helix-fc666762303f465fa6e82233552de89c",
+    "file": "/models/exhibits/crispr-2012.glb",
+    "usedFor": "Œuvre : CRISPR-Cas9, les ciseaux génétiques"
+  },
+  {
+    "kind": "model",
+    "title": "AZ Vaccine vial",
+    "author": "VRC-IW",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/az-vaccine-vial-a1bb302ae09645e78cbda7bd53fd9dff",
+    "file": "/models/exhibits/vaccins-arnm-2020.glb",
+    "usedFor": "Œuvre : les vaccins à ARN messager"
+  },
+  {
+    "kind": "model",
+    "title": "Human Kidney",
+    "author": "neshallads",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/human-kidney-e1476ceb1e3b4412af5418eee9c5ed08",
+    "file": "/models/exhibits/organes-imprimes-2034.glb",
+    "usedFor": "Œuvre : le premier rein imprimé"
+  },
+  {
+    "kind": "model",
+    "title": "Wool Sock",
+    "author": "bahayalniz",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/wool-sock-121d8e17447d4e79b2d289ee9c13bd98",
+    "file": "/models/exhibits/chaussette-2032.glb",
+    "usedFor": "Œuvre : la chaussette qui ne se perd plus"
+  },
+  {
+    "kind": "model",
+    "title": "Universal Repair Box",
+    "author": "The Lost Sock",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/universal-repair-box-dc652a5f090344b5a072c6f486af33a4",
+    "file": "/models/exhibits/droit-a-reparer-2031.glb",
+    "usedFor": "Œuvre : le droit universel à réparer"
+  },
+  {
+    "kind": "model",
+    "title": "Modern Generic Smartphone",
+    "author": "Ottto3d",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/modern-generic-smartphone-cb96f6c19c6c416f8f52a127dd6ec05b",
+    "file": "/models/exhibits/be-my-eyes-2015.glb",
+    "usedFor": "Œuvre : Be My Eyes"
+  },
+  {
+    "kind": "model",
+    "title": "Judge's Gavel",
+    "author": "rynnytry",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/judges-gavel-8d95b6f773474828ac1ee80de45b2e3d",
+    "file": "/models/exhibits/accord-de-paris-2015.glb",
+    "usedFor": "Œuvre : l'Accord de Paris"
+  },
+  {
+    "kind": "model",
+    "title": "#5 Power TOKAMAC",
+    "author": "Nevermoredmb",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/5-power-tokamac-b075b4308a334a85ab5c69ace8b9672b",
+    "file": "/models/exhibits/fusion-2038.glb",
+    "usedFor": "Œuvre : la première centrale à fusion"
+  },
+  {
+    "kind": "model",
+    "title": "Vuzix Blade Smart Glasses",
+    "author": "Alex Ru",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/vuzix-blade-smart-glasses-60fa90fe887943718dc0786c75cda17f",
+    "file": "/models/exhibits/langue-des-signes-2029.glb",
+    "usedFor": "Œuvre : les lunettes qui traduisent la langue des signes"
+  },
+  {
+    "kind": "model",
+    "title": "Svitzer Gelliswick - Fishing boat 3D Scan",
+    "author": "Sircher",
+    "source": "Sketchfab",
+    "license": "CC BY",
+    "url": "https://sketchfab.com/3d-models/svitzer-gelliswick-fishing-boat-3d-scan-172f7b2cddb942c4a6867e55bea4c47a",
+    "file": "/models/exhibits/carte-des-abysses-2033.glb",
+    "usedFor": "Œuvre : la carte complète des fonds marins (un bateau de la flotte citoyenne)"
+  },
+  {
+    "kind": "model",
+    "title": "Painted Wooden Bench",
+    "author": "Kirill Sannikov",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/painted_wooden_bench",
+    "file": "/models/decor/painted_wooden_bench.glb",
+    "usedFor": "Bancs des galeries"
+  },
+  {
+    "kind": "model",
+    "title": "Potted Plant 02",
+    "author": "Rico Cilliers",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/potted_plant_02",
+    "file": "/models/decor/potted_plant_02.glb",
+    "usedFor": "Plantes, Climat & Énergie"
+  },
+  {
+    "kind": "model",
+    "title": "Hanging Industrial Lamp",
+    "author": "Kuutti Siitonen",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/hanging_industrial_lamp",
+    "file": "/models/decor/hanging_industrial_lamp.glb",
+    "usedFor": "Lampes d'atelier, Hasards heureux"
+  },
+  {
+    "kind": "model",
+    "title": "Modern Ceiling Lamp 01",
+    "author": "James Ray Cock",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+    "file": "/models/decor/modern_ceiling_lamp_01.glb",
+    "usedFor": "Suspensions, Santé & Vivant"
+  },
+  {
+    "kind": "model",
+    "title": "Brass Vase 01",
+    "author": "Rico Cilliers",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/brass_vase_01",
+    "file": "/models/decor/brass_vase_01.glb",
+    "usedFor": "Vitrine décorative de la rotonde"
   }
 ]

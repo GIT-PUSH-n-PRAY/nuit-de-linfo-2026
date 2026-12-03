@@ -15,5 +15,6 @@
     "femmes scientifiques"
   ],
   "real": true,
-  "hallSlot": "sante-1"
+  "hallSlot": "sante-1",
+  "model3d": "/models/exhibits/crispr-2012.glb"
 }

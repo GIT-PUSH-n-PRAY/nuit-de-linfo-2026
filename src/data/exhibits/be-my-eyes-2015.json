@@ -15,5 +15,6 @@
     "application"
   ],
   "real": true,
-  "hallSlot": "societe-1"
+  "hallSlot": "societe-1",
+  "model3d": "/models/exhibits/be-my-eyes-2015.glb"
 }

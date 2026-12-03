@@ -15,5 +15,6 @@
     "france"
   ],
   "real": true,
-  "hallSlot": "climat-2"
+  "hallSlot": "climat-2",
+  "model3d": "/models/exhibits/accord-de-paris-2015.glb"
 }

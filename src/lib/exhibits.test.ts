@@ -1,3 +1,4 @@
+import { existsSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { exhibits, getExhibit, parseExhibits, relatedExhibits } from "./exhibits";
 import { rooms, exhibitsInRoom } from "./rooms";
@@ -112,5 +113,17 @@ describe("search and related", () => {
     const related = relatedExhibits(e);
     expect(related).toHaveLength(3);
     expect(related.map((r) => r.id)).not.toContain(e.id);
+  });
+});
+
+describe("3D models", () => {
+  it("gives each exhibit its own model, present and under 2 MB", () => {
+    for (const e of exhibits) {
+      if (!e.model3d) continue;
+      expect(e.model3d).toBe(`/models/exhibits/${e.id}.glb`);
+      const file = `public${e.model3d}`;
+      expect(existsSync(file), file).toBe(true);
+      expect(statSync(file).size, file).toBeLessThan(2 * 1024 * 1024);
+    }
   });
 });
