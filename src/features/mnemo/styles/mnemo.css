@@ -1,0 +1,143 @@
+/* Everything MNÉMO needs, scoped under .mnemo-root so it drops into the
+   museum site without leaking. Imported by MnemoApp (not by the host). */
+@import './tokens.css';
+
+.mnemo-root,
+.mnemo-root *,
+.mnemo-root *::before,
+.mnemo-root *::after {
+  box-sizing: border-box;
+}
+
+.mnemo-root {
+  min-height: 100dvh;
+  color: var(--ivory);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Element resets in Tailwind's base layer: the museum's components (.btn-*, .glass) and utilities win over them. */
+@layer base {
+  .mnemo-root :where(h1, h2, h3, p, figure, blockquote, ol, ul, dl, dd, fieldset) {
+    margin: 0;
+  }
+
+  .mnemo-root :where(fieldset) {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .mnemo-root :where(a) {
+    color: var(--brass-2);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .mnemo-root :where(button) {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+.mnemo-root :focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+/* <main> takes focus on navigation and from the host's skip link: no ring around the whole page. */
+.mnemo-root main[tabindex='-1']:focus {
+  outline: none;
+}
+
+.mnemo-root .num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.mnemo-root .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mnemo-root *,
+  .mnemo-root *::before,
+  .mnemo-root *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+/* The museum's own "Réduire les animations" setting (a class on <html>). */
+:root.reduce-motion .mnemo-root *,
+:root.reduce-motion .mnemo-root *::before,
+:root.reduce-motion .mnemo-root *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+
+/* Inside the museum: clear its floating HUD (h-14 + top gap). */
+.mnemo-root[data-embedded='true'] {
+  padding-top: 5.25rem;
+}
+
+/* ── Konami easter egg: "Mode tapis vert" ─────────────────
+   The whole room becomes the felt; the table turns to midnight lacquer.
+   Values chosen so ivory-dim text keeps AA contrast (≥ 4.5:1) everywhere. */
+.mnemo-root.mnemo-tapis {
+  --felt: color-mix(in srgb, var(--color-climat) 26%, var(--color-panel-solid));
+  --felt-2: color-mix(in srgb, var(--color-climat) 34%, var(--color-panel-solid));
+  --felt-deep: color-mix(in srgb, var(--color-climat) 18%, var(--color-panel-solid));
+}
+
+/* Short-lived announcements (easter eggs). Polite live region, always in the DOM. */
+.mnemo-root .mnemo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--s-5);
+  z-index: 20;
+  max-width: min(92vw, 34rem);
+  padding: var(--s-3) var(--s-5);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  backdrop-filter: blur(14px);
+  color: var(--ivory);
+  font-size: var(--step--1);
+  text-align: center;
+  transform: translate(-50%, 0);
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+.mnemo-root .mnemo-toast[data-shown='false'] {
+  opacity: 0;
+  transform: translate(-50%, 1rem);
+  pointer-events: none;
+}
+
+/* MNÉMO's panel over the 3D museum (museum/MnemoPanel): a museum glass panel, not a page. */
+.mnemo-root.mnemo-panel {
+  min-height: 0;
+  padding-top: 0;
+  background: var(--color-panel);
+}
+.mnemo-root.mnemo-panel :where(h2, h3) {
+  font-family: var(--font-display);
+}
+/* the panel's title takes focus when it opens (for keyboards and screen readers): no ring around a heading */
+.mnemo-root.mnemo-panel h2[tabindex='-1']:focus {
+  outline: none;
+  box-shadow: none;
+}

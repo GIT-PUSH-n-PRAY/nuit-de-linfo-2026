@@ -113,7 +113,47 @@ export interface WingPlan {
 export interface MuseumPlan {
   wings: WingPlan[];
   bays: BayPlan[];
+  /** things in the rotunda you walk up to and use like an exhibit (MNÉMO's roulette table) */
+  stations: Station[];
 }
+
+/**
+ * A station: something in the rotunda that is approached, selected and opened like an exhibit,
+ * but that is not an exhibit (a défi's game). The visitor walks around its footprint.
+ */
+export interface Station {
+  id: string;
+  title: string;
+  /** centre of the footprint on the floor, and its radius */
+  x: number;
+  z: number;
+  r: number;
+  /** where you stand in front of it */
+  view: Pose;
+  /** where the camera goes when it is opened, and what it looks at */
+  eye: [number, number, number];
+  center: [number, number, number];
+  /** on a portrait screen the panel is a bottom sheet: look lower, so the station shows above it */
+  sheetCenter?: [number, number, number];
+}
+
+/**
+ * MNÉMO's "Table du Temps": in the rotunda's wall gap directly behind the spawn point (180°),
+ * where a brass vase stood. The visitor turns round from the spawn and sees it.
+ */
+export const MNEMO_STATION: Station = {
+  id: "mnemo",
+  title: "La Table du Temps",
+  x: 0,
+  z: 7.55,
+  r: 0.75,
+  view: { x: 0, z: 5.5, yaw: Math.PI, pitch: -0.28 },
+  eye: [0, 2.15, 6.3],
+  center: [0.22, 0.8, 7.55],
+  sheetCenter: [0, -0.75, 7.3],
+};
+
+export const STATIONS: Station[] = [MNEMO_STATION];
 
 export const wingAngle = (i: number) => (i * 2 * Math.PI) / 5;
 
@@ -239,7 +279,7 @@ export function museumPlan(roomIds: RoomId[], exhibits: Exhibit[]): MuseumPlan {
 
     return { index, room, angle, matrix, yaw: -angle, bays, segments, arch, endZ, timeline, benches, props };
   });
-  return { wings, bays: wings.flatMap((w) => w.bays) };
+  return { wings, bays: wings.flatMap((w) => w.bays), stations: STATIONS };
 }
 
 /* ------------------------------------------------------------------ space */
@@ -274,7 +314,7 @@ export function zoneAt(plan: MuseumPlan, x: number, z: number): Zone {
 /** Whether the visitor may stand at (x, z): inside the rotunda, a doorway or a wing, clear of plinths and vitrines. */
 export function isWalkable(plan: MuseumPlan, x: number, z: number): boolean {
   const r = Math.hypot(x, z);
-  if (r < ROTUNDA_R - MARGIN - 0.1) return r > PLINTH_R + MARGIN;
+  if (r < ROTUNDA_R - MARGIN - 0.1) return r > PLINTH_R + MARGIN && !(plan.stations ?? []).some((s) => Math.hypot(x - s.x, z - s.z) < s.r + MARGIN);
   for (const w of plan.wings) {
     const l = toWing(w, x, z);
     // the doorway, through the rotunda wall and the wing's front wall

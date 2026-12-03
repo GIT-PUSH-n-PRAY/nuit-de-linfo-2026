@@ -126,8 +126,9 @@ export function createNav(plan: MuseumPlan, start: Pose = SPAWN): Nav {
     },
     approach: (id) => {
       const b = plan.bays.find((x) => x.exhibit.id === id);
-      if (!b) return;
-      const v = bayView(b);
+      const st = b ? undefined : (plan.stations ?? []).find((x) => x.id === id);
+      const v = b ? bayView(b) : st?.view;
+      if (!v) return;
       nav.set({ focus: id, inspect: null });
       nav.goTo(v.x, v.z, { yaw: v.yaw, pitch: v.pitch });
     },
