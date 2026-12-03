@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", ".playwright-mcp", "scripts", "api", "test-results", "playwright-report"] },
+  { ignores: ["dist", "node_modules", ".playwright-mcp", "scripts", "api", "test-results", "playwright-report", "coverage"] },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -26,7 +26,7 @@ export default tseslint.config(
     rules: { "react-hooks/immutability": "off", "react-hooks/purity": "off" },
   },
   {
-    files: ["**/*.test.ts", "e2e/**/*.ts"],
+    files: ["**/*.test.{ts,tsx}", "src/test/**", "e2e/**/*.ts"],
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },
 );
