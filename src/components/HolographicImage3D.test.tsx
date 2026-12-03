@@ -9,7 +9,9 @@ import { HolographicImage3D } from "./HolographicImage3D";
 const orbiting = makeExhibit({ id: "orbite-2040", orbitFrames: 4 });
 const frame = (n: number) => `/media/frames/orbite-2040/frame_00${n}.webp`;
 
-function renderTurntable() {
+/** `still`: no auto-rotation, so frames only change through the interaction under test. */
+function renderTurntable({ still = true } = {}) {
+  media.matches = still;
   const view = renderInApp(<HolographicImage3D exhibit={orbiting} restoring={false} />);
   const turntable = screen.getByRole("group", { name: /Vue sous 4 angles/ });
   const shown = () => turntable.querySelector("img")!.getAttribute("src");
@@ -43,7 +45,7 @@ describe("HolographicImage3D", () => {
   it("turns by itself until touched", () => {
     vi.useFakeTimers();
     try {
-      const { shown } = renderTurntable();
+      const { shown } = renderTurntable({ still: false });
       act(() => vi.advanceTimersByTime(140 * 2));
       expect(shown()).toBe(frame(3));
     } finally {
@@ -52,10 +54,9 @@ describe("HolographicImage3D", () => {
   });
 
   it("stays still with reduced motion", () => {
-    media.matches = true;
     vi.useFakeTimers();
     try {
-      const { shown } = renderTurntable();
+      const { shown } = renderTurntable({ still: true });
       act(() => vi.advanceTimersByTime(1000));
       expect(shown()).toBe(frame(1));
     } finally {
