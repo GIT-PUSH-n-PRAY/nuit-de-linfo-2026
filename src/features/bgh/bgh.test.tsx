@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
 import { exhibits, getExhibit } from "../../lib/exhibits";
+import { renderRoute } from "../../test/render";
 import { buildAuditReport } from "./engine";
 import { decisionStore, STORAGE_KEY } from "./decisionStore";
 
@@ -90,5 +92,88 @@ describe("decisionStore traceability & edge cases", () => {
     localStorage.setItem(STORAGE_KEY, "{not-valid-json");
     expect(() => decisionStore.reloadFromStorage()).not.toThrow();
     expect(decisionStore.getState().history).toEqual([]);
+  });
+});
+
+describe("Exhibit integration (/expo/crispr-2012)", () => {
+  beforeEach(() => {
+    decisionStore.resetAll();
+  });
+
+  it("inspects sources, replays anomaly, updates live recommendations on accept, and keeps audit log on replay/flag", async () => {
+    const { user } = renderRoute("/expo/crispr-2012");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /CRISPR-Cas9/i }),
+    ).toBeInTheDocument();
+
+    const relatedSection = screen.getByRole("region", { name: /Dans la même veine/i });
+    const initialCards = within(relatedSection).getAllByRole("heading", { level: 3 });
+    expect(initialCards.map((h) => h.textContent)).toEqual([
+      "Les vaccins à ARN messager",
+      "L'enzyme qui mange le plastique",
+      "Le premier rein imprimé",
+    ]);
+
+    // Open control panel
+    const toggleBtn = screen.getByRole("button", {
+      name: /Contrôler la fiabilité|Inspecter les preuves/i,
+    });
+    await user.click(toggleBtn);
+
+    //Calculation rule & source evidence visible
+    expect(screen.getByText(/Score\(A, B\) = \+2/i)).toBeInTheDocument();
+
+    // Validation: empty motif rejected with alert
+    await user.click(
+      screen.getByRole("button", { name: /Accepter la correction proposée/i }),
+    );
+    expect(
+      screen.getByRole("alert"),
+    ).toHaveTextContent(/Veuillez saisir un motif/i);
+
+    // Enter motif and accept correction
+    const motifInput = screen.getByLabelText(/Motif de votre décision/i);
+    await user.type(
+      motifInput,
+      "Doublon du tag biologie confirmé sur l'archive 2018",
+    );
+    await user.click(
+      screen.getByRole("button", { name: /Accepter la correction proposée/i }),
+    );
+
+    // Live "Dans la même veine" list reorders immediately!
+    const correctedCards = within(relatedSection).getAllByRole("heading", { level: 3 });
+    expect(correctedCards.map((h) => h.textContent)).toEqual([
+      "Les vaccins à ARN messager",
+      "Le premier rein imprimé",
+      "L'enzyme qui mange le plastique",
+    ]);
+    expect(
+      screen.getAllByText(/Doublon du tag biologie confirmé sur l'archive 2018/i).length,
+    ).toBeGreaterThanOrEqual(1);
+
+    // Replay case and leave anomaly to verify ("À vérifier")
+    await user.click(screen.getByRole("button", { name: /Rejouer le cas/i }));
+    const motifInputAfterReplay = screen.getByLabelText(/Motif de votre décision/i);
+    await user.clear(motifInputAfterReplay);
+    await user.type(
+      motifInputAfterReplay,
+      "À faire valider par le conservateur de la salle Santé",
+    );
+    await user.click(
+      screen.getByRole("button", { name: /Laisser l'anomalie à vérifier/i }),
+    );
+
+    // Initial ranking returns with "À vérifier" badge, and both decisions stay in audit trail
+    const flaggedCards = within(relatedSection).getAllByRole("heading", { level: 3 });
+    expect(flaggedCards[1]!.textContent).toBe("L'enzyme qui mange le plastique");
+    expect(
+      within(relatedSection).getByText(/Anomalie à vérifier/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/À faire valider par le conservateur/i).length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(decisionStore.getState().history).toHaveLength(2);
   });
 });
