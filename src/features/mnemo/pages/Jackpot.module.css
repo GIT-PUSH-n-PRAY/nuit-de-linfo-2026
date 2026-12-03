@@ -1,0 +1,121 @@
+.page {
+  min-height: 100dvh;
+}
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding: var(--s-7) clamp(var(--s-4), 5vw, var(--s-8)) var(--s-8);
+}
+.zero {
+  width: clamp(7rem, 18vw, 10rem);
+  height: auto;
+  stroke: var(--brass);
+  stroke-width: 1;
+}
+.zeroRing {
+  fill: none;
+  stroke: var(--brass-2);
+  stroke-width: 1.5;
+}
+.zeroFelt {
+  fill: #145040;
+  stroke: none;
+}
+.zero text {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--ivory);
+  stroke: none;
+  text-anchor: middle;
+}
+.room {
+  width: 100%;
+  max-width: 44rem;
+  margin-top: var(--s-6);
+  text-align: center;
+}
+.eyebrow {
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brass-2);
+}
+.title {
+  margin-top: var(--s-3);
+  font-size: var(--step-5);
+  line-height: 1;
+  font-weight: 360;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 144, 'SOFT' 100;
+  outline: none;
+  text-wrap: balance;
+}
+.lede {
+  margin: var(--s-5) auto 0;
+  max-width: 40ch;
+  color: var(--ivory-dim);
+  font-size: var(--step-1);
+}
+.exhibit {
+  margin-top: var(--s-7);
+  padding: var(--s-6) clamp(var(--s-4), 4vw, var(--s-7));
+  text-align: left;
+  background: var(--ink-2);
+  border: var(--hair);
+  outline: 1px solid var(--brass-dim);
+  outline-offset: 5px;
+  display: grid;
+  gap: var(--s-4);
+}
+.exhibitTitle {
+  font-size: var(--step-2);
+  font-weight: 450;
+  line-height: 1.2;
+  font-variation-settings: 'opsz' 72, 'SOFT' 50;
+}
+.gestures {
+  padding-left: 1.5em;
+  display: grid;
+  gap: var(--s-2);
+  font-style: italic;
+  color: var(--brass-2);
+}
+.signature {
+  justify-self: end;
+  font-style: italic;
+  color: var(--ivory-dim);
+}
+.stats {
+  margin-top: var(--s-6);
+  color: var(--ivory-dim);
+}
+.links {
+  margin-top: var(--s-4);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--s-6);
+}
+.links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zero {
+    animation: glow 2.4s var(--ease-out) both;
+  }
+}
+@keyframes glow {
+  from {
+    opacity: 0;
+    transform: scale(0.85) rotate(-30deg);
+  }
+}
+/* Focus is moved here on arrival (tabindex -1, not a tab stop): no ring. */
+.main .title:focus {
+  outline: none;
+}

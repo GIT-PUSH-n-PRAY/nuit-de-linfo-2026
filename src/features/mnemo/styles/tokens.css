@@ -1,0 +1,58 @@
+/* MNÉMO design tokens: see docs/DESIGN.md. Scoped to .mnemo-root so the
+   feature can be dropped into the museum site without leaking styles. */
+.mnemo-root {
+  /* Lacquer & felt */
+  --ink: #0b1020;
+  --ink-2: #121a30;
+  --ink-3: #1b2440;
+  --felt: #0f3b2e;
+  --felt-2: #145040;
+  --felt-deep: #0a2a21;
+
+  /* Metal & paper */
+  --brass: #c9a55a;
+  --brass-2: #e3c887;
+  --brass-dim: #8a7240;
+  --ivory: #f3ebdd;
+  --ivory-dim: #b9b1a3;
+
+  /* Pockets & signal */
+  --pocket-a: #161b2b;
+  --pocket-b: #5a1e22;
+  --signal: #e2573b;
+
+  /* Type */
+  --font-serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Modular scale, ratio ≈ 1.25 on a 17px body */
+  --step--1: 0.875rem;  /* 14 */
+  --step-0: 1.0625rem;  /* 17 */
+  --step-1: 1.3125rem;  /* 21 */
+  --step-2: 1.75rem;    /* 28 */
+  --step-3: 2.5rem;     /* 40 */
+  --step-4: clamp(2.75rem, 5.5vw, 4rem);   /* 64 */
+  --step-5: clamp(3.5rem, 9vw, 6rem);      /* 96 */
+
+  /* Space */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+
+  /* Shape: deco frames are chamfered, never pill-rounded */
+  --chamfer: 10px;
+  --hair: 1px solid var(--brass-dim);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --dur-1: 140ms;
+  --dur-2: 280ms;
+
+  /* Focus */
+  --focus: 3px solid var(--brass-2);
+}
