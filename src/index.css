@@ -13,7 +13,7 @@
    ================================================================== */
 @theme static {
   --color-void: #04060c;
-  --color-panel: rgb(2 6 23 / 0.55);
+  --color-panel: rgb(2 6 23 / 0.7);
   --color-panel-solid: #0a1020;
   --color-ink: #e8eef8;
   --color-muted: #a3b1c6;
@@ -260,8 +260,11 @@ html.view-2d .card3d::after, html.contrast-high .card3d::after { display: none; 
 }
 
 /* Warp: a flash of the destination's colour hides the page swap */
-.warp-flash { animation: warp-flash 0.85s ease-in-out both; }
+.warp-flash { animation: warp-flash 0.9s ease-in-out both; }
 @keyframes warp-flash { 0%, 30% { opacity: 0; } 50% { opacity: 0.85; } 100% { opacity: 0; } }
+/* ChronoJump year counter: in fast, held through the flash, out as the new room appears */
+.chrono-hud { animation: chrono-hud 0.9s ease-out both; }
+@keyframes chrono-hud { 0% { opacity: 0; transform: scale(0.92); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.06); } }
 
 /* Entrance: content rises once */
 .rise { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }

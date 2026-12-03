@@ -16,5 +16,22 @@
     "informatique"
   ],
   "real": true,
-  "hallSlot": "inventions-1"
+  "hallSlot": "inventions-1",
+  "model3d": "/models/exhibits/nuit-de-l-info-2007.glb",
+  "hotspots": [
+    {
+      "x": 0,
+      "y": 0.16,
+      "z": -0.4,
+      "label": "L'écran",
+      "text": "Un sujet est dévoilé au coucher du soleil ; l'écran reste allumé jusqu'au matin, le temps de rendre le projet."
+    },
+    {
+      "x": 0.1,
+      "y": -0.42,
+      "z": 0.18,
+      "label": "Le clavier",
+      "text": "Pas d'argent en jeu : du café, des pizzas et une équipe qui code toute la nuit pour des défis proposés par des entreprises et des associations."
+    }
+  ]
 }

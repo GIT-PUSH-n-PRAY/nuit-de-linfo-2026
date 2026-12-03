@@ -7,7 +7,7 @@ import { useVisited } from "../hooks/useVisited";
 import { DefiExhibitSlot } from "../defis";
 import { AudioGuide } from "./AudioGuide";
 import { ExhibitCard3D } from "./ExhibitCard3D";
-import { HolographicImage3D } from "./HolographicImage3D";
+import { ExhibitInspector3D } from "./ExhibitInspector3D";
 import { RealBadge } from "./RealBadge";
 import { VideoPlayer } from "./VideoPlayer";
 import { roomStyle } from "./roomStyle";
@@ -38,7 +38,7 @@ export function ExhibitDetail({ exhibit, context, showRelated = true, audioFirst
     <article style={roomStyle(exhibit.room)} className="px-4 sm:px-6">
       <div className="mx-auto grid max-w-7xl gap-8 py-6 lg:grid-cols-[1.35fr_1fr] lg:py-8">
         <div>
-          <HolographicImage3D exhibit={exhibit} restoring={wasFaded} />
+          <ExhibitInspector3D exhibit={exhibit} restoring={wasFaded} />
           {exhibit.video && exhibit.captions && (
             <div className="mt-6">
               <VideoPlayer
