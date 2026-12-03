@@ -1,0 +1,71 @@
+.chip {
+  display: block;
+  flex: none;
+}
+.body {
+  fill: var(--pocket-b);
+  stroke: var(--brass);
+  stroke-width: 1.5;
+}
+.chip[data-value='2'] .body {
+  fill: var(--felt);
+}
+.chip[data-value='3'] .body {
+  fill: var(--ink-3);
+}
+.notch {
+  fill: var(--ivory);
+  opacity: 0.85;
+}
+.inlay {
+  fill: none;
+  stroke: var(--brass-2);
+  stroke-width: 1;
+  stroke-dasharray: 2 2.5;
+}
+.value {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--ivory);
+  text-anchor: middle;
+}
+
+/* Avatar chips (chosen on the Carnet page) */
+.chip[data-avatar='rouge'] .body {
+  fill: var(--pocket-b);
+}
+.chip[data-avatar='tapis'] .body {
+  fill: #145040;
+}
+.chip[data-avatar='minuit'] .body {
+  fill: #1b2440;
+}
+.chip[data-avatar='laiton'] .body {
+  fill: #c9a55a;
+  stroke: #f3ebdd;
+}
+.chip[data-avatar='ivoire'] .body {
+  fill: #f3ebdd;
+}
+.glyph {
+  fill: #f3ebdd;
+  stroke: #f3ebdd;
+  stroke-width: 0;
+}
+.chip[data-avatar='laiton'] .glyph,
+.chip[data-avatar='ivoire'] .glyph {
+  fill: #0b1020;
+  stroke: #0b1020;
+}
+.chip[data-avatar='ivoire'] .glyph path {
+  fill: none;
+  stroke-width: 2.4;
+}
+.chip[data-avatar='laiton'] .notch,
+.chip[data-avatar='ivoire'] .notch {
+  fill: #0b1020;
+}
+.chip[data-avatar='ivoire'] .inlay {
+  stroke: #8a7240;
+}

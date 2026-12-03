@@ -1,0 +1,364 @@
+/* ── Felt table ──────────────────────────────────────── */
+.table {
+  position: relative;
+  z-index: 1;
+  scroll-margin-top: var(--s-4);
+  background: radial-gradient(120% 140% at 50% 0%, var(--felt-2), var(--felt) 45%, var(--felt-deep));
+  border-top: 2px solid var(--brass);
+  box-shadow: inset 0 1px 0 var(--brass-dim), inset 0 6px 0 var(--ink), inset 0 7px 0 var(--brass-dim);
+}
+.inner {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  gap: var(--s-5) var(--s-6);
+  padding: var(--s-7) clamp(var(--s-4), 5vw, var(--s-8)) var(--s-8);
+}
+/* Left column: heading, MNÉMO's line, then (in DOM after the cards) the bet. */
+.head,
+.controls,
+.verdict {
+  grid-column: 1 / span 4;
+}
+.head {
+  grid-row: 1;
+}
+.controls,
+.verdict {
+  grid-row: 2;
+  align-self: start;
+}
+.deck,
+.cards {
+  grid-column: 5 / span 8;
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+.deck > .cards {
+  grid-column: auto;
+  grid-row: auto;
+}
+
+.title {
+  font-size: var(--step-2);
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: 'opsz' 72;
+}
+.year {
+  font-style: normal;
+  color: var(--brass-2);
+}
+.voice {
+  margin-top: var(--s-3);
+  max-width: 32ch;
+  color: var(--ivory);
+  font-size: var(--step-1);
+  line-height: 1.45;
+  font-style: italic;
+}
+.memo {
+  margin-top: var(--s-3);
+  padding-left: var(--s-3);
+  border-left: 2px solid var(--brass-dim);
+  color: var(--ivory-dim);
+  font-size: var(--step--1);
+}
+
+.legend {
+  margin-bottom: var(--s-3);
+  font-size: var(--step-0);
+  color: var(--ivory);
+}
+.deck .legend {
+  font-size: var(--step-1);
+  font-style: italic;
+}
+
+.cards {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-5);
+}
+.cards > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.cards > li:nth-child(2) {
+  translate: 0 var(--s-4);
+}
+
+/* Native radios, visually hidden: arrow keys for free; focus drawn on the card. */
+.radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.radio:focus-visible + label {
+  outline: var(--focus);
+  outline-offset: 3px;
+}
+.dealt .radio:checked + label {
+  border-color: var(--brass-2);
+  translate: 0 calc(-1 * var(--s-2));
+}
+
+/* Deal: the three cards slide out from the croupier, staggered 90 ms. */
+.dealt {
+  animation: deal 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate(-48px, -32px) rotate(-5deg);
+  }
+}
+.shuffling {
+  animation: shuffle 900ms ease-in-out infinite alternate;
+}
+.shuffling:nth-child(2) { animation-delay: 150ms; }
+.shuffling:nth-child(3) { animation-delay: 300ms; }
+@keyframes shuffle {
+  to { opacity: 0.55; }
+}
+
+/* Secondary text buttons: brass underline, 44 px targets. */
+.falc,
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--brass-dim);
+  color: var(--ivory);
+  font-size: var(--step--1);
+  cursor: pointer;
+  text-align: left;
+}
+.falc {
+  align-self: flex-start;
+}
+.falc:disabled,
+.hint:disabled {
+  cursor: default;
+  color: var(--ivory-dim);
+  border-bottom-style: dotted;
+}
+.falc svg,
+.hint svg {
+  flex: none;
+  color: var(--brass-2);
+}
+
+/* ── The bet ─────────────────────────────────────────── */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.stakeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+}
+.stake {
+  position: relative;
+}
+.stake label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  border: 1px solid transparent;
+  color: var(--ivory-dim);
+  cursor: pointer;
+}
+.stake .radio:checked + label {
+  border-color: var(--brass);
+  color: var(--ivory);
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.odds {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: var(--s-3) 0;
+  border-block: var(--hair);
+}
+.odds div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.odds dt {
+  color: var(--ivory-dim);
+}
+.odds dd {
+  margin: 0;
+  color: var(--brass-2);
+  white-space: nowrap;
+}
+.fine {
+  font-size: var(--step--1);
+  color: var(--ivory-dim);
+  line-height: 1.5;
+  max-width: 44ch;
+}
+.fine :global(.num) {
+  color: var(--ivory);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+}
+/* Same brass plaque as the spin button, a size down. */
+.reveal {
+  --c: 10px;
+  justify-self: start;
+  align-self: flex-start;
+  min-height: 52px;
+  padding: 0 var(--s-5);
+  border: 0;
+  background: linear-gradient(180deg, var(--brass-2), var(--brass) 55%, var(--brass-dim));
+  color: var(--ink);
+  font-size: var(--step-0);
+  font-weight: 600;
+  cursor: pointer;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+.reveal:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 0 var(--ivory)) drop-shadow(0 0 3px var(--ivory));
+}
+.reveal[aria-disabled='true'] {
+  cursor: not-allowed;
+  background: var(--brass-dim);
+  color: var(--ink);
+}
+
+.hintText:empty {
+  display: none;
+}
+.hintText {
+  padding: var(--s-3) var(--s-4);
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  border-left: 2px solid var(--brass);
+  font-style: italic;
+}
+.hintLabel {
+  font-style: normal;
+  color: var(--brass-2);
+}
+.error {
+  padding: var(--s-3) var(--s-4);
+  border-left: 3px solid var(--signal);
+  background: var(--ink);
+  color: var(--ivory);
+}
+
+/* ── Reveal ──────────────────────────────────────────── */
+.verdict {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.verdictTitle {
+  font-size: var(--step-3);
+  font-weight: 380;
+  line-height: 1.05;
+  font-variation-settings: 'opsz' 144, 'SOFT' 100;
+}
+.verdictTitle:focus {
+  outline: none;
+}
+.verdictTitle:focus-visible {
+  outline: var(--focus);
+}
+.win,
+.loss {
+  display: block;
+  margin-top: var(--s-2);
+  font-size: var(--step-1);
+}
+.win {
+  color: var(--brass-2);
+}
+.loss {
+  color: var(--ivory-dim);
+}
+.tell {
+  padding: var(--s-3) var(--s-4);
+  border-left: 3px solid var(--signal);
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.tag {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+.tagFake {
+  color: #ff9a85; /* signal, lightened for ≥ 4.5:1 on ink-2 */
+}
+.tagReal {
+  color: var(--brass-2);
+}
+.realFoot {
+  display: grid;
+  gap: var(--s-1);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-4);
+}
+.links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ── Small screens ───────────────────────────────────── */
+@media (max-width: 860px) {
+  .inner {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+  .head,
+  .controls,
+  .verdict,
+  .deck,
+  .cards {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+    gap: var(--s-4);
+  }
+  .cards > li:nth-child(2) {
+    translate: none;
+  }
+  /* Face-down cards: a compact row of three. */
+  ul.cards[aria-label='Cartes face cachée'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+}
