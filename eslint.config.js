@@ -20,6 +20,12 @@ export default tseslint.config(
     },
   },
   {
+    // React Three Fiber: scenes mutate three.js objects (uniforms, camera, meshes) inside
+    // useFrame on purpose, outside React's render, and seed geometry with Math.random once.
+    files: ["src/components/three/**/*.tsx"],
+    rules: { "react-hooks/immutability": "off", "react-hooks/purity": "off" },
+  },
+  {
     files: ["**/*.test.ts"],
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },

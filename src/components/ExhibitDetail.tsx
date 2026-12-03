@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { Exhibit } from "../lib/types";
-import { getRoom } from "../lib/rooms";
+import { getRoom, rooms } from "../lib/rooms";
 import { relatedExhibits } from "../lib/exhibits";
 import { useVisited } from "../hooks/useVisited";
 import { DefiExhibitSlot } from "../defis";
 import { AudioGuide } from "./AudioGuide";
-import { ExhibitCard } from "./ExhibitCard";
-import { ExhibitImage } from "./ExhibitImage";
+import { ExhibitCard3D } from "./ExhibitCard3D";
+import { HolographicImage3D } from "./HolographicImage3D";
 import { RealBadge } from "./RealBadge";
 import { VideoPlayer } from "./VideoPlayer";
 import { roomStyle } from "./roomStyle";
@@ -26,6 +26,7 @@ export function ExhibitDetail({ exhibit, context, showRelated = true, audioFirst
   // remember whether this memory was faded when the visitor arrived, to play the restoration once
   const [wasFaded] = useState(() => !isVisited(exhibit.id));
   const room = getRoom(exhibit.room);
+  const roomIndex = room ? rooms.indexOf(room) : -1;
 
   useEffect(() => {
     markVisited(exhibit.id);
@@ -34,50 +35,41 @@ export function ExhibitDetail({ exhibit, context, showRelated = true, audioFirst
   const audio = <AudioGuide exhibit={exhibit} prominent={audioFirst} />;
 
   return (
-    <article style={roomStyle(exhibit.room)}>
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[1.25fr_1fr] lg:py-12">
+    <article style={roomStyle(exhibit.room)} className="px-4 sm:px-6">
+      <div className="mx-auto grid max-w-7xl gap-8 py-6 lg:grid-cols-[1.35fr_1fr] lg:py-8">
         <div>
-          <ExhibitImage
-            exhibit={exhibit}
-            restoring={wasFaded}
-            eager
-            className="aspect-[16/10] bg-nuit-2 shadow-xl"
-          />
-          {wasFaded && (
-            <p className="mt-3 font-semibold text-[var(--room)]" role="status">
-              Souvenir restauré.
-            </p>
-          )}
+          <HolographicImage3D exhibit={exhibit} restoring={wasFaded} />
           {exhibit.video && exhibit.captions && (
             <div className="mt-6">
               <VideoPlayer
                 src={exhibit.video}
                 captions={exhibit.captions}
                 label={`Vidéo : ${exhibit.title}`}
-                className="aspect-video"
+                className="aspect-video rounded-3xl"
               />
             </div>
           )}
         </div>
 
-        <div className="cartel self-start p-6">
+        <div className="glass self-start rounded-3xl p-6 sm:p-8">
           {context}
           {room && (
             <p>
-              <Link to={`/salle/${room.id}`} viewTransition className="font-semibold text-[var(--room)] underline">
-                <span aria-hidden="true">{room.emoji} </span>Salle {room.name}
+              <Link to={`/salle/${room.id}`} viewTransition className="hud-label hover:text-ink">
+                Univers // {String(roomIndex + 1).padStart(2, "0")} — <span aria-hidden="true">{room.emoji} </span>
+                {room.name}
               </Link>
             </p>
           )}
           <p
-            className="mt-4 w-fit font-display text-6xl font-extrabold leading-none text-[var(--room)] tabular-nums"
+            className="mt-5 w-fit font-display text-7xl font-extrabold leading-none text-[var(--room)] tabular-nums drop-shadow-[0_0_24px_color-mix(in_srgb,var(--room)_45%,transparent)]"
             style={{ viewTransitionName: `expo-year-${exhibit.id}` }}
           >
             {exhibit.year}
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{exhibit.title}</h1>
-          <p className="mt-2 text-lg text-gris">{exhibit.inventor}</p>
-          <div className="mt-3">
+          <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{exhibit.title}</h1>
+          <p className="mt-2 text-lg text-muted">{exhibit.inventor}</p>
+          <div className="mt-4">
             <RealBadge real={exhibit.real} />
           </div>
           <p className="mt-5 text-xl leading-relaxed">{exhibit.summary}</p>
@@ -85,43 +77,41 @@ export function ExhibitDetail({ exhibit, context, showRelated = true, audioFirst
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-14 lg:grid-cols-[1.25fr_1fr]">
-        <section aria-labelledby="histoire">
-          <h2 id="histoire" className="text-2xl font-bold">L'histoire</h2>
-          <p className="mt-3 max-w-[65ch] text-lg leading-relaxed">{exhibit.story}</p>
+      <div className="mx-auto grid max-w-7xl gap-8 pb-14 lg:grid-cols-[1.35fr_1fr]">
+        <section aria-labelledby="histoire" className="panel rounded-3xl p-6 sm:p-8">
+          <h2 id="histoire" className="text-3xl font-bold">L'histoire</h2>
+          <p className="mt-4 max-w-[65ch] text-lg leading-relaxed">{exhibit.story}</p>
           {exhibit.tags.length > 0 && (
             <ul className="mt-6 flex flex-wrap gap-2" aria-label="Thèmes">
               {exhibit.tags.map((tag) => (
                 <li key={tag}>
                   <Link
                     to={`/recherche?q=${encodeURIComponent(tag)}`}
-                    className="inline-block rounded-full border border-nuit/25 bg-cartel px-3 py-1 text-sm hover:border-nuit"
+                    className="inline-block rounded-full border border-line px-3 py-1 font-mono text-xs text-muted hover:border-[var(--room)] hover:text-ink"
                   >
-                    {tag}
+                    #{tag}
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-          <div className="mt-8">
+          <div className="mt-8 empty:hidden">
             <DefiExhibitSlot exhibit={exhibit} />
           </div>
         </section>
-        {!audioFirst && <div>{audio}</div>}
+        {!audioFirst && <div className="self-start">{audio}</div>}
       </div>
 
       {showRelated && (
-        <section aria-labelledby="voir-aussi" className="border-t border-nuit/10 bg-cartel/50">
-          <div className="mx-auto max-w-7xl px-4 py-12">
-            <h2 id="voir-aussi" className="text-2xl font-bold">Dans la même veine</h2>
-            <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedExhibits(exhibit).map((e) => (
-                <li key={e.id}>
-                  <ExhibitCard exhibit={e} headingLevel={3} />
-                </li>
-              ))}
-            </ul>
-          </div>
+        <section aria-labelledby="voir-aussi" className="mx-auto max-w-7xl pb-10">
+          <h2 id="voir-aussi" className="text-3xl font-bold">Dans la même veine</h2>
+          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedExhibits(exhibit).map((e) => (
+              <li key={e.id}>
+                <ExhibitCard3D exhibit={e} headingLevel={3} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </article>

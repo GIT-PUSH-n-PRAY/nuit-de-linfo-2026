@@ -131,7 +131,7 @@
 ### 4.2 Status (3 Dec, 19:40)
 
 Built and verified: all routes, 15 exhibits with Gemini images and Gemini voiceovers, fading memories + celebration, timeline, 2 tours, search, temporary exhibition, About, 3D hall (code-built until `hall.glb` exists), view transitions. `npm test` (16 tests), lint, typecheck and build pass; axe: 0 violations on 10 pages.
-Still to do: intro video (Dreamina) → `raw/intro.mp4` + `npm run media`; Blender hall → `npm run optimize-hall`; team names in `About.tsx`; deploy; défis.
+V2 "Observatoire cosmique" implemented (see le_mus_e_du_futur_2006_2046_v2_enhancement_plan.md). Still to do: orbit videos (Dreamina) → `raw/orbit/<id>.mp4` + `npm run media`; intro video (Dreamina) → `raw/intro.mp4` + `npm run media`; Blender hall → `npm run optimize-hall`; team names in `About.tsx`; deploy; défis.
 
 ---
 
@@ -212,7 +212,7 @@ src/
     Layout.tsx Entrance.tsx Rooms.tsx Room.tsx Exhibit.tsx
     Timeline.tsx Tour.tsx Hall3D.tsx TempExpo.tsx About.tsx NotFound.tsx CrashPage.tsx
   components/
-    ExhibitCard.tsx AudioGuide.tsx A11yToolbar.tsx MemoryProgress.tsx
+    ExhibitCard3D.tsx HolographicImage3D.tsx FloatingHud.tsx AudioGuide.tsx A11yToolbar.tsx MemoryProgress.tsx
     RealBadge.tsx VideoPlayer.tsx
   defis/
     index.ts             DefiNavSlot, DefiExhibitSlot, defiRoutes (partner challenges live here)

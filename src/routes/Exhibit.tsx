@@ -8,5 +8,9 @@ export function Exhibit() {
   const exhibit = getExhibit(exhibitId);
   if (!exhibit) return <NotFound />;
   // key: remount when moving between exhibits so the restoration moment replays correctly
-  return <ExhibitDetail key={exhibit.id} exhibit={exhibit} />;
+  return (
+    <div className="pt-20">
+      <ExhibitDetail key={exhibit.id} exhibit={exhibit} />
+    </div>
+  );
 }

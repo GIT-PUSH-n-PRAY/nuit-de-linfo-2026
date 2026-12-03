@@ -28,6 +28,10 @@ export const ExhibitSchema = z
     tags: z.array(z.string()),
     real: z.boolean(),
     hallSlot: z.string().optional(),
+    /** Number of frames extracted from a Dreamina orbit video, in /media/frames/<id>/frame_001.webp… */
+    orbitFrames: z.number().int().min(2).optional(),
+    /** Optional hero 3D model (.glb) shown in the exhibit viewer */
+    model: mediaPath.optional(),
   })
   .refine((e) => !e.video || !!e.captions, {
     message: "an exhibit with a video needs a captions (.vtt) file",
@@ -41,6 +45,8 @@ export const RoomSchema = z.object({
   emoji: z.string(),
   description: z.string(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  /** Two nebula colours for the room's sky in 3D */
+  nebula: z.tuple([z.string().regex(/^#[0-9a-fA-F]{6}$/), z.string().regex(/^#[0-9a-fA-F]{6}$/)]),
 });
 export type Room = z.infer<typeof RoomSchema>;
 

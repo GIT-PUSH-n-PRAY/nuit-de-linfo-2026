@@ -41,7 +41,7 @@ export function VideoPlayer({ src, captions, poster, label, className = "", fall
       poster={poster}
       aria-label={label}
       onError={() => setState("missing")}
-      className={`w-full bg-nuit ${className}`}
+      className={`w-full bg-black ${className}`}
     >
       <source src={src} type="video/mp4" />
       <track kind="captions" src={captions} srcLang="fr" label="Français" default />

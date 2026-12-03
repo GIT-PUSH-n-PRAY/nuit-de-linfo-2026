@@ -18,14 +18,14 @@ export function Tour() {
   const nextId = next(tour.id, exhibit.id);
   const stepLink = (n: number) => `/visite/${tour.id}?etape=${n}`;
 
-  const nav = (
-    <nav aria-label="Étapes de la visite" className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+  const nav = (where: "haut" | "bas") => (
+    <nav aria-label={where === "haut" ? "Étapes de la visite" : "Étapes de la visite, bas de page"} className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4">
       {prevId ? (
-        <Link to={stepLink(step - 1)} viewTransition className="btn-secondary">
+        <Link to={stepLink(step - 1)} viewTransition className="btn-ghost">
           Pièce précédente
         </Link>
       ) : (
-        <Link to="/visites" viewTransition className="btn-secondary">Toutes les visites</Link>
+        <Link to="/visites" viewTransition className="btn-ghost">Toutes les visites</Link>
       )}
       <p className="font-semibold" aria-current="step">
         Étape {step} / {tour.exhibits.length}
@@ -41,16 +41,16 @@ export function Tour() {
   );
 
   return (
-    <div className={tour.accessible ? "tour-accessible" : ""}>
-      <div className="border-b border-nuit/10 bg-cartel">{nav}</div>
+    <div className={`pt-20 ${tour.accessible ? "tour-accessible" : ""}`}>
+      <div className="px-4 sm:px-6"><div className="glass mx-auto max-w-7xl rounded-2xl">{nav("haut")}</div></div>
       <ExhibitDetail
         key={exhibit.id}
         exhibit={exhibit}
         showRelated={false}
         audioFirst={tour.accessible}
-        context={<p className="mb-2 font-semibold text-gris">{tour.name}</p>}
+        context={<p className="hud-label mb-3">Visite guidée // {tour.name}</p>}
       />
-      <div className="border-t border-nuit/10 bg-cartel">{nav}</div>
+      <div className="px-4 pb-6 sm:px-6"><div className="glass mx-auto max-w-7xl rounded-2xl">{nav("bas")}</div></div>
     </div>
   );
 }

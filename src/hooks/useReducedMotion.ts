@@ -23,3 +23,26 @@ export function useReducedMotion(): boolean {
     () => false,
   );
 }
+
+/** True when the visitor chose the editorial 2D view (no WebGL). */
+export function useView2D(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => document.documentElement.classList.contains("view-2d"),
+    () => false,
+  );
+}
+
+let webgl: boolean | null = null;
+/** Whether this browser can create a WebGL context at all. */
+export function hasWebGL(): boolean {
+  if (webgl === null) {
+    try {
+      const c = document.createElement("canvas");
+      webgl = !!(c.getContext("webgl2") ?? c.getContext("webgl"));
+    } catch {
+      webgl = false;
+    }
+  }
+  return webgl;
+}
