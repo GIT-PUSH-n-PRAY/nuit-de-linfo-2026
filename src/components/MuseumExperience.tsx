@@ -64,8 +64,8 @@ function PadButton({ nav, k, label, discrete, children }: { nav: Nav; k: string;
       title={label}
       className="grid size-11 place-items-center rounded-xl text-lg font-bold hover:bg-ink/10 active:bg-ink/20"
       onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
         nav.keys.add(k);
+        e.currentTarget.setPointerCapture?.(e.pointerId);
       }}
       onPointerUp={release}
       onPointerCancel={release}
@@ -111,8 +111,15 @@ function Help({ open, onClose }: { open: boolean; onClose: () => void }) {
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
+    // browsers without showModal (old engines, jsdom) still get an open dialog
+    if (open && !d.open) {
+      if (typeof d.showModal === "function") d.showModal();
+      else d.setAttribute("open", "");
+    }
+    if (!open && d.open) {
+      if (typeof d.close === "function") d.close();
+      else d.removeAttribute("open");
+    }
   }, [open]);
   return (
     <dialog ref={ref} onClose={onClose} aria-labelledby="museum-help-title" className="glass m-auto w-[min(34rem,calc(100vw-2rem))] rounded-2xl p-6 text-ink backdrop:bg-black/60">
@@ -465,9 +472,9 @@ export default function MuseumExperience({ startRoom }: Props) {
                       style={{ borderColor: here ? THEMES[w.room].band : "var(--color-line)" }}
                     >
                       <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: THEMES[w.room].band }} />
-                      <kbd className="font-mono text-xs text-muted">{w.index + 1}</kbd>
+                      <kbd className="font-mono text-xs text-muted">{w.index + 1}</kbd>{" "}
                       <span className="sr-only lg:not-sr-only">{r?.name.split(" ")[0]}</span>
-                      <span className="sr-only"> : {r?.name}</span>
+                      <span className="sr-only">{`, ${r?.name}`}</span>
                     </button>
                   </li>
                 );

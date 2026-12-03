@@ -47,8 +47,11 @@ describe("chronoLayout", () => {
   });
 
   it("raises the artwork above a 3D vitrine", () => {
-    const withModel = layout.stations.find((s) => s.exhibit.model3d)!;
-    const flat = layout.stations.find((s) => !s.exhibit.model3d)!;
+    // every exhibit has a model since V4: compare with a copy that has none
+    const [first] = stops;
+    const flatStop = { ...first!, exhibit: { ...first!.exhibit, model3d: undefined } };
+    const withModel = chronoLayout([first!]).stations[0]!;
+    const flat = chronoLayout([flatStop]).stations[0]!;
     expect(withModel.artY).toBeGreaterThan(flat.artY);
   });
 });
