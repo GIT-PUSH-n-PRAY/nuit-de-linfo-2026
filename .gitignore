@@ -5,3 +5,6 @@ raw
 *.blend1
 .vercel
 .env*
+coverage
+coverage-artifacts
+test-results.json
