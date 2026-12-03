@@ -16,5 +16,22 @@
     "écologie"
   ],
   "real": true,
-  "hallSlot": "inventions-2"
+  "hallSlot": "inventions-2",
+  "model3d": "/models/exhibits/enzyme-plastique-2018.glb",
+  "hotspots": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0.5,
+      "label": "Le plastique PET",
+      "text": "Les bouteilles sont en PET, un plastique qui met des siècles à se dégrader dans la nature. L'enzyme le découpe en ses briques de départ."
+    },
+    {
+      "x": 0,
+      "y": 0.48,
+      "z": 0,
+      "label": "Un recyclage sans fin",
+      "text": "Avec ces briques, on peut refaire du plastique neuf, encore et encore, sans perte de qualité."
+    }
+  ]
 }

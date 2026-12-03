@@ -13,7 +13,7 @@
    ================================================================== */
 @theme static {
   --color-void: #04060c;
-  --color-panel: rgb(2 6 23 / 0.55);
+  --color-panel: rgb(2 6 23 / 0.7);
   --color-panel-solid: #0a1020;
   --color-ink: #e8eef8;
   --color-muted: #a3b1c6;
@@ -215,10 +215,10 @@ html.view-2d .card3d::after, html.contrast-high .card3d::after { display: none; 
    every 6 s, two jumps: well under 3 flashes per second (WCAG 2.3.1).
    ================================================================== */
 .memory { position: relative; overflow: hidden; isolation: isolate; }
-.memory img, .memory .memory-fallback { transition: filter 1.4s ease-out, transform 1.4s ease-out; }
+.memory img, .memory .memory-fallback { transition: filter 1.4s ease-out; }
+/* a faded memory loses its colour, never its sharpness */
 .memory.is-faded img, .memory.is-faded .memory-fallback {
-  filter: blur(9px) grayscale(0.85) contrast(0.85) brightness(0.8);
-  transform: scale(1.08);
+  filter: grayscale(0.9) contrast(0.95) brightness(0.82) sepia(0.12) hue-rotate(170deg);
 }
 .memory.is-faded::before, .memory.is-faded::after {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
@@ -233,12 +233,12 @@ html.view-2d .card3d::after, html.contrast-high .card3d::after { display: none; 
   98% { opacity: 0; transform: translateX(0); }
 }
 .group:hover .memory.is-faded img, .group:focus-within .memory.is-faded img {
-  filter: blur(4px) grayscale(0.4) brightness(0.9); transform: scale(1.03);
+  filter: grayscale(0.45) brightness(0.92);
 }
 .memory.is-restoring img, .memory.is-restoring .memory-fallback { animation: restore 1.6s ease-out both; }
 @keyframes restore {
-  from { filter: blur(14px) grayscale(0.9) brightness(0.7); transform: scale(1.06); }
-  to { filter: none; transform: none; }
+  from { filter: grayscale(0.9) brightness(0.7); }
+  to { filter: none; }
 }
 
 /* Restoration wave: a ring of light expanding from the exhibit */
@@ -260,8 +260,11 @@ html.view-2d .card3d::after, html.contrast-high .card3d::after { display: none; 
 }
 
 /* Warp: a flash of the destination's colour hides the page swap */
-.warp-flash { animation: warp-flash 0.85s ease-in-out both; }
+.warp-flash { animation: warp-flash 0.9s ease-in-out both; }
 @keyframes warp-flash { 0%, 30% { opacity: 0; } 50% { opacity: 0.85; } 100% { opacity: 0; } }
+/* ChronoJump year counter: in fast, held through the flash, out as the new room appears */
+.chrono-hud { animation: chrono-hud 0.9s ease-out both; }
+@keyframes chrono-hud { 0% { opacity: 0; transform: scale(0.92); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.06); } }
 
 /* Entrance: content rises once */
 .rise { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }

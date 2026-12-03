@@ -5,24 +5,24 @@
 > J'ai tapé n'importe quoi dans le prompt d'une obscure IA, et je me suis retrouvée en 2046.
 > Je suis revenue avec quinze souvenirs. Ils commencent déjà à s'effacer.
 
-A museum of humanity's achievements from 2006 to 2046, "ouvert à toutes et tous", staged as a **cosmic observatory**: a full-screen 3D universe behind a floating glass HUD. Visitors cross a portal, pick one of five planets, jump through hyperspace between rooms and fly down a space-time tunnel. Exhibits they haven't seen yet are **faded memories** (static, chromatic glitch); opening one restores it, and the memory gauge in the HUD fills up. Every 3D view has an HTML equivalent, and the **Vue 2D** button switches the whole museum to a calm, light editorial layout.
+A museum of humanity's achievements from 2006 to 2046, "ouvert à toutes et tous", staged as a **cosmic observatory**: a full-screen 3D universe behind a floating glass HUD. Visitors cross a portal, pick one of five planets, ChronoJump through time to a room, and walk real galleries in two wings: **l'Aile des Archives** (2006–2026: travertine, oak, brass, warm spots) and, through the 2026 gateway, **l'Observatoire Prospectif** (2027–2046: basalt, titanium, dark mirror floor, glass vitrines lit in the room's colour). Exhibits they haven't seen yet are **faded memories** (static, chromatic glitch); opening one restores it, and the memory gauge in the HUD fills up. Every 3D view has an HTML equivalent, and the **Vue 2D** button switches the whole museum to a calm, light editorial layout.
 
 ## Features
 
 | | |
 | --- | --- |
 | 5 thematic rooms, 15 exhibits | 9 authentic (2007–2022), 6 "souvenirs du futur" (2029–2038) |
-| Fading memories | Unvisited exhibits are blurred everywhere; progress kept in `localStorage`; celebration at 15/15 |
+| Fading memories | Unvisited exhibits lose their colour (sharp, with a short glitch now and then); progress kept in `localStorage`; celebration at 15/15 |
 | Cosmos | One persistent WebGL scene (simplex-noise nebula tinted per room, stars, portal, planets) behind every page; lazy-loaded, paused when hidden |
-| Hyperspace warp | 850 ms jump between rooms (1,500 star streaks, FOV 50°→98°→50°); plain view transition with reduced motion |
-| Holographic exhibits | Relief 3D (image displaced by luminance, drag/arrows to turn), 360° orbit from Dreamina frames, or a .glb model; the flat image with its alt text always stays underneath |
-| Timeline `/frise` | Camera flies along a 3D curve past monoliths and decade arches; Chrono-Scrubber (keyboard dots, range slider), wheel/drag/arrows; 2D list fallback |
+| ChronoJump | 900 ms jump through time: amber streaks running backwards and "2026 ◄" towards the archives, forward streaks in the room's colour and "2026 ►" towards the future, a monospace year counter, a dolly-in on arrival; plain view transition with reduced motion |
+| Galleries `/hall-3d`, `/salle/:roomId` | Full-screen PBR museum: CC0 HDRI lighting, reflective floors, textured walls, columns, skylights, fog that turns warm → cold at 2026; framed art on the walls, real GLB models turning in glass vitrines; labels docked on plaques; wheel/drag to walk, a keyboard drawer that moves the camera |
+| Exhibit inspector | Modèle 3D (orbit, zoom, studio HDRI, numbered hotspots with an accessible list), 360° orbit from Dreamina frames, or Relief holographique (128×128 displaced mesh with a pointer rim light); the flat image with its alt text always stays underneath |
+| Timeline `/frise` | A corridor where depth is time (3 m a year): classical archives up to the 2026 gateway, the observatory after it, every year inlaid in the floor; Chrono-Scrubber with every year, exhibit nodes lit once restored, decade jumps, wheel/drag/arrows; "Vue 2D accessible" list |
 | Guided tours | Express tour and an audio-first accessible tour (large text, no motion) |
 | Search | Fuse.js over titles, inventors, tags and summaries, accent-insensitive |
 | Audio guide | Pre-recorded mp3 per exhibit (Gemini TTS), Web Speech fallback |
-| 3D hall `/hall-3d` | Reflective floor, room arches, hologram beams, fog; uses `public/models/hall.glb` if present; retractable drawer to browse by keyboard, the camera follows focus |
 | Temporary exhibition | Visitors leave their own memory of the future (stored locally) |
-| Accessibility | WCAG 2.1 AA target, 0 axe violations on all 12 routes; Vue 2D, text size, easy reading, high contrast and reduced-motion settings |
+| Accessibility | WCAG 2.1 AA target, 0 axe violations on all 13 routes; a high-contrast "Vue 2D accessible" button over every 3D page; Vue 2D, text size, easy reading, high contrast and reduced-motion settings |
 | Motion | Warp, parallax, decoding title, card tilt; all disabled with reduced motion (OS setting or the museum's own) |
 
 ## Run it
@@ -42,7 +42,7 @@ One JSON file per exhibit in `src/data/exhibits/<id>.json` (the file name must m
 
 ## Generate media
 
-Put `google_api_key=...` in `.env` (never committed, only read by the scripts).
+Put `google_api_key=...` (or `GEMINI_API_KEY=...`) in `.env` (never committed, only read by the Node scripts, never shipped to the browser).
 
 ```bash
 npm run gen:images -- <id>   # Gemini image → raw/<id>.png
@@ -51,7 +51,10 @@ npm run media                # raw/ → public/media/*.webp (+ mp4/poster for vi
 npm run gen:audio -- <id>    # Gemini TTS → public/audio/<id>.mp3, needs ffmpeg
 npm run tts                  # fallback voice with edge-tts
 npm run optimize-hall -- hall.glb   # Blender export → public/models/hall.glb (< 8 MB)
+npm run optimize-model -- in.glb public/models/exhibits/<id>.glb 2   # meshopt + WebP 1024 px, checks a 2 MB budget
 ```
+
+A hero model is linked with `"model3d": "/models/exhibits/<id>.glb"` in the exhibit JSON, and can carry `"hotspots"` (positions as fractions of the model's bounding box, −0.6…0.6). Every third-party asset (HDRIs, PBR textures, models) is CC0 and listed in `src/data/credits.json`, shown on `/a-propos`.
 
 Orbit video: a Dreamina image-to-video of the exhibit with a slow 360° camera orbit, saved as `raw/orbit/<id>.mp4`.
 

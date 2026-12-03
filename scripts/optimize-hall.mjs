@@ -15,7 +15,7 @@ mkdirSync("public/models", { recursive: true });
 
 execFileSync(
   "npx",
-  ["--yes", "@gltf-transform/cli", "optimize", input, output, "--compress", "meshopt", "--texture-compress", "webp", "--texture-size", size],
+  ["gltf-transform", "optimize", input, output, "--compress", "meshopt", "--texture-compress", "webp", "--texture-size", size],
   { stdio: "inherit", shell: process.platform === "win32" },
 );
 

@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { cosmosStore } from "../../context/cosmosStore";
 import { useCosmos, useWarp } from "../../hooks/useCosmos";
 import { useVisited } from "../../hooks/useVisited";
-import { exhibitsInRoom, rooms } from "../../lib/rooms";
+import { exhibitsInRoom, roomJump, rooms } from "../../lib/rooms";
 import { DISPLAY_FONT } from "../../three/memoryMaterial";
 import { getHaloTexture } from "../../three/halo";
 import { Planet } from "./Planet";
@@ -64,7 +64,7 @@ export function Constellation({ still }: { still: boolean }) {
           position={CORE}
           onClick={(e) => {
             e.stopPropagation();
-            warp("/frise", "#fbbf24");
+            warp("/frise", { color: "#fbbf24" });
           }}
           onPointerOver={(e) => {
             e.stopPropagation();
@@ -100,7 +100,7 @@ export function Constellation({ still }: { still: boolean }) {
               scale={lit ? 1.18 : 1}
               onClick={(e) => {
                 e.stopPropagation();
-                warp(`/salle/${room.id}`, room.nebula[0]);
+                warp(`/salle/${room.id}`, roomJump(room));
               }}
               onPointerOver={(e) => {
                 e.stopPropagation();

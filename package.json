@@ -15,7 +15,8 @@
     "media": "node scripts/media.mjs",
     "optimize-hall": "node scripts/optimize-hall.mjs",
     "gen:images": "node scripts/gen-images.mjs",
-    "gen:audio": "node scripts/gen-audio.mjs"
+    "gen:audio": "node scripts/gen-audio.mjs",
+    "optimize-model": "node scripts/optimize-model.mjs"
   },
   "author": "",
   "license": "ISC",
@@ -36,6 +37,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@gltf-transform/cli": "^4.5.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

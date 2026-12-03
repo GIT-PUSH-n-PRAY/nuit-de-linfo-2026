@@ -15,5 +15,36 @@
     "exploration"
   ],
   "real": true,
-  "hallSlot": "espace-1"
+  "hallSlot": "espace-1",
+  "model3d": "/models/exhibits/ingenuity-2021.glb",
+  "hotspots": [
+    {
+      "x": 0.32,
+      "y": 0.16,
+      "z": 0.12,
+      "label": "Les deux rotors",
+      "text": "Deux rotors de 1,2 m tournent en sens contraire à plus de 2 400 tours par minute : il faut brasser beaucoup d'air pour voler dans une atmosphère cent fois moins dense que la nôtre."
+    },
+    {
+      "x": 0,
+      "y": 0.38,
+      "z": 0,
+      "label": "Le panneau solaire",
+      "text": "Tout en haut, un petit panneau solaire recharge six batteries lithium-ion pendant la journée martienne. Elles servent à voler, et surtout à garder l'hélicoptère au chaud la nuit."
+    },
+    {
+      "x": 0.05,
+      "y": -0.27,
+      "z": 0,
+      "label": "Les caméras",
+      "text": "Sous le corps, une caméra noir et blanc regarde le sol pour suivre le trajet, et une caméra couleur photographie le paysage pendant le vol."
+    },
+    {
+      "x": 0.28,
+      "y": -0.47,
+      "z": 0.25,
+      "label": "Les pieds",
+      "text": "Quatre jambes légères en fibre de carbone amortissent l'atterrissage sur le sable et les cailloux de Mars."
+    }
+  ]
 }

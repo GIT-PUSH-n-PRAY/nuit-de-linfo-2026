@@ -1,4 +1,11 @@
+import credits from "../data/credits.json";
 import { useVisited } from "../hooks/useVisited";
+
+const KINDS = [
+  { kind: "model", label: "Modèles 3D" },
+  { kind: "texture", label: "Matériaux PBR" },
+  { kind: "hdri", label: "Lumière (HDRI)" },
+] as const;
 
 // TODO(team): replace with your real names and roles
 const TEAM = [
@@ -62,7 +69,10 @@ export function About() {
           <dt className="font-semibold">Voix de l'audioguide</dt>
           <dd>Synthèse vocale Gemini (Google AI Studio) ; la voix de votre appareil prend le relais si un fichier manque.</dd>
           <dt className="font-semibold">3D</dt>
-          <dd>Observatoire, frise spatio-temporelle et hologrammes construits avec three.js et React Three Fiber ; hall Blender facultatif, préparé avec MCP for Blender.</dd>
+          <dd>
+            Les deux ailes du musée, le couloir du temps et l'inspecteur d'objets sont construits avec three.js et React Three Fiber,
+            à partir des ressources libres listées ci-dessous, optimisées avec glTF Transform.
+          </dd>
           <dt className="font-semibold">Textes</dt>
           <dd>
             Écrits par l'équipe, avec l'aide de Claude (Anthropic). Les « Archives authentiques » s'appuient sur des faits publics ;
@@ -71,6 +81,35 @@ export function About() {
           <dt className="font-semibold">Polices</dt>
           <dd>Syne, Plus Jakarta Sans, JetBrains Mono et Atkinson Hyperlegible Next (Braille Institute), sous licence SIL Open Font.</dd>
         </dl>
+      </section>
+
+      <section aria-labelledby="ressources" className="mt-10">
+        <h2 id="ressources" className="text-2xl font-bold">Ressources 3D libres</h2>
+        <p className="mt-3 text-muted">
+          Toutes dans le domaine public (CC0) ou d'usage libre. Merci à leurs auteurs et autrices.
+        </p>
+        {KINDS.map(({ kind, label }) => (
+          <div key={kind} className="mt-5">
+            <h3 className="font-bold">{label}</h3>
+            <ul className="mt-2 divide-y divide-line border-y border-line">
+              {credits
+                .filter((c) => c.kind === kind)
+                .map((c) => (
+                  <li key={c.file} className="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                    <span>
+                      <a href={c.url} className="font-semibold underline">
+                        {c.title}
+                      </a>{" "}
+                      <span className="text-muted">
+                        par {c.author}, {c.source}, {c.license}
+                      </span>
+                    </span>
+                    <span className="text-sm text-muted sm:text-right">{c.usedFor}</span>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))}
       </section>
 
       <section aria-labelledby="memoire" className="mt-10">

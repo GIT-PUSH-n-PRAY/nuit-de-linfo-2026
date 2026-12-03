@@ -354,10 +354,10 @@ The vitest suite checks that every tour exhibit id and every exhibit `room` exis
 
 ### 8.3 Timeline (`/frise`)
 
-- Horizontal (desktop) or vertical (mobile) list ordered by year.
-- Native CSS `scroll-snap`.
-- Reveals and progress driven by `useInView` (`IntersectionObserver`).
-- Fully keyboard-usable: each item is a focusable link.
+- V3: a 3D corridor where depth is time (`src/three/chronoLayout.ts`, 3 m a year), built with the gallery architecture: archives up to the 2026 gateway, observatory after it; every year inlaid in the floor.
+- Chrono-Scrubber: one node per exhibit (lit once restored, roving tabindex with arrows), a ruler with every year, a range slider, decade jump buttons; wheel, drag, ←/→, Home/End.
+- First click on an exhibit turns the camera to it, a second one ChronoJumps to its page.
+- "Vue 2D accessible": vertical (mobile) / horizontal (desktop) list ordered by year, every item a focusable link.
 
 ### 8.4 Search
 
@@ -369,17 +369,15 @@ The vitest suite checks that every tour exhibit id and every exhibit `room` exis
 - `tours.ts` gives `next(tourId, exhibitId)` and `prev(...)`.
 - Tour page shows the exhibit, a step indicator ("3 / 5"), and previous/next buttons.
 
-### 8.6 3D hall (`Hall3D.tsx`)
+### 8.6 Galleries (`MuseumExperience.tsx`, `/hall-3d` and `/salle/:roomId`)
 
-- `useGLTF("/models/hall.glb")` (drei decodes Meshopt out of the box).
-- Lighting at runtime: drei `<Environment preset="apartment" />` plus a few lights. No baked lighting (see §9).
-- Each `hallSlot` object in the model receives the matching exhibit's image texture. Use `VideoTexture` only on 1–2 hero frames (performance).
-- Clicking a frame, or pressing Enter on it when focused, opens `/expo/:id`.
-- Camera: `OrbitControls` limited to the hall, or preset viewpoints per room.
-- Keyboard: Tab/arrow keys cycle through exhibits; the camera moves to the focused one.
-- `prefers-reduced-motion`: no camera animation, instant jumps.
-- A **"Vue 2D"** button is always visible.
-- `<Suspense>` with a loading screen during the download.
+- V3: the scene is built in code (`src/components/three/museum/`): `museumLayout.ts` places one station per exhibit along a corridor, alternating walls, in time order, with a gateway at 2026.
+- Two wings with CC0 PBR materials (`useWingMaterials.ts`): Archives (travertine, oak parquet, brass, warm spots, museum HDRI) and Observatoire Prospectif (basalt, titanium, dark mirror terrazzo, glass, the room's accent, studio HDRI reflections).
+- `MeshReflectorMaterial` floors, instanced columns, skylights, end walls (no void), FogExp2 lerping warm → cold across 2026; a pool of 4 spotlights follows the nearest exhibits.
+- Exhibits with `model3d`: the optimized GLB turns in a glass vitrine; the others hang framed (brass) or behind glass (observatory). Labels are plaques docked on the frame or the pedestal.
+- Wheel/drag walks; first click focuses an exhibit, second ChronoJumps to it. The drawer is the keyboard route: focus moves the camera, Enter opens.
+- `prefers-reduced-motion`: no dolly, no parallax, no spin, instant camera moves; ChronoJump becomes a crossfade.
+- A high-contrast **"Vue 2D accessible"** button is always visible.
 
 ### 8.7 Temporary exhibition
 
