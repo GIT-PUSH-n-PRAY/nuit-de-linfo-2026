@@ -19,7 +19,7 @@ const STATES: State[] = [
 ]
 
 const ROUTES = [
-  { path: '/casino', title: /^La roulette du temps – Le Musée du Futur/ },
+  { path: '/casino?vue=2d', title: /^La roulette du temps – Le Musée du Futur/ },
   { path: '/casino/carnet', title: /^Mon carnet de mémoire – Le Musée du Futur/ },
   { path: '/casino/2046', title: /^2046, (la Mémoire de l’IA|salle verrouillée) – Le Musée du Futur/ },
   { path: '/casino/nulle-part', title: /^Page introuvable \(404\) – Le Musée du Futur/ },
@@ -75,7 +75,7 @@ for (const s of STATES) {
 
 test('every Tab stop on the casino shows a visible focus indicator', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'keyboard sweep runs on desktop')
-  await page.goto('/casino')
+  await page.goto('/casino?vue=2d')
   const seen = new Set<string>()
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press('Tab')
@@ -117,7 +117,7 @@ test('the skip link is the first Tab stop and lands on the main content', async 
 })
 
 test('client-side navigation moves focus to the new page and updates the title', async ({ page }) => {
-  await page.goto('/casino')
+  await page.goto('/casino?vue=2d')
   await expect(page).toHaveTitle(/^La roulette du temps/)
   await page.getByRole('link', { name: /carnet/i }).first().click()
   await expect(page).toHaveTitle(/^Mon carnet de mémoire/)

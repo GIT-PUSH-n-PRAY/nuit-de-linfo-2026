@@ -1,8 +1,5 @@
 /* Everything MNÉMO needs, scoped under .mnemo-root so it drops into the
    museum site without leaking. Imported by MnemoApp (not by the host). */
-@import '@fontsource-variable/fraunces/opsz.css';
-@import '@fontsource-variable/fraunces/opsz-italic.css';
-@import '@fontsource-variable/jetbrains-mono/index.css';
 @import './tokens.css';
 
 .mnemo-root,
@@ -14,37 +11,36 @@
 
 .mnemo-root {
   min-height: 100dvh;
-  background: var(--ink);
   color: var(--ivory);
-  color-scheme: dark;
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: var(--step-0);
   line-height: 1.6;
-  font-optical-sizing: auto;
-  font-variation-settings: 'SOFT' 50;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
-.mnemo-root :where(h1, h2, h3, p, figure, blockquote, ol, ul, dl, dd, fieldset) {
-  margin: 0;
-}
+/* Element resets in Tailwind's base layer: the museum's components (.btn-*, .glass) and utilities win over them. */
+@layer base {
+  .mnemo-root :where(h1, h2, h3, p, figure, blockquote, ol, ul, dl, dd, fieldset) {
+    margin: 0;
+  }
 
-.mnemo-root :where(fieldset) {
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
+  .mnemo-root :where(fieldset) {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
 
-.mnemo-root :where(a) {
-  color: var(--brass-2);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
+  .mnemo-root :where(a) {
+    color: var(--brass-2);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
 
-.mnemo-root :where(button) {
-  font: inherit;
-  color: inherit;
+  .mnemo-root :where(button) {
+    font: inherit;
+    color: inherit;
+  }
 }
 
 .mnemo-root :focus-visible {
@@ -102,15 +98,9 @@
    The whole room becomes the felt; the table turns to midnight lacquer.
    Values chosen so ivory-dim text keeps AA contrast (≥ 4.5:1) everywhere. */
 .mnemo-root.mnemo-tapis {
-  --ink: #082219;
-  --ink-2: #0c2f23;
-  --ink-3: #113a2c;
-  --felt: #121a30;
-  --felt-2: #1b2440;
-  --felt-deep: #0b1020;
-  background:
-    repeating-linear-gradient(45deg, transparent 0 6px, rgb(255 255 255 / 0.012) 6px 7px),
-    var(--ink);
+  --felt: color-mix(in srgb, var(--color-climat) 26%, var(--color-panel-solid));
+  --felt-2: color-mix(in srgb, var(--color-climat) 34%, var(--color-panel-solid));
+  --felt-deep: color-mix(in srgb, var(--color-climat) 18%, var(--color-panel-solid));
 }
 
 /* Short-lived announcements (easter eggs). Polite live region, always in the DOM. */
@@ -121,8 +111,10 @@
   z-index: 20;
   max-width: min(92vw, 34rem);
   padding: var(--s-3) var(--s-5);
-  background: var(--ink-2);
-  border: 1px solid var(--brass);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  backdrop-filter: blur(14px);
   color: var(--ivory);
   font-size: var(--step--1);
   text-align: center;
@@ -133,4 +125,19 @@
   opacity: 0;
   transform: translate(-50%, 1rem);
   pointer-events: none;
+}
+
+/* MNÉMO's panel over the 3D museum (museum/MnemoPanel): a museum glass panel, not a page. */
+.mnemo-root.mnemo-panel {
+  min-height: 0;
+  padding-top: 0;
+  background: var(--color-panel);
+}
+.mnemo-root.mnemo-panel :where(h2, h3) {
+  font-family: var(--font-display);
+}
+/* the panel's title takes focus when it opens (for keyboards and screen readers): no ring around a heading */
+.mnemo-root.mnemo-panel h2[tabindex='-1']:focus {
+  outline: none;
+  box-shadow: none;
 }

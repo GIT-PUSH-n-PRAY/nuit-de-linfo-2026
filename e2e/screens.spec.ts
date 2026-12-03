@@ -4,7 +4,7 @@ import { test } from '@playwright/test'
 test.skip(!process.env.SCREENS, 'screenshots only on demand')
 
 test('capture the casino', async ({ page }, info) => {
-  await page.goto('/casino')
+  await page.goto('/casino?vue=2d')
   await page.waitForTimeout(400)
   await page.screenshot({ path: `test-results/screens/${info.project.name}-idle.png` })
   await page.getByRole('button', { name: 'Lancer la bille' }).click()
@@ -32,7 +32,7 @@ test('capture a round', async ({ page }, info) => {
       ] } })
     return route.fulfill({ json: { hint: 'Regardez ce que la physique permet vraiment.', origin: 'ia' } })
   })
-  await page.goto('/casino')
+  await page.goto('/casino?vue=2d')
   await page.locator('#spin').click()
   await page.getByRole('button', { name: 'Passer l’animation' }).click()
   await page.getByRole('status').filter({ hasText: 'Trois souvenirs' }).waitFor()
@@ -63,7 +63,7 @@ test('capture the P6 bonuses', async ({ page }, info) => {
   await page.evaluate(() =>
     localStorage.setItem('mnemo.prefs.v1', JSON.stringify({ sound: true, tapis: true, avatar: 'laiton' })),
   )
-  await page.goto('/casino')
+  await page.goto('/casino?vue=2d')
   await page.waitForTimeout(400)
   await shot('tapis')
 })

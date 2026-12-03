@@ -1,38 +1,41 @@
-/* MNÉMO design tokens: see docs/DESIGN.md. Scoped to .mnemo-root so the
-   feature can be dropped into the museum site without leaking styles. */
+/* MNÉMO's tokens are aliases of the museum's (src/index.css), so the casino follows the museum's
+   look and its three displays: the dark museum, the light 2D view and high contrast.
+   Scoped to .mnemo-root. Components keep their old names (ink, felt, brass…).
+   Every colour here is a museum token, or a mix of two museum tokens. */
 .mnemo-root {
-  /* Lacquer & felt */
-  --ink: #0b1020;
-  --ink-2: #121a30;
-  --ink-3: #1b2440;
-  --felt: #0f3b2e;
-  --felt-2: #145040;
-  --felt-deep: #0a2a21;
+  /* Surfaces: the museum's panels */
+  --ink: var(--color-panel-solid);
+  --ink-2: color-mix(in srgb, var(--color-ink) 5%, var(--color-panel-solid));
+  --ink-3: color-mix(in srgb, var(--color-ink) 10%, var(--color-panel-solid));
 
-  /* Metal & paper */
-  --brass: #c9a55a;
-  --brass-2: #e3c887;
-  --brass-dim: #8a7240;
-  --ivory: #f3ebdd;
-  --ivory-dim: #b9b1a3;
+  /* The felt: the same green as the rotunda table's cloth, mixed into the panel so text keeps its contrast */
+  --felt: color-mix(in srgb, var(--color-climat) 12%, var(--color-panel-solid));
+  --felt-2: color-mix(in srgb, var(--color-climat) 18%, var(--color-panel-solid));
+  --felt-deep: color-mix(in srgb, var(--color-climat) 6%, var(--color-panel-solid));
 
-  /* Pockets & signal */
-  --pocket-a: #161b2b;
-  --pocket-b: #5a1e22;
-  --signal: #e2573b;
+  /* Brass: the museum's gold, the same metal as the rotunda's trim */
+  --brass: var(--color-gold);
+  --brass-2: var(--color-gold);
+  --brass-dim: color-mix(in srgb, var(--color-gold) 45%, var(--color-panel-solid));
+  --ivory: var(--color-ink);
+  --ivory-dim: var(--color-muted);
 
-  /* Type */
-  --font-serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+  /* Pockets and signal */
+  --pocket-a: color-mix(in srgb, var(--color-ink) 8%, var(--color-panel-solid));
+  --pocket-b: color-mix(in srgb, var(--color-societe) 38%, var(--color-panel-solid));
+  --signal: var(--color-societe);
 
-  /* Modular scale, ratio ≈ 1.25 on a 17px body */
-  --step--1: 0.875rem;  /* 14 */
-  --step-0: 1.0625rem;  /* 17 */
-  --step-1: 1.3125rem;  /* 21 */
-  --step-2: 1.75rem;    /* 28 */
-  --step-3: 2.5rem;     /* 40 */
-  --step-4: clamp(2.75rem, 5.5vw, 4rem);   /* 64 */
-  --step-5: clamp(3.5rem, 9vw, 6rem);      /* 96 */
+  /* Type: the museum's faces (Fraunces for titles, Atkinson for text, IBM Plex Mono for numbers) */
+  --font-serif: var(--font-display);
+
+  /* Modular scale, ratio ≈ 1.25 on the museum's 16px body */
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.625rem;
+  --step-3: 2.25rem;
+  --step-4: clamp(2.5rem, 5vw, 3.5rem);
+  --step-5: clamp(3rem, 8vw, 5rem);
 
   /* Space */
   --s-1: 0.25rem;
@@ -44,15 +47,16 @@
   --s-7: 3rem;
   --s-8: 4.5rem;
 
-  /* Shape: deco frames are chamfered, never pill-rounded */
-  --chamfer: 10px;
-  --hair: 1px solid var(--brass-dim);
+  /* Shape: the museum's rounded glass, not chamfers */
+  --chamfer: 0px;
+  --radius: 1rem;
+  --hair: 1px solid var(--color-line);
 
   /* Motion */
-  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-1: 140ms;
   --dur-2: 280ms;
 
-  /* Focus */
-  --focus: 3px solid var(--brass-2);
+  /* Focus: the museum draws it (src/index.css :focus-visible) */
+  --focus: 2px solid var(--color-accent);
 }

@@ -1,16 +1,7 @@
 .card {
   aspect-ratio: 5 / 7;
   background: var(--ink-2);
-  clip-path: polygon(
-    var(--chamfer) 0,
-    calc(100% - var(--chamfer)) 0,
-    100% var(--chamfer),
-    100% calc(100% - var(--chamfer)),
-    calc(100% - var(--chamfer)) 100%,
-    var(--chamfer) 100%,
-    0 calc(100% - var(--chamfer)),
-    0 var(--chamfer)
-  );
+  border-radius: var(--radius);
 }
 .art {
   display: block;

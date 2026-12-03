@@ -58,7 +58,7 @@ test.describe('2046 jackpot', () => {
   test('landing on 2046 opens “La Mémoire de l’IA” for good', async ({ page }) => {
     await rigWheel(page, 40)
     await mockDeal(page)
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await spin(page).click()
     await page.getByRole('button', { name: 'Passer l’animation' }).click()
     await expect(status(page)).toContainText('le zéro vert. Jackpot.')
@@ -79,7 +79,7 @@ test.describe('2046 jackpot', () => {
 test.describe('memory meter', () => {
   test('fades after 90 s idle, comes back on the first action, costs nothing', async ({ page }) => {
     await page.clock.install()
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     const meter = page.getByRole('meter', { name: 'Mémoire de 2046' })
     await expect(meter).toHaveAttribute('aria-valuenow', '100')
     await page.clock.fastForward('03:00')
@@ -115,7 +115,7 @@ test.describe('sounds', () => {
         }
       }
     })
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     const toggle = page.getByRole('button', { name: 'Son', exact: true })
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
     await spin(page).click()
@@ -134,7 +134,7 @@ test.describe('Konami “Mode tapis vert”', () => {
   test.skip(({ isMobile }) => isMobile, 'needs a keyboard')
   test('toggles the green felt theme, announces it, passes axe, persists', async ({ page }) => {
     await mockDeal(page)
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     const root = page.locator('.mnemo-root')
     await expect(root).toHaveAttribute('data-theme', 'minuit')
     await konami(page)
@@ -156,7 +156,7 @@ test.describe('Hasard total', () => {
   test.use({ reducedMotion: 'reduce' })
   test('spins and takes you straight to an exhibit’s museum room', async ({ page }) => {
     await rigWheel(page, 0)
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await page.getByRole('button', { name: /Hasard total/ }).click()
     await expect(status(page)).toContainText('Hasard total')
     // 2006 has no exhibit page in the museum: chance opens that card's museum room.
@@ -167,7 +167,7 @@ test.describe('Hasard total', () => {
   test('works from the keyboard, and the jackpot pocket leads to the secret room', async ({ page, isMobile }) => {
     test.skip(isMobile)
     await rigWheel(page, 40)
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await page.getByRole('button', { name: /Hasard total/ }).focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/casino\/2046$/, { timeout: 5000 })
@@ -185,7 +185,7 @@ test.describe('chip avatars', () => {
     await expect(group.getByRole('radio', { name: 'Laiton' })).toBeChecked()
     await expect(page.locator('header svg[data-avatar="laiton"]')).toBeVisible()
     await axe(page)
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await expect(page.locator('header svg[data-avatar="laiton"]')).toBeVisible()
   })
 
@@ -200,7 +200,7 @@ test.describe('chip avatars', () => {
 
 test.describe('mobile', () => {
   test('the spin button stays above the fold with the new controls', async ({ page }) => {
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await expect(spin(page)).toBeInViewport()
   })
 })

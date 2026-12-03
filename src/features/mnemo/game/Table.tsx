@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { CARNET_PATH, exhibitHref, exhibitLinkLabel } from '../config'
+import { useHost } from '../host'
 import { FLOOR_CHIPS, HINT_COST, PAYOUT, type Stake } from '../core/wallet'
 import { Chip } from '../ui/Chip'
 import { IconCheck, IconCross, IconFalc, IconLens } from '../ui/icons'
@@ -24,6 +25,15 @@ type Props = {
 export function Table({ game, chips, reducedMotion, onRespin }: Props) {
   const { round } = game
   const { phase, deal } = round
+  const { onVisit } = useHost()
+  /** In the 3D museum, the link walks there; elsewhere it is a plain link to the exhibit's page. */
+  const visit = (museumId: string | undefined) =>
+    onVisit && museumId
+      ? (e: React.MouseEvent) => {
+          e.preventDefault()
+          onVisit(museumId)
+        }
+      : undefined
   const sectionRef = useRef<HTMLElement>(null)
   const verdictRef = useRef<HTMLHeadingElement>(null)
 
@@ -230,7 +240,11 @@ export function Table({ game, chips, reducedMotion, onRespin }: Props) {
                               <IconCheck /> {v.speculative ? 'Archive du musée (2027–2046)' : 'Dans les archives'}
                             </p>
                             <p className={styles.links}>
-                              {v.room && v.id && <Link to={exhibitHref(v)}>{exhibitLinkLabel(v)} →</Link>}
+                              {v.room && v.id && (
+                                <Link to={exhibitHref(v)} onClick={visit(v.museumId)}>
+                                  {exhibitLinkLabel(v)} →
+                                </Link>
+                              )}
                               {v.source && (
                                 <a href={v.source} target="_blank" rel="noreferrer">
                                   Source<span className="visually-hidden"> (nouvel onglet)</span>

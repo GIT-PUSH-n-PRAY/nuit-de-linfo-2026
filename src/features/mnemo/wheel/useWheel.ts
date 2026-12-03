@@ -12,7 +12,6 @@ const noopView: WheelView = {
 
 /**
  * Owns the SpinController and binds it to the SVG wheel's DOM nodes.
- * The 3D renderer plugs into the same controller via setView() (useWheel3D).
  */
 export function useWheel(pointer: number, reducedMotion: boolean) {
   const rotorRef = useRef<SVGGElement>(null)
@@ -37,14 +36,12 @@ export function useWheel(pointer: number, reducedMotion: boolean) {
     return c
   })
 
-  const svgViewRef = useRef<WheelView | null>(null)
   useEffect(() => {
     const rotor = rotorRef.current
     const ball = ballRef.current
     const ballDot = ballDotRef.current
     if (!rotor || !ball || !ballDot) return
     const view = createSvgWheelView({ rotor, ball, ballDot, pointer: () => pointerRef.current })
-    svgViewRef.current = view
     controller.setView(view)
     return () => view.dispose()
   }, [controller])
@@ -63,7 +60,5 @@ export function useWheel(pointer: number, reducedMotion: boolean) {
     year: state === 'landed' && idx !== '' ? YEARS[Number(idx)] : null,
     initialRotation: controller.rotation,
     refs: { rotorRef, ballRef, ballDotRef },
-    /** The 2D view, to hand the controller back to when the 3D wheel goes away. */
-    svgViewRef,
   }
 }

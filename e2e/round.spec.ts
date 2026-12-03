@@ -64,7 +64,7 @@ async function spinAndSkip(page: Page) {
 test.describe('a full round of bluff', () => {
   test('deal → pick → stake → reveal → carnet', async ({ page }) => {
     const calls = await mockApi(page)
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await expect(page.getByText(/10\s*jetons/)).toBeVisible()
 
     await spinAndSkip(page)
@@ -106,7 +106,7 @@ test.describe('a full round of bluff', () => {
 
   test('a wrong call costs the stake', async ({ page }) => {
     await mockApi(page)
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await spinAndSkip(page)
     await page.getByText('Le vrai premier', { exact: true }).click()
     await page.getByRole('button', { name: 'Démasquer cette carte' }).click()
@@ -120,7 +120,7 @@ test.describe('a full round of bluff', () => {
   test('keyboard only: arrows pick a card, the hint and FALC work', async ({ page, isMobile }) => {
     test.skip(isMobile, 'keyboard flow is a desktop concern')
     const calls = await mockApi(page)
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await spin(page).focus()
     await page.keyboard.press('Enter')
     await page.keyboard.press('Escape')
@@ -149,7 +149,7 @@ test.describe('a full round of bluff', () => {
 
   test('a slow AI shows MNÉMO thinking, then deals', async ({ page }) => {
     await mockApi(page, { dealDelay: 1500, origin: 'memoire' })
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await spinAndSkip(page)
     await expect(status(page)).toContainText('MNÉMO réfléchit')
     await expect(status(page)).toContainText('Trois souvenirs', { timeout: 5000 })
@@ -158,7 +158,7 @@ test.describe('a full round of bluff', () => {
 
   test('a failed deal says so and lets you spin again', async ({ page }) => {
     await mockApi(page, { failDeal: true })
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await spinAndSkip(page)
     await expect(status(page)).toContainText('MNÉMO a perdu le fil')
     await expect(spin(page)).toHaveAttribute('aria-disabled', 'false')
@@ -166,7 +166,7 @@ test.describe('a full round of bluff', () => {
 
   test('no accessibility violations while betting and after the reveal', async ({ page }) => {
     await mockApi(page)
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await spinAndSkip(page)
     await expect(status(page)).toContainText('Trois souvenirs')
     await page.getByText('Le faux brillant', { exact: true }).click()
@@ -201,7 +201,7 @@ test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
   test('a round plays with no animation', async ({ page }) => {
     await mockApi(page)
-    await page.goto('/casino')
+    await page.goto('/casino?vue=2d')
     await spin(page).click()
     await expect(status(page)).toContainText('Trois souvenirs', { timeout: 2000 })
     await page.getByText('Le faux brillant', { exact: true }).click()
