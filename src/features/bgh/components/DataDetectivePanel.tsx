@@ -4,8 +4,9 @@ import type { Exhibit } from "../../../lib/types";
 import { decisionStore, useAuditedRecommendations, useAuditState } from "../decisionStore";
 import { SCENARIO_META } from "../engine";
 import type { AnomalyKind } from "../types";
+import { AgentInspectorBox } from "./AgentInspectorBox";
 
-const SCENARIO_ORDER: AnomalyKind[] = ["duplicate", "missing", "inconsistent"];
+const BASE_SCENARIOS: AnomalyKind[] = ["duplicate", "missing", "inconsistent"];
 
 const QUICK_MOTIFS = [
   "Doublon confirmé dans les métadonnées brutes : dédoublonnage validé.",
@@ -80,7 +81,8 @@ export function DataDetectivePanel({
 }: DataDetectivePanelProps) {
   const location = useLocation();
   const state = useAuditState();
-  const { scenarioId, report, activeDecision } = useAuditedRecommendations(exhibit);
+  const { scenarioId, customPerturbation, report, activeDecision } =
+    useAuditedRecommendations(exhibit);
 
   const [open, setOpen] = useState(
     () => defaultOpen || location.hash === "#data-detective",
@@ -92,6 +94,7 @@ export function DataDetectivePanel({
       setOpen(true);
     }
   }
+
   const [motif, setMotif] = useState("");
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -101,6 +104,10 @@ export function DataDetectivePanel({
 
   const HeadingTag = headingLevel === 2 ? "h2" : "h3";
   const SubHeadingTag = headingLevel === 2 ? "h3" : "h4";
+
+  const availableScenarios: AnomalyKind[] = customPerturbation
+    ? [...BASE_SCENARIOS, "ai_custom"]
+    : BASE_SCENARIOS;
 
   const exhibitHistory = state.history.filter((d) => d.exhibitId === exhibit.id);
 
@@ -138,15 +145,15 @@ export function DataDetectivePanel({
   };
 
   return (
-    <div
+    <section
       id="data-detective"
-      className="glass rounded-3xl p-5 sm:p-6"
       aria-label="Contrôle de cohérence Data Detective"
+      className="glass rounded-3xl p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
           <p className="hud-label">
-            BGH Data Detective // Contrôle qualité des recommandations
+            BGH Data Detective // Contrôle qualité & Agent Inspecteur IA
           </p>
           <HeadingTag className="text-2xl font-bold">
             Peut-on faire confiance à « Dans la même veine » ?
@@ -180,14 +187,14 @@ export function DataDetectivePanel({
 
       {open && (
         <div id={panelBodyId} className="mt-6 space-y-6 border-t border-line pt-6">
-          {/* 1. Scenario switcher + Replay */}
+          {/* Scenario switcher + Replay */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               className="flex flex-wrap gap-2"
               role="group"
               aria-label="Choisir un cas d'anomalie à rejouer"
             >
-              {SCENARIO_ORDER.map((kind) => {
+              {availableScenarios.map((kind) => {
                 const active = scenarioId === kind;
                 return (
                   <button
@@ -216,7 +223,21 @@ export function DataDetectivePanel({
             </button>
           </div>
 
-          {/* 2. Source Data & Calculation Rule */}
+          {/* Groq Tool-Calling Agent Inspector */}
+          <AgentInspectorBox
+            exhibit={exhibit}
+            scenarioId={scenarioId}
+            customPerturbation={customPerturbation}
+            history={state.history}
+            headingLevel={headingLevel === 2 ? 3 : 4}
+            onApplyMotif={(suggested) => {
+              setMotif(suggested);
+              setError("");
+              setFeedback("Motif pré-rempli par l'Agent BGH : vérifiez-le puis validez votre décision.");
+            }}
+          />
+
+          {/* 1. Source Data & Calculation Rule */}
           <div className="panel rounded-2xl p-4 sm:p-5 space-y-4">
             <SubHeadingTag className="text-lg font-bold">
               1. Règle de calcul et preuve dans les données sources
@@ -284,7 +305,7 @@ export function DataDetectivePanel({
                           +{rawRow.tagBonus} ({rawRow.matchedRawTags.length}) → +{cleanRow.tagBonus} ({cleanRow.matchedCleanTags.length})
                         </td>
                         <td className="py-2 pr-3 font-mono">
-                          −{rawRow.yearPenalty.toFixed(2)} → −{cleanRow.yearPenalty.toFixed(2)}
+                          −{rawRow.yearPenalty.toFixed(2).replace(".", ",")} → −{cleanRow.yearPenalty.toFixed(2).replace(".", ",")}
                         </td>
                         <td className="py-2 pr-3 font-mono">
                           {formatPts(rawRow.score)} (#{rawRow.rank})
@@ -300,7 +321,7 @@ export function DataDetectivePanel({
             </div>
           </div>
 
-          {/* 3. Side-by-side comparison Initial vs Corrected */}
+          {/* 2. Side-by-side comparison Initial vs Corrected */}
           <div className="panel rounded-2xl p-4 sm:p-5 space-y-4">
             <SubHeadingTag className="text-lg font-bold">
               2. Comparaison : résultat initial vs résultat estimé après correction
@@ -369,7 +390,7 @@ export function DataDetectivePanel({
             </div>
           </div>
 
-          {/* 4. User Decision & Traceability */}
+          {/* 3. User Decision & Traceability */}
           <div className="panel rounded-2xl p-4 sm:p-5 space-y-4">
             <SubHeadingTag className="text-lg font-bold">
               3. Votre décision et traçabilité du motif
@@ -487,6 +508,6 @@ export function DataDetectivePanel({
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

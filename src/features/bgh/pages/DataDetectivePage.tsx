@@ -1,8 +1,10 @@
 import { useId, useState } from "react";
 import { Link } from "react-router";
 import { exhibits, getExhibit } from "../../../lib/exhibits";
+import { generateAgentAuditMemo } from "../agentClient";
 import { DataDetectivePanel } from "../components/DataDetectivePanel";
 import { decisionStore, useAuditState } from "../decisionStore";
+import type { AgentMemoResponse } from "../types";
 
 const dateTimeFormat = new Intl.DateTimeFormat("fr-FR", {
   dateStyle: "short",
@@ -18,23 +20,59 @@ export function DataDetectivePage() {
   const { history } = useAuditState();
   const [selectedExhibitId, setSelectedExhibitId] = useState("crispr-2012");
   const [resetNotice, setResetNotice] = useState("");
+  const [memoBusy, setMemoBusy] = useState(false);
+  const [memoError, setMemoError] = useState("");
+  const [memo, setMemo] = useState<AgentMemoResponse | null>(null);
+  const [copiedMemo, setCopiedMemo] = useState(false);
   const selectId = useId();
 
   const selectedExhibit = getExhibit(selectedExhibitId) ?? exhibits[0];
   if (!selectedExhibit) return null;
+
   const acceptedCount = history.filter((h) => h.status === "accepted").length;
   const flaggedCount = history.filter((h) => h.status === "flagged").length;
 
   const handleReset = () => {
     decisionStore.resetAll();
-    setResetNotice("Démo réinitialisée : le registre d'audit a été vidé et les cas sont prêts à être rejoués.");
+    setMemo(null);
+    setResetNotice(
+      "Démo réinitialisée : le registre d'audit a été vidé et les cas sont prêts à être rejoués.",
+    );
+  };
+
+  const handleGenerateMemo = async () => {
+    setMemoBusy(true);
+    setMemoError("");
+    setCopiedMemo(false);
+    try {
+      const res = await generateAgentAuditMemo({ history });
+      setMemo(res);
+    } catch (err) {
+      setMemoError(
+        err instanceof Error
+          ? err.message
+          : "Impossible de générer le Procès-Verbal d'Audit IA.",
+      );
+    } finally {
+      setMemoBusy(false);
+    }
+  };
+
+  const handleCopyMemo = async () => {
+    if (!memo?.markdownReport || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(memo.markdownReport);
+      setCopiedMemo(true);
+    } catch {
+      setCopiedMemo(false);
+    }
   };
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6">
       <header className="max-w-3xl space-y-3">
         <p className="hud-label">
-          Défi BGH Experts & Conseils // Qualité des données & Traçabilité
+          Défi BGH Experts & Conseils // Qualité des données, Agent IA & Traçabilité
         </p>
         <h1 className="text-4xl font-extrabold sm:text-5xl">
           Data Detective : peut-on faire confiance à ce résultat ?
@@ -43,6 +81,7 @@ export function DataDetectivePage() {
           Lors du retour temporel 2046 → 2026, certaines fiches d'œuvres comportent des doublons,
           des champs manquants ou des dates incohérentes qui faussent le classement{" "}
           <strong className="text-ink">« Dans la même veine »</strong> affiché sur chaque œuvre du musée.
+          L'<strong className="text-ink">Agent Inspecteur BGH (Groq)</strong> combine outils mathématiques exacts et analyse narrative pour auditer ces résultats avec vous.
         </p>
       </header>
 
@@ -54,17 +93,17 @@ export function DataDetectivePage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl space-y-2">
             <h2 id="guide-jury" className="text-2xl font-bold">
-              Parcours de vérification en 3 étapes
+              Parcours de vérification en 3 étapes (+ Agent Inspecteur IA)
             </h2>
             <ol className="list-decimal space-y-1 pl-5 text-sm text-muted">
               <li>
-                <strong className="text-ink">Consulter la preuve :</strong> examinez la formule de score et la donnée brute biaisée (ex. tag « biologie » indexé 3 fois sur l'enzyme plastique).
+                <strong className="text-ink">Consulter la preuve ou lancer l'Agent BGH :</strong> examinez la formule, la donnée brute biaisée et la trace des outils appelés par l'Agent Groq.
               </li>
               <li>
-                <strong className="text-ink">Rejouer et comparer :</strong> basculez entre <em>Doublon</em>, <em>Donnée manquante</em> et <em>Donnée incohérente</em> pour observer l'écart entre le résultat initial et le résultat corrigé.
+                <strong className="text-ink">Rejouer et challenger :</strong> testez <em>Doublon</em>, <em>Donnée manquante</em>, <em>Donnée incohérente</em> ou cliquez sur <em>Générer un cas piège IA</em> pour créer une anomalie inédite.
               </li>
               <li>
-                <strong className="text-ink">Décider et tracer :</strong> acceptez la correction (met à jour les cartes recommandées en direct) ou laissez l'anomalie à vérifier avec votre motif horodaté.
+                <strong className="text-ink">Décider, motiver et certifier :</strong> acceptez la correction ou laissez l'anomalie à vérifier avec votre motif, puis éditez le Procès-Verbal d'Audit IA ci-dessous.
               </li>
             </ol>
           </div>
@@ -87,7 +126,7 @@ export function DataDetectivePage() {
           </div>
         </div>
 
-        {resetNotice && (
+        {resetNotice && history.length === 0 && (
           <p role="status" aria-live="polite" className="mt-4 text-sm font-semibold text-ink">
             {resetNotice}
           </p>
@@ -137,9 +176,9 @@ export function DataDetectivePage() {
         />
       </section>
 
-      {/* Global Audit Trail Ledger */}
+      {/* Global Audit Trail Ledger + AI Executive Memo */}
       <section aria-labelledby="registre-tracabilite" className="mt-12 space-y-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 id="registre-tracabilite" className="text-2xl font-bold">
               Registre de traçabilité des décisions ({history.length})
@@ -149,15 +188,61 @@ export function DataDetectivePage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3 font-mono text-xs">
-            <span className="rounded-full border border-climat px-3 py-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full border border-climat px-3 py-1 font-mono text-xs">
               Corrections acceptées : {acceptedCount}
             </span>
-            <span className="rounded-full border border-gold px-3 py-1">
+            <span className="rounded-full border border-gold px-3 py-1 font-mono text-xs">
               À vérifier : {flaggedCount}
             </span>
+            <button
+              type="button"
+              disabled={memoBusy}
+              onClick={() => void handleGenerateMemo()}
+              className="btn-primary text-xs"
+            >
+              {memoBusy
+                ? "Synthèse IA…"
+                : "📄 Générer le Procès-Verbal d'Audit IA"}
+            </button>
           </div>
         </div>
+
+        {memoError && (
+          <p role="alert" className="rounded-xl border border-gold px-3 py-2 text-sm font-semibold text-ink">
+            {memoError}
+          </p>
+        )}
+
+        {memo && (
+          <div className="glass rounded-3xl border border-accent p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+              <span className="rounded-full border border-accent px-3 py-1 font-semibold text-ink">
+                {memo.provider === "groq"
+                  ? `⚡ Synthèse Groq (${memo.model})`
+                  : "🛡️ Synthèse déterministe"}
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleCopyMemo()}
+                className="btn-ghost text-xs"
+              >
+                {copiedMemo ? "✓ Rapport copié" : "Copier le Markdown"}
+              </button>
+            </div>
+            <h3 className="text-xl font-bold">{memo.title}</h3>
+            <p className="text-sm text-muted">{memo.executiveSummary}</p>
+            <ul className="list-disc space-y-1 pl-5 text-sm">
+              {memo.keyFindings.map((finding) => (
+                <li key={finding}>{finding}</li>
+              ))}
+            </ul>
+            <p className="rounded-xl border border-line p-3 text-sm">
+              <strong>Recommandation de gouvernance :</strong>{" "}
+              {memo.governanceRecommendation}
+            </p>
+          </div>
+        )}
 
         {history.length === 0 ? (
           <div className="panel rounded-2xl p-6 text-sm text-muted">

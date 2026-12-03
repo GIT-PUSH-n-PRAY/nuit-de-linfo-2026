@@ -1,5 +1,5 @@
 import { screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { exhibits, getExhibit } from "../../lib/exhibits";
 import { renderRoute } from "../../test/render";
 import { buildAuditReport } from "./engine";
@@ -267,5 +267,182 @@ describe("Final review regression guards", () => {
     );
 
     expect(screen.getByText(/Score\(A, B\) = \+2/i)).toBeInTheDocument();
+  });
+});
+
+describe("AI custom stress-test perturbations (ai_custom)", () => {
+  beforeEach(() => {
+    decisionStore.resetAll();
+  });
+
+  it("applies an AI-generated CustomPerturbation in buildAuditReport and persists it in decisionStore", () => {
+    const crispr = getExhibit("crispr-2012")!;
+    const custom = {
+      title: "Confusion OCR d'étiquette et salle inversée (Agent IA)",
+      affectedExhibitId: "vaccins-arnm-2020",
+      fieldLabel: "room & tags[] (OCR)",
+      anomalySummary:
+        "Lors de la numérisation 2046, la salle Santé a été transcrite 'societe' et les tags ont été tronqués à ['vaccin'].",
+      rawRoom: "societe",
+      rawTags: ["vaccin"],
+      rawYear: 2020,
+    };
+
+    decisionStore.setCustomPerturbation("crispr-2012", custom);
+    expect(decisionStore.getScenario("crispr-2012")).toBe("ai_custom");
+
+    const report = buildAuditReport(crispr, "ai_custom", custom);
+    expect(report.scenarioId).toBe("ai_custom");
+    expect(report.affectedExhibitId).toBe("vaccins-arnm-2020");
+    // Raw score drops from 10.80 to -0.20 (0 room + 0 shared tags - 8/40)
+    const rawVaccin = report.initialAll.find((c) => c.id === "vaccins-arnm-2020")!;
+    expect(rawVaccin.score).toBeCloseTo(-0.2, 2);
+    expect(report.correctedRanking[0]!.id).toBe("vaccins-arnm-2020");
+    expect(report.correctedRanking[0]!.score).toBeCloseTo(10.8, 2);
+  });
+});
+
+describe("Agent Inspecteur BGH UI integration (Exhibit + Console)", () => {
+  beforeEach(() => {
+    decisionStore.resetAll();
+  });
+
+  it("runs autonomous Groq investigation, fills motif in 1 click, generates AI stress case, and answers auditor questions", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as { action?: string };
+      if (payload.action === "investigate") {
+        return new Response(
+          JSON.stringify({
+            provider: "groq",
+            model: "openai/gpt-oss-120b",
+            confidence: 97,
+            severity: "critique",
+            recommendedAction: "accepted",
+            headline: "Triplon confirmé par vérification croisée",
+            diagnostic: "L'enzyme plastique cumule +9 pts au lieu de +3 pts.",
+            narrativeCrossCheck: "Le récit de 2018 relève bien de la salle Inventions.",
+            stabilityMarginNote: "Marge après correction : 1,60 pt entre #2 et #3.",
+            suggestedMotif:
+              "Validation BGH assistée par Agent : neutralisation du triplon biologie (+6,00 pts).",
+            toolTrace: [
+              {
+                tool: "inspect_anomaly_math",
+                inputSummary: "exhibit=crispr-2012",
+                finding: "8,85 pts -> 2,85 pts",
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
+      if (payload.action === "stress_test") {
+        return new Response(
+          JSON.stringify({
+            provider: "groq",
+            model: "openai/gpt-oss-120b",
+            perturbation: {
+              title: "Inversion OCR 2020->2002 et salle erronée",
+              affectedExhibitId: "vaccins-arnm-2020",
+              fieldLabel: "year & room",
+              anomalySummary: "Année transcrite 2002 et salle Societe.",
+              rawYear: 2002,
+              rawRoom: "societe",
+              rawTags: [],
+            },
+            rationale: "Simule une double erreur d'acquisition optique.",
+            toolTrace: [],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
+      return new Response(
+        JSON.stringify({
+          provider: "groq",
+          model: "openai/gpt-oss-120b",
+          answer: "La marge exacte entre le 2e et le 3e rang corrigés est de 1,60 pt.",
+          citedFigures: ["4,45 pts (#2)", "2,85 pts (#3)"],
+          toolTrace: [],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+
+    const { user } = renderRoute("/expo/crispr-2012#data-detective");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /CRISPR-Cas9/i }),
+    ).toBeInTheDocument();
+
+    // 1. Run autonomous investigation
+    await user.click(
+      screen.getByRole("button", { name: /Lancer l'enquête de l'Agent BGH/i }),
+    );
+    expect(
+      await screen.findByText(/Triplon confirmé par vérification croisée/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/inspect_anomaly_math/i)).toBeInTheDocument();
+
+    // 1-click motif insertion
+    await user.click(
+      screen.getByRole("button", { name: /Utiliser ce motif d'audit/i }),
+    );
+    expect(screen.getByLabelText(/Motif de votre décision/i)).toHaveValue(
+      "Validation BGH assistée par Agent : neutralisation du triplon biologie (+6,00 pts).",
+    );
+
+    // 2. Generate AI Stress-Test trap case
+    await user.click(
+      screen.getByRole("button", { name: /Générer un cas piège IA/i }),
+    );
+    expect(
+      await screen.findByText(/Simule une double erreur d'acquisition optique/i),
+    ).toBeInTheDocument();
+    expect(decisionStore.getScenario("crispr-2012")).toBe("ai_custom");
+
+    // 3. Ask a question to the Agent
+    const askInput = screen.getByLabelText(/Interroger l'Agent Inspecteur BGH/i);
+    await user.type(askInput, "Quelle est la marge exacte ?");
+    await user.click(screen.getByRole("button", { name: /Poser la question/i }));
+    expect(
+      await screen.findByText(/La marge exacte entre le 2e et le 3e rang/i),
+    ).toBeInTheDocument();
+
+    fetchSpy.mockRestore();
+  });
+
+  it("generates an executive AI Audit Memo on /data-detective with zero axe violations", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          provider: "groq",
+          model: "openai/gpt-oss-120b",
+          title: "Procès-Verbal Exécutif BGH — Session 2026",
+          executiveSummary: "Contrôle complet des recommandations terminé.",
+          keyFindings: ["Dédoublonnage des tags validé."],
+          governanceRecommendation: "Automatiser le contrôle à l'ingestion.",
+          markdownReport: "# PV BGH\n\nTout est tracé.",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    const { container, user } = renderRoute("/data-detective");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Data Detective/i }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /Générer le Procès-Verbal d'Audit IA/i }),
+    );
+    expect(
+      await screen.findByText(/Procès-Verbal Exécutif BGH — Session 2026/i),
+    ).toBeInTheDocument();
+
+    const axe = await import("axe-core");
+    const results = await axe.default.run(container);
+    expect(results.violations).toEqual([]);
+
+    fetchSpy.mockRestore();
   });
 });

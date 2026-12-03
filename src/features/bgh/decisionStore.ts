@@ -8,6 +8,7 @@ import {
   type AnomalyKind,
   type AuditReport,
   type AuditState,
+  type CustomPerturbation,
   type DecisionRecord,
   type DecisionStatus,
   type ScoredCandidate,
@@ -22,6 +23,7 @@ export function makeDecisionKey(exhibitId: string, scenarioId: AnomalyKind): str
 function emptyState(): AuditState {
   return {
     scenariosByExhibit: {},
+    customByExhibit: {},
     activeByKey: {},
     history: [],
   };
@@ -87,6 +89,30 @@ export const decisionStore = {
     return currentState.scenariosByExhibit[exhibitId] ?? "duplicate";
   },
 
+  getCustomPerturbation(exhibitId: string): CustomPerturbation | undefined {
+    return currentState.customByExhibit[exhibitId];
+  },
+
+  setCustomPerturbation(
+    exhibitId: string,
+    perturbation: CustomPerturbation,
+  ): void {
+    const key = makeDecisionKey(exhibitId, "ai_custom");
+    const { [key]: _removed, ...nextActive } = currentState.activeByKey;
+    commit({
+      ...currentState,
+      scenariosByExhibit: {
+        ...currentState.scenariosByExhibit,
+        [exhibitId]: "ai_custom",
+      },
+      customByExhibit: {
+        ...currentState.customByExhibit,
+        [exhibitId]: perturbation,
+      },
+      activeByKey: nextActive,
+    });
+  },
+
   setScenario(exhibitId: string, scenarioId: AnomalyKind): void {
     if (this.getScenario(exhibitId) === scenarioId) return;
     commit({
@@ -123,7 +149,8 @@ export const decisionStore = {
       };
     }
 
-    const report = buildAuditReport(exhibit, input.scenarioId);
+    const custom = currentState.customByExhibit[exhibit.id];
+    const report = buildAuditReport(exhibit, input.scenarioId, custom);
     const record: DecisionRecord = {
       id: makeId(),
       exhibitId: exhibit.id,
@@ -139,6 +166,7 @@ export const decisionStore = {
 
     const key = makeDecisionKey(exhibit.id, input.scenarioId);
     commit({
+      ...currentState,
       scenariosByExhibit: {
         ...currentState.scenariosByExhibit,
         [exhibit.id]: input.scenarioId,
@@ -187,6 +215,7 @@ export function useAuditState(): AuditState {
 
 export interface AuditedRecommendationsResult {
   scenarioId: AnomalyKind;
+  customPerturbation: CustomPerturbation | undefined;
   report: AuditReport;
   activeDecision: DecisionRecord | undefined;
   displayedCandidates: ScoredCandidate[];
@@ -198,7 +227,8 @@ export function useAuditedRecommendations(
 ): AuditedRecommendationsResult {
   const state = useAuditState();
   const scenarioId = state.scenariosByExhibit[exhibit.id] ?? "duplicate";
-  const report = buildAuditReport(exhibit, scenarioId);
+  const customPerturbation = state.customByExhibit[exhibit.id];
+  const report = buildAuditReport(exhibit, scenarioId, customPerturbation);
   const activeDecision = state.activeByKey[makeDecisionKey(exhibit.id, scenarioId)];
 
   const displayedCandidates =
@@ -212,6 +242,7 @@ export function useAuditedRecommendations(
 
   return {
     scenarioId,
+    customPerturbation,
     report,
     activeDecision,
     displayedCandidates,
