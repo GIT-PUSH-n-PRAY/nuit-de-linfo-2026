@@ -26,7 +26,7 @@ export default tseslint.config(
     rules: { "react-hooks/immutability": "off", "react-hooks/purity": "off" },
   },
   {
-    files: ["**/*.test.ts"],
+    files: ["**/*.test.{ts,tsx}", "src/test/**"],
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },
 );
