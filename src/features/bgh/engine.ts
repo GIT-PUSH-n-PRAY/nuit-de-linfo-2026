@@ -1,6 +1,11 @@
 import { exhibits } from "../../lib/exhibits";
 import type { Exhibit } from "../../lib/types";
-import type { AnomalyKind, AuditReport, ScoredCandidate } from "./types";
+import type {
+  AnomalyKind,
+  AuditReport,
+  CustomPerturbation,
+  ScoredCandidate,
+} from "./types";
 
 export const RULE_FORMULA =
   "Score(A, B) = +2 (si même salle) + 3 × (nombre de tags partagés) − |année_A − année_B| / 40";
@@ -20,6 +25,10 @@ export const SCENARIO_META: Record<
   inconsistent: {
     shortLabel: "Donnée incohérente",
     title: "Année hors bornes du musée (2194 au lieu de 2006–2046)",
+  },
+  ai_custom: {
+    shortLabel: "Cas piège Agent IA",
+    title: "Anomalie réaliste générée et vérifiée par l'Agent BGH",
   },
 };
 
@@ -114,6 +123,7 @@ function pickCandidateOrThrow(
 export function buildAuditReport(
   exhibit: Exhibit,
   scenarioId: AnomalyKind = "duplicate",
+  customPerturbation?: CustomPerturbation,
 ): AuditReport {
   const peers = exhibits.filter((e) => e.id !== exhibit.id);
   const baselineInputs: RawCandidateInput[] = peers.map((p) => ({
@@ -131,6 +141,7 @@ export function buildAuditReport(
   let rawValueLabel: string;
   let cleanValueLabel: string;
   let anomalySummary: string;
+  let customTitle = SCENARIO_META[scenarioId].title;
 
   const perturbedInputs: RawCandidateInput[] = peers.map((p) => ({
     exhibit: p,
@@ -141,7 +152,10 @@ export function buildAuditReport(
   }));
 
   if (scenarioId === "duplicate") {
-    affected = pickCandidateOrThrow(cleanSorted, 2);
+    affected =
+      [cleanSorted[2], cleanSorted[1], cleanSorted[0]].find(
+        (c): c is ScoredCandidate => Boolean(c && c.matchedCleanTags.length > 0),
+      ) ?? pickCandidateOrThrow(cleanSorted, 2);
     const entry = perturbedInputs.find((i) => i.exhibit.id === affected.id);
     const targetPeer = entry?.exhibit ?? exhibit;
     const sharedTag =
@@ -175,14 +189,15 @@ export function buildAuditReport(
       entry.rawRoom = null;
       entry.rawTags = [];
       entry.hasAnomaly = true;
-      entry.anomalyNote = "Champs `room` (null) et `tags` ([]) manquants lors de la transmission.";
+      entry.anomalyNote =
+        "Champs `room` (null) et `tags` ([]) manquants lors de la transmission.";
     }
 
     fieldLabel = "room & tags[]";
-    rawValueLabel = `room: null, tags: []`;
+    rawValueLabel = "room: null, tags: []";
     cleanValueLabel = `room: "${targetPeer.room}", tags: [${targetPeer.tags.map((t) => `"${t}"`).join(", ")}]`;
     anomalySummary = `La fiche source de « ${targetPeer.title} » a perdu sa salle (« ${targetPeer.room} ») et ses ${targetPeer.tags.length} mots-clés dans la transmission brute, annulant tous ses bonus d'affinité.`;
-  } else {
+  } else if (scenarioId === "inconsistent") {
     affected = pickCandidateOrThrow(cleanSorted, 1);
     const entry = perturbedInputs.find((i) => i.exhibit.id === affected.id);
     const targetPeer = entry?.exhibit ?? exhibit;
@@ -197,6 +212,38 @@ export function buildAuditReport(
     rawValueLabel = `${corruptedYear} (hors intervalle 2006–2046)`;
     cleanValueLabel = `${targetPeer.year} (cohérent avec la salle et l'archive)`;
     anomalySummary = `L'année de « ${targetPeer.title} » vaut ${corruptedYear} dans le flux brut (impossible : le musée couvre 2006–2046). Cette date aberrante inflige une pénalité temporelle de −${(Math.abs(exhibit.year - corruptedYear) / 40).toFixed(2).replace(".", ",")} pts.`;
+  } else {
+    const candidateFromCustom = customPerturbation
+      ? cleanSorted.find((c) => c.id === customPerturbation.affectedExhibitId)
+      : undefined;
+    affected = candidateFromCustom ?? pickCandidateOrThrow(cleanSorted, 0);
+    const entry = perturbedInputs.find((i) => i.exhibit.id === affected.id);
+    const targetPeer = entry?.exhibit ?? exhibit;
+
+    const nextYear = customPerturbation?.rawYear ?? 1984;
+    const nextRoom =
+      customPerturbation?.rawRoom !== undefined
+        ? customPerturbation.rawRoom
+        : targetPeer.room;
+    const nextTags = customPerturbation?.rawTags ?? [];
+
+    if (entry) {
+      entry.rawYear = nextYear;
+      entry.rawRoom = nextRoom;
+      entry.rawTags = nextTags;
+      entry.hasAnomaly = true;
+      entry.anomalyNote =
+        customPerturbation?.anomalySummary ??
+        "Perturbation sur-mesure générée par l'Agent Inspecteur BGH.";
+    }
+
+    customTitle = customPerturbation?.title ?? SCENARIO_META.ai_custom.title;
+    fieldLabel = customPerturbation?.fieldLabel ?? "room, year & tags[]";
+    rawValueLabel = `year: ${nextYear}, room: ${nextRoom ? `"${nextRoom}"` : "null"}, tags: [${nextTags.map((t) => `"${t}"`).join(", ")}]`;
+    cleanValueLabel = `year: ${targetPeer.year}, room: "${targetPeer.room}", tags: [${targetPeer.tags.map((t) => `"${t}"`).join(", ")}]`;
+    anomalySummary =
+      customPerturbation?.anomalySummary ??
+      `Cas de stress-test IA sur « ${targetPeer.title} » : altération combinée des métadonnées transmises.`;
   }
 
   const initialAll = scoreCandidates(exhibit, perturbedInputs, "raw");
@@ -213,7 +260,7 @@ export function buildAuditReport(
     exhibitId: exhibit.id,
     exhibitTitle: exhibit.title,
     scenarioId,
-    scenarioTitle: SCENARIO_META[scenarioId].title,
+    scenarioTitle: customTitle,
     scenarioShortLabel: SCENARIO_META[scenarioId].shortLabel,
     anomalySummary,
     ruleFormula: RULE_FORMULA,

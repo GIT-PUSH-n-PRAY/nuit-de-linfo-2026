@@ -1,10 +1,26 @@
 import { z } from "zod";
 
-export const AnomalyKindSchema = z.enum(["duplicate", "missing", "inconsistent"]);
+export const AnomalyKindSchema = z.enum([
+  "duplicate",
+  "missing",
+  "inconsistent",
+  "ai_custom",
+]);
 export type AnomalyKind = z.infer<typeof AnomalyKindSchema>;
 
 export const DecisionStatusSchema = z.enum(["accepted", "flagged"]);
 export type DecisionStatus = z.infer<typeof DecisionStatusSchema>;
+
+export const CustomPerturbationSchema = z.object({
+  title: z.string().min(1),
+  affectedExhibitId: z.string().min(1),
+  fieldLabel: z.string().min(1),
+  anomalySummary: z.string().min(1),
+  rawYear: z.number().int().optional(),
+  rawRoom: z.string().nullable().optional(),
+  rawTags: z.array(z.string()).optional(),
+});
+export type CustomPerturbation = z.infer<typeof CustomPerturbationSchema>;
 
 export interface ScoredCandidate {
   id: string;
@@ -65,7 +81,54 @@ export type DecisionRecord = z.infer<typeof DecisionRecordSchema>;
 
 export const AuditStateSchema = z.object({
   scenariosByExhibit: z.record(z.string(), AnomalyKindSchema).default({}),
+  customByExhibit: z.record(z.string(), CustomPerturbationSchema).default({}),
   activeByKey: z.record(z.string(), DecisionRecordSchema).default({}),
   history: z.array(DecisionRecordSchema).default([]),
 });
 export type AuditState = z.infer<typeof AuditStateSchema>;
+
+export interface AgentToolTrace {
+  tool: string;
+  inputSummary: string;
+  finding: string;
+}
+
+export interface AgentInvestigation {
+  provider: "groq" | "deterministic-fallback";
+  model: string;
+  confidence: number;
+  severity: "critique" | "majeure" | "moderee";
+  recommendedAction: DecisionStatus;
+  headline: string;
+  diagnostic: string;
+  narrativeCrossCheck: string;
+  stabilityMarginNote: string;
+  suggestedMotif: string;
+  toolTrace: AgentToolTrace[];
+}
+
+export interface AgentStressCaseResponse {
+  provider: "groq" | "deterministic-fallback";
+  model: string;
+  perturbation: CustomPerturbation;
+  rationale: string;
+  toolTrace: AgentToolTrace[];
+}
+
+export interface AgentAskResponse {
+  provider: "groq" | "deterministic-fallback";
+  model: string;
+  answer: string;
+  citedFigures: string[];
+  toolTrace: AgentToolTrace[];
+}
+
+export interface AgentMemoResponse {
+  provider: "groq" | "deterministic-fallback";
+  model: string;
+  title: string;
+  executiveSummary: string;
+  keyFindings: string[];
+  governanceRecommendation: string;
+  markdownReport: string;
+}
