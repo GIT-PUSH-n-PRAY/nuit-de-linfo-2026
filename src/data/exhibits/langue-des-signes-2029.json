@@ -15,5 +15,6 @@
     "intelligence artificielle"
   ],
   "real": false,
-  "hallSlot": "societe-2"
+  "hallSlot": "societe-2",
+  "model3d": "/models/exhibits/langue-des-signes-2029.glb"
 }

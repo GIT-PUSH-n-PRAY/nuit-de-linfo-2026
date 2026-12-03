@@ -1,7 +1,9 @@
 @import "tailwindcss";
-@import "@fontsource-variable/syne/wght.css";
-@import "@fontsource-variable/plus-jakarta-sans/wght.css";
-@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/space-grotesk/wght.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
 @import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 
 /* ==================================================================
@@ -28,9 +30,12 @@
   --color-societe: #f472b6;
   --color-inventions: #fbbf24;
 
-  --font-display: "Syne Variable", "Trebuchet MS", sans-serif;
-  --font-body: "Plus Jakarta Sans Variable", "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  /* archives and the museum's voice: a warm museum serif */
+  --font-display: "Fraunces Variable", "Georgia", serif;
+  /* the observatory (2027–2046) */
+  --font-future: "Space Grotesk Variable", "Segoe UI", sans-serif;
+  --font-body: "Atkinson Hyperlegible Next Variable", "Verdana", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-easy: "Atkinson Hyperlegible Next Variable", "Verdana", sans-serif;
 }
 
@@ -104,9 +109,16 @@ html.view-2d body, html.contrast-high body { background: var(--color-void); }
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
   text-wrap: balance;
+}
+/* anything set in the future speaks in a grotesk */
+[data-era="future"] :is(h1, h2, h3, .font-display),
+:is(h1, h2, h3, .font-display)[data-era="future"] {
+  font-family: var(--font-future);
+  letter-spacing: -0.02em;
 }
 p { text-wrap: pretty; }
 ::selection { background: var(--color-accent); color: var(--color-on-accent); }

@@ -179,7 +179,7 @@ export default function MuseumScene({ layout, focusedId, hoveredId, accent, walk
       <color attach="background" args={["#1b1916"]} />
       <fogExp2 attach="fog" args={["#1b1916", 0.019]} />
       <Suspense fallback={null}>
-        <Environment files="/hdr/museum.hdr" background={false} environmentIntensity={0.4} />
+        <Environment files="/hdr/studio.hdr" background={false} environmentIntensity={0.4} />
       </Suspense>
       <hemisphereLight args={["#eef0f4", "#14110e", 0.45]} />
       <Suspense fallback={null}>

@@ -31,9 +31,11 @@ describe("museumLayout", () => {
   });
 
   it("hangs artworks higher above a 3D vitrine", () => {
-    const withModel = layout.stations.find((s) => s.exhibit.model3d);
-    const flat = layout.stations.find((s) => !s.exhibit.model3d);
-    expect(withModel!.artY).toBeGreaterThan(flat!.artY);
+    // every exhibit has a model since V4: compare with a copy that has none
+    const withModel = museumLayout([exhibits[0]!]).stations[0]!;
+    const flat = museumLayout([{ ...exhibits[0]!, model3d: undefined }]).stations[0]!;
+    expect(exhibits[0]!.model3d).toBeDefined();
+    expect(withModel.artY).toBeGreaterThan(flat.artY);
   });
 
   it("opens the 2026 gateway between the archives and the observatory", () => {

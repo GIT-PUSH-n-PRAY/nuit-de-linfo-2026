@@ -16,5 +16,6 @@
     "citoyens"
   ],
   "real": false,
-  "hallSlot": "societe-3"
+  "hallSlot": "societe-3",
+  "model3d": "/models/exhibits/droit-a-reparer-2031.glb"
 }

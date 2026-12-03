@@ -3,16 +3,16 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type MuseumScene from "../components/three/museum/MuseumScene";
+import type GalleryScene from "../components/three/museum/GalleryScene";
 import type Timeline3D from "../components/three/Timeline3D";
 import { a11yStore } from "../context/a11yStore";
 import { exhibits, getExhibit } from "../lib/exhibits";
-import { OVERVIEW_Z } from "../three/museumLayout";
+import { SPAWN, wingEntrance } from "../three/museumPlan";
 import { renderRoute } from "../test/render";
 
 const scene = vi.hoisted(() => ({
   timeline: null as unknown as ComponentProps<typeof Timeline3D>,
-  museum: null as unknown as ComponentProps<typeof MuseumScene>,
+  museum: null as unknown as ComponentProps<typeof GalleryScene>,
 }));
 
 vi.mock("../components/three/Timeline3D", () => ({
@@ -21,8 +21,8 @@ vi.mock("../components/three/Timeline3D", () => ({
     return <div data-testid="timeline-3d" />;
   },
 }));
-vi.mock("../components/three/museum/MuseumScene", () => ({
-  default: (props: ComponentProps<typeof MuseumScene>) => {
+vi.mock("../components/three/museum/GalleryScene", () => ({
+  default: (props: ComponentProps<typeof GalleryScene>) => {
     scene.museum = props;
     return <div data-testid="museum-3d" />;
   },
@@ -207,127 +207,191 @@ describe("chrono corridor", () => {
 async function openGallery(url = "/hall-3d") {
   const view = renderRoute(url);
   const museum = await screen.findByTestId("museum-3d", {}, { timeout: 10_000 });
-  const drawer = screen.getByRole("navigation", { name: "Pièces exposées" });
-  const pieces = within(drawer).getAllByRole("button").slice(1, -1);
+  const nav = scene.museum.nav;
+  const drawer = screen.getByRole("navigation", { name: "Œuvres exposées" });
+  const pieces = () => within(drawer).getAllByRole("button").slice(1);
+  /** the list starts folded: unfold it */
+  const openList = () => fireEvent.click(within(drawer).getByRole("button", { name: `Toutes les œuvres (${exhibits.length})` }));
   const titlePanel = screen.getByRole("heading", { level: 1 }).closest<HTMLElement>(".glass")!;
-  return { ...view, museum, drawer, pieces, titlePanel };
+  const stage = museum.closest<HTMLElement>(".fixed")!;
+  const live = () => document.querySelector<HTMLElement>("p.sr-only[aria-live=polite]")!.textContent;
+  return { ...view, museum, nav, drawer, pieces, openList, titlePanel, stage, live };
 }
 
-describe("museum hall", () => {
-  it("lays out every exhibit along the corridor, starting in the archives", async () => {
-    const { titlePanel } = await openGallery();
-    expect(screen.getByRole("heading", { level: 1, name: "Le hall" })).toBeInTheDocument();
-    expect(scene.museum.layout.stations).toHaveLength(exhibits.length);
-    expect(scene.museum.withWhale).toBe(true);
-    expect(within(titlePanel).getByText("L'Aile des Archives")).toBeInTheDocument();
+const enzyme = getExhibit("enzyme-plastique-2018")!; // has a model with hotspots
 
-    act(() => scene.museum.onWing("observatoire"));
-    expect(within(titlePanel).getByText("L'Observatoire Prospectif")).toBeInTheDocument();
+describe("museum", () => {
+  it("opens in the rotunda, one bay per exhibit, and names the room you walk into", async () => {
+    const { nav, titlePanel } = await openGallery();
+    expect(screen.getByRole("heading", { level: 1, name: "La rotonde" })).toBeInTheDocument();
+    expect(nav.plan.bays).toHaveLength(exhibits.length);
+    expect(nav.pose).toMatchObject({ x: SPAWN.x, z: SPAWN.z });
+
+    act(() => nav.set({ zone: { kind: "wing", wing: 0, era: "future" } }));
+    expect(screen.getByRole("heading", { level: 1, name: "Climat & Énergie" })).toBeInTheDocument();
+    expect(within(titlePanel).getByText("Souvenirs du futur, 2027 → 2046")).toBeInTheDocument();
+    expect(titlePanel).toHaveAttribute("data-era", "future");
   });
 
-  it("folds and unfolds the drawer of pieces", async () => {
+  it("walks to a room from its button, and back to the rotunda", async () => {
+    const { user, nav } = await openGallery();
+    const rooms = screen.getByRole("navigation", { name: "Aller dans une salle" });
+    await user.click(within(rooms).getByRole("button", { name: "3 Espace, Espace & Océans" }));
+    const goal = wingEntrance(nav.plan.wings[2]!);
+    expect(nav.path.at(-1)).toMatchObject({ x: goal.x, z: goal.z });
+    await user.click(within(rooms).getByRole("button", { name: /Rotonde/ }));
+    expect(nav.path.at(-1)).toMatchObject({ x: SPAWN.x, z: SPAWN.z });
+  });
+
+  it("walks and turns with held keys, changes room with digits, and ignores form fields", async () => {
+    const { nav } = await openGallery();
+    fireEvent.keyDown(window, { key: "ArrowLeft", code: "ArrowLeft" });
+    fireEvent.keyDown(window, { key: "w", code: "KeyW" });
+    expect([...nav.keys]).toEqual(["left", "forward"]);
+    fireEvent.keyUp(window, { key: "ArrowLeft", code: "ArrowLeft" });
+    fireEvent.keyUp(window, { key: "w", code: "KeyW" });
+    expect(nav.keys.size).toBe(0);
+
+    fireEvent.keyDown(window, { key: "4", code: "Digit4" });
+    const goal = wingEntrance(nav.plan.wings[3]!);
+    expect(nav.path.at(-1)).toMatchObject({ x: goal.x, z: goal.z });
+    fireEvent.keyDown(window, { key: "Home", code: "Home" });
+    expect(nav.path.at(-1)).toMatchObject({ x: SPAWN.x, z: SPAWN.z });
+
+    const input = document.createElement("input");
+    document.body.append(input);
+    fireEvent.keyDown(input, { key: "ArrowUp", code: "ArrowUp" });
+    expect(nav.keys.size).toBe(0);
+    input.remove();
+
+    fireEvent.blur(window);
+    expect(nav.keys.size).toBe(0);
+  });
+
+  it("lists every exhibit room by room; a first press walks up to it, a second inspects it, Échap comes back", async () => {
+    const { user, nav, pieces, openList, live } = await openGallery();
+    openList();
+    const list = pieces();
+    expect(list).toHaveLength(exhibits.length);
+    const first = nav.plan.bays[0]!.exhibit;
+
+    await user.click(list[0]!);
+    expect(nav.get().focus).toBe(first.id);
+    expect(list[0]).toHaveAttribute("aria-current", "location");
+    expect(live()).toContain(`Devant : ${first.title}`);
+    expect(screen.getByRole("link", { name: "Ouvrir la fiche" })).toHaveAttribute("href", `/expo/${first.id}`);
+
+    await user.click(list[0]!);
+    expect(nav.get().inspect).toEqual({ id: first.id, mode: first.model3d ? "model" : "image" });
+    expect(live()).toContain(`Inspection : ${first.title}`);
+
+    fireEvent.keyDown(document.body, { key: "Escape", code: "Escape" });
+    expect(nav.get().inspect).toBeNull();
+    expect(nav.get().focus).toBe(first.id);
+    fireEvent.keyDown(document.body, { key: "Escape", code: "Escape" });
+    expect(nav.get().focus).toBeNull();
+  });
+
+  it("moves through the list with the arrow keys, without walking", async () => {
+    const { nav, pieces, openList } = await openGallery();
+    openList();
+    const list = pieces();
+    act(() => list[0]!.focus());
+    fireEvent.keyDown(list[0]!, { key: "ArrowDown", code: "ArrowDown" });
+    expect(list[1]).toHaveFocus();
+    fireEvent.keyDown(list[1]!, { key: "ArrowUp", code: "ArrowUp" });
+    fireEvent.keyDown(list[0]!, { key: "ArrowUp", code: "ArrowUp" });
+    expect(list.at(-1)).toHaveFocus();
+    expect(nav.keys.size).toBe(0);
+  });
+
+  it("folds and unfolds the list", async () => {
     const { user, drawer } = await openGallery();
-    await user.click(within(drawer).getByRole("button", { name: "Masquer les pièces" }));
-    expect(within(drawer).getByRole("button", { name: `Pièces exposées (${exhibits.length})` })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
+    const toggle = within(drawer).getByRole("button", { name: `Toutes les œuvres (${exhibits.length})` });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+    expect(within(drawer).getByRole("button", { name: "Masquer la liste" })).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("moves through the pieces with the keyboard and shows the one in focus", async () => {
-    const { drawer, pieces } = await openGallery();
-    const [first, second] = pieces;
-    act(() => first!.focus());
-    const firstId = scene.museum.layout.stations[0]!.exhibit.id;
-    expect(scene.museum.focusedId).toBe(firstId);
-    expect(screen.getByRole("link", { name: "Ouvrir la fiche" })).toHaveAttribute("href", `/expo/${firstId}`);
-
-    fireEvent.keyDown(first!, { key: "ArrowDown" });
-    expect(second).toHaveFocus();
-    fireEvent.keyDown(second!, { key: "ArrowLeft" });
-    expect(first).toHaveFocus();
-    fireEvent.keyDown(first!, { key: "ArrowUp" });
-    expect(pieces.at(-1)).toHaveFocus();
-    fireEvent.keyDown(document.activeElement!, { key: "x" });
-
-    fireEvent.click(within(drawer).getByRole("button", { name: "Revenir à l'entrée" }));
-    expect(scene.museum.focusedId).toBeNull();
-    expect(scene.museum.walk.current).toBe(OVERVIEW_Z);
+  it("in the scene, a first click walks up to an exhibit, a second inspects it", async () => {
+    const { nav } = await openGallery();
+    act(() => scene.museum.onSelect(crispr.id, "image"));
+    expect(nav.get()).toMatchObject({ focus: crispr.id, inspect: null });
+    act(() => scene.museum.onSelect(crispr.id, "image"));
+    expect(nav.get().inspect).toEqual({ id: crispr.id, mode: "image" });
+    act(() => scene.museum.onSelect(crispr.id, "model")); // already inspected: nothing changes
+    expect(nav.get().inspect).toEqual({ id: crispr.id, mode: "image" });
   });
 
-  it("ignores list keys when no piece has focus", async () => {
-    const { drawer } = await openGallery();
-    fireEvent.keyDown(within(drawer).getByRole("list"), { key: "ArrowDown" });
-    expect(scene.museum.focusedId).toBeNull();
+  it("names what a click will do while an exhibit is hovered", async () => {
+    const { nav } = await openGallery();
+    act(() => nav.set({ hover: crispr.id }));
+    expect(screen.getByText(`Approcher · ${crispr.title}`)).toBeInTheDocument();
+    act(() => nav.set({ focus: crispr.id }));
+    expect(screen.getByText(`Inspecter · ${crispr.title}`)).toBeInTheDocument();
   });
 
-  it("follows the mouse over the list, and opens a piece from it", async () => {
-    const { user, pieces, router } = await openGallery();
-    fireEvent.mouseEnter(pieces[2]!);
-    const id = scene.museum.layout.stations[2]!.exhibit.id;
-    expect(scene.museum.focusedId).toBe(id);
-    await user.click(pieces[2]!);
-    expect(router.state.location.pathname).toBe(`/expo/${id}`);
+  it("inspects the object with its numbered hotspots, the picture, and comes back", async () => {
+    const { user, nav } = await openGallery();
+    act(() => nav.approach(enzyme.id));
+    await user.click(screen.getByRole("button", { name: "Inspecter l'objet" }));
+    expect(nav.get().inspect).toEqual({ id: enzyme.id, mode: "model" });
+    for (const h of enzyme.hotspots ?? []) expect(screen.getByText(h.label)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tourner l'objet vers la gauche" })).toBeInTheDocument();
+
+    const keys: string[] = [];
+    const spy = (e: KeyboardEvent) => keys.push(e.key);
+    window.addEventListener("keydown", spy);
+    await user.click(screen.getByRole("button", { name: "Zoomer" }));
+    window.removeEventListener("keydown", spy);
+    expect(keys).toContain("+");
+
+    await user.click(screen.getByRole("button", { name: "Voir l'image" }));
+    expect(nav.get().inspect).toEqual({ id: enzyme.id, mode: "image" });
+    await user.click(screen.getByRole("button", { name: /Revenir/ }));
+    expect(nav.get().inspect).toBeNull();
   });
 
-  it("in the scene, a first click brings a piece closer and a second opens it", async () => {
-    const { router } = await openGallery();
-    act(() => scene.museum.onSelect("no-such-exhibit"));
-    expect(scene.museum.focusedId).toBeNull();
-
-    act(() => scene.museum.onSelect(crispr.id));
-    expect(scene.museum.focusedId).toBe(crispr.id);
-    await act(() => scene.museum.onSelect(crispr.id));
-    expect(router.state.location.pathname).toBe(`/expo/${crispr.id}`);
+  it("steps with the wheel, but not over the interface", async () => {
+    const { nav, museum, titlePanel } = await openGallery();
+    fireEvent.wheel(titlePanel, { deltaY: -100 });
+    expect(nav.path).toHaveLength(0);
+    fireEvent.wheel(museum, { deltaY: -100 });
+    expect(nav.path).toHaveLength(1);
+    expect(nav.path[0]!.z).toBeLessThan(SPAWN.z); // forward is -z at the spawn
   });
 
-  it("shows the piece hovered in the scene and opens it from its label", async () => {
-    const { user, router } = await openGallery();
-    act(() => scene.museum.onHover(crispr.id));
-    await user.click(screen.getByRole("link", { name: "Ouvrir la fiche" }));
-    expect(router.state.location.pathname).toBe(`/expo/${crispr.id}`);
+  it("turns when the view is dragged, and a jitter or a press on the interface is not a drag", async () => {
+    const { nav, museum, titlePanel } = await openGallery();
+    fireEvent.pointerDown(titlePanel, { clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(museum, { clientX: 300, clientY: 100, buttons: 1 });
+    expect(nav.target.yaw).toBe(SPAWN.yaw);
+
+    fireEvent.pointerDown(museum, { clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(museum, { clientX: 103, clientY: 100, buttons: 1 });
+    expect(nav.target.yaw).toBe(SPAWN.yaw);
+    fireEvent.pointerMove(museum, { clientX: 200, clientY: 100, buttons: 1 });
+    expect(nav.target.yaw).toBeGreaterThan(SPAWN.yaw); // dragging right turns the view left
+    fireEvent.pointerUp(museum);
   });
 
-  it("walks with the wheel, leaving the piece in focus", async () => {
-    const { museum } = await openGallery();
-    fireEvent.wheel(museum, { deltaY: 100 });
-    expect(scene.museum.walk.current).toBeCloseTo(OVERVIEW_Z - 1.2);
-    fireEvent.wheel(museum, { deltaY: -10_000 });
-    expect(scene.museum.walk.current).toBe(OVERVIEW_Z);
+  it("has an on-screen pad: hold to move, one step per keyboard press", async () => {
+    const { user, nav } = await openGallery();
+    const left = screen.getByRole("button", { name: "Tourner à gauche" });
+    fireEvent.pointerDown(left, { pointerId: 1 });
+    expect(nav.keys.has("left")).toBe(true);
+    fireEvent.pointerUp(left, { pointerId: 1 });
+    expect(nav.keys.has("left")).toBe(false);
 
-    act(() => scene.museum.onSelect(crispr.id));
-    fireEvent.wheel(museum, { deltaY: 1 });
-    expect(scene.museum.focusedId).toBeNull();
+    left.focus();
+    await user.keyboard("{Enter}");
+    expect(nav.target.yaw).toBeCloseTo(SPAWN.yaw + Math.PI / 6);
   });
 
-  it("walks when dragged, and a drag never counts as a click", async () => {
-    const { museum, pieces } = await openGallery();
-    // only now: findBy* polls with setTimeout, so faking it earlier would hang the lookup
-    vi.useFakeTimers({ toFake: ["setTimeout"] });
-    try {
-      act(() => scene.museum.onSelect(crispr.id));
-
-      fireEvent.pointerDown(pieces[0]!, { clientY: 100 }); // on the HUD: not a drag
-      fireEvent.pointerMove(museum, { clientY: 0, buttons: 1 });
-      expect(scene.museum.walk.current).toBe(OVERVIEW_Z);
-
-      fireEvent.pointerDown(museum, { clientY: 100 });
-      fireEvent.pointerMove(museum, { clientY: 98, buttons: 1 }); // a jitter, not a drag
-      fireEvent.pointerMove(museum, { clientY: 0, buttons: 0 }); // button released
-      expect(scene.museum.focusedId).toBe(crispr.id);
-      fireEvent.pointerMove(museum, { clientY: 50, buttons: 1 });
-      expect(scene.museum.focusedId).toBeNull();
-      expect(scene.museum.walk.current).not.toBe(OVERVIEW_Z);
-
-      act(() => scene.museum.onSelect(crispr.id)); // the click that ends the drag
-      expect(scene.museum.focusedId).toBeNull();
-      fireEvent.pointerUp(museum);
-      act(() => vi.runAllTimers());
-      act(() => scene.museum.onSelect(crispr.id));
-      expect(scene.museum.focusedId).toBe(crispr.id);
-    } finally {
-      vi.useRealTimers();
-    }
+  it("opens the list of commands with ?", async () => {
+    await openGallery();
+    fireEvent.keyDown(window, { key: "?", code: "Slash" });
+    expect(screen.getByRole("heading", { name: "Se déplacer dans le musée" })).toBeInTheDocument();
   });
 
   it("switches to the accessible 2D list", async () => {
@@ -338,22 +402,17 @@ describe("museum hall", () => {
 });
 
 describe("rooms in 3D", () => {
-  it("walks one universe, with a selector to jump to the others", async () => {
-    const { user, router } = await openGallery("/salle/espace");
-    expect(scene.museum.withWhale).toBe(true);
-    expect(scene.museum.layout.stations.every((s) => s.exhibit.room === "espace")).toBe(true);
-    expect(screen.getByText(/^Univers \/\/ \d\d — 0\/\d souvenirs restaurés$/)).toBeInTheDocument();
+  it("starts at the room's doorway, and moves there when another room is opened", async () => {
+    const { nav, router } = await openGallery("/salle/espace");
+    const espace = nav.plan.wings.find((w) => w.room === "espace")!;
+    expect(nav.pose).toMatchObject({ x: wingEntrance(espace).x, z: wingEntrance(espace).z });
+    expect(screen.getByRole("heading", { level: 1, name: "Espace & Océans" })).toBeInTheDocument();
+    expect(screen.getByText(/^Salle 3 sur 5 · 0\/\d souvenirs restaurés$/)).toBeInTheDocument();
 
-    const selector = screen.getByRole("navigation", { name: "Changer de salle" });
-    const links = within(selector).getAllByRole("link");
-    expect(links.filter((l) => l.getAttribute("aria-current") === "page")).toHaveLength(1);
-    await user.click(links.find((l) => l.getAttribute("href") === "/salle/climat")!);
-    expect(router.state.location.pathname).toBe("/salle/climat");
-  });
-
-  it("has no whale outside the space universe", async () => {
-    await openGallery("/salle/climat");
-    expect(scene.museum.withWhale).toBe(false);
+    await act(() => router.navigate("/salle/climat"));
+    const climat = nav.plan.wings.find((w) => w.room === "climat")!;
+    expect(nav.pose).toMatchObject({ x: wingEntrance(climat).x, z: wingEntrance(climat).z });
+    expect(screen.getByRole("heading", { level: 1, name: "Climat & Énergie" })).toBeInTheDocument();
   });
 
   it("shows the not-found page for an unknown universe", async () => {

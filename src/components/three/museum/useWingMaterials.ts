@@ -35,7 +35,8 @@ export interface WingMaterials {
 }
 
 /** Reflections: the warm museum interior for the archives, a neutral studio for the cold observatory. */
-const ENV: Record<Wing, string> = { archives: "/hdr/museum.hdr", observatoire: "/hdr/studio.hdr" };
+// both wings under the neutral studio light: the museum HDR turned every warm surface orange
+const ENV: Record<Wing, string> = { archives: "/hdr/studio.hdr", observatoire: "/hdr/studio.hdr" };
 
 export function useWingMaterials(wing: Wing): WingMaterials {
   const t = useTexture(urls(wing));

@@ -15,5 +15,6 @@
     "exploration"
   ],
   "real": false,
-  "hallSlot": "espace-3"
+  "hallSlot": "espace-3",
+  "model3d": "/models/exhibits/carte-des-abysses-2033.glb"
 }

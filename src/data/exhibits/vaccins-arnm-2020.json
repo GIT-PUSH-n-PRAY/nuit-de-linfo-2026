@@ -16,5 +16,6 @@
     "biologie"
   ],
   "real": true,
-  "hallSlot": "sante-2"
+  "hallSlot": "sante-2",
+  "model3d": "/models/exhibits/vaccins-arnm-2020.glb"
 }
