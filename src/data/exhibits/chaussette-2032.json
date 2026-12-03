@@ -1,0 +1,19 @@
+{
+  "id": "chaussette-2032",
+  "title": "La chaussette qui ne se perd plus",
+  "year": 2032,
+  "room": "inventions",
+  "inventor": "Odette Marchal, retraitée et inventrice",
+  "summary": "Premier prix du concours Lépine 2032 : des chaussettes dont les paires s'attirent doucement grâce à un fil aimanté lavable.",
+  "story": "Odette Marchal, 71 ans, ancienne couturière, a fait les comptes : en cinquante ans, sa machine à laver lui a « mangé » 214 chaussettes. Elle invente un fil très fin, aimanté et lavable, cousu dans le revers des chaussettes. Les deux chaussettes d'une paire s'attirent doucement, mais pas assez pour se coller aux autres. À la sortie du tambour, les paires se retrouvent toutes seules. Le jury du concours Lépine 2032 lui décerne le premier prix sous les rires et les applaudissements. Personne ne sait vraiment si l'invention a changé le monde. Mais des millions de gens ont arrêté de chercher la deuxième chaussette, et Odette dit que c'est déjà beaucoup.",
+  "image": "/media/chaussette-2032.webp",
+  "imageAlt": "Une paire de chaussettes à rayures colorées sur un socle, leurs revers légèrement attirés l'un vers l'autre, à côté d'un ruban de prix.",
+  "tags": [
+    "concours lépine",
+    "quotidien",
+    "humour",
+    "textile"
+  ],
+  "real": false,
+  "hallSlot": "inventions-3"
+}

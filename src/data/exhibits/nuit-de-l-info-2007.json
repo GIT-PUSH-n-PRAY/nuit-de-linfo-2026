@@ -1,0 +1,37 @@
+{
+  "id": "nuit-de-l-info-2007",
+  "title": "La première Nuit de l'Info",
+  "year": 2007,
+  "room": "inventions",
+  "inventor": "Les Nuitudiants",
+  "summary": "Des étudiantes et étudiants de toute la France codent une nuit entière, du coucher au lever du soleil, pour des causes qui comptent.",
+  "story": "En 2007, une drôle d'idée naît dans le monde de l'informatique : réunir des étudiants de toute la France pour une seule nuit, du coucher du soleil au lever du jour. Un sujet est dévoilé au début de la soirée, des entreprises et associations proposent des défis, et chaque équipe a jusqu'au matin pour rendre un projet. Pas d'argent en jeu, surtout du café, des pizzas et l'envie de construire quelque chose ensemble. L'événement revient chaque année, avec des sujets sur le climat, la solidarité ou l'accessibilité. Vingt ans plus tard, des milliers de Nuitudiants ont passé une nuit blanche à coder. Certains sont dans ce musée en ce moment même.",
+  "image": "/media/nuit-de-l-info-2007.webp",
+  "imageAlt": "Un ordinateur portable de 2007 couvert d'autocollants, une boîte de pizza vide, deux tasses et une petite lampe en forme de croissant de lune, exposés comme une relique.",
+  "tags": [
+    "hackathon",
+    "étudiants",
+    "france",
+    "collectif",
+    "informatique"
+  ],
+  "real": true,
+  "hallSlot": "inventions-1",
+  "model3d": "/models/exhibits/nuit-de-l-info-2007.glb",
+  "hotspots": [
+    {
+      "x": 0,
+      "y": 0.16,
+      "z": -0.4,
+      "label": "L'écran",
+      "text": "Un sujet est dévoilé au coucher du soleil ; l'écran reste allumé jusqu'au matin, le temps de rendre le projet."
+    },
+    {
+      "x": 0.1,
+      "y": -0.42,
+      "z": 0.18,
+      "label": "Le clavier",
+      "text": "Pas d'argent en jeu : du café, des pizzas et une équipe qui code toute la nuit pour des défis proposés par des entreprises et des associations."
+    }
+  ]
+}

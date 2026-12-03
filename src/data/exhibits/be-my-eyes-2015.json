@@ -1,0 +1,19 @@
+{
+  "id": "be-my-eyes-2015",
+  "title": "Be My Eyes",
+  "year": 2015,
+  "room": "societe",
+  "inventor": "Hans Jørgen Wiberg",
+  "summary": "Une application gratuite met en relation des personnes aveugles avec des bénévoles qui leur prêtent leurs yeux par vidéo.",
+  "story": "Hans Jørgen Wiberg, un artisan danois malvoyant, remarque que beaucoup de ses amis aveugles appellent un proche par vidéo pour une tâche simple : lire une date de péremption, trouver la bonne boîte de conserve, vérifier la couleur d'une chemise. Il imagine une application qui transformerait n'importe quelle personne voyante en aide disponible, partout dans le monde. Be My Eyes est lancée en janvier 2015. Dès le premier jour, les bénévoles affluent par milliers. Aujourd'hui, ils sont plusieurs millions, dans plus de 150 pays et des dizaines de langues. Un appel dure souvent moins d'une minute, et il n'y a presque jamais d'attente : il y a beaucoup plus de bénévoles que d'appels.",
+  "image": "/media/be-my-eyes-2015.webp",
+  "imageAlt": "Un smartphone sur un petit support, en appel vidéo, sa caméra pointée vers une étagère de boîtes de conserve ; une plaque en braille sur le socle.",
+  "tags": [
+    "accessibilité",
+    "handicap",
+    "bénévolat",
+    "application"
+  ],
+  "real": true,
+  "hallSlot": "societe-1"
+}

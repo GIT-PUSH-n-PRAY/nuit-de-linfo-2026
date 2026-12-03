@@ -1,0 +1,36 @@
+{
+  "id": "grande-muraille-verte-2007",
+  "title": "La Grande Muraille Verte",
+  "year": 2007,
+  "room": "climat",
+  "inventor": "Union africaine et onze pays du Sahel",
+  "summary": "Un mur d'arbres et de terres restaurées, long de 8 000 km, pour arrêter l'avancée du désert, du Sénégal à Djibouti.",
+  "story": "En 2007, l'Union africaine lance un projet qui semble fou : faire pousser une bande de végétation de 8 000 kilomètres à travers tout le Sahel, de l'Atlantique à la mer Rouge. Très vite, les équipes comprennent qu'il ne suffit pas de planter des arbres en ligne droite. Il faut restaurer les sols, relancer les techniques anciennes comme les demi-lunes et le zaï, et surtout confier la terre aux villages qui vivent dessus. Le mur devient une mosaïque de champs, de jardins et de forêts. Le chantier avance plus lentement que prévu, mais il montre au monde qu'on peut lutter contre la désertification avec les gens, pas à leur place.",
+  "image": "/media/grande-muraille-verte-2007.webp",
+  "imageAlt": "Sur un socle blanc, une maquette d'une longue bande de jeunes arbres et de demi-lunes de terre qui traverse un paysage sec et ocre du Sahel.",
+  "tags": [
+    "désertification",
+    "agriculture",
+    "afrique",
+    "coopération"
+  ],
+  "real": true,
+  "hallSlot": "climat-1",
+  "model3d": "/models/exhibits/grande-muraille-verte-2007.glb",
+  "hotspots": [
+    {
+      "x": 0.25,
+      "y": 0.25,
+      "z": 0,
+      "label": "Un jeune plant",
+      "text": "La muraille n'est pas une ligne d'arbres : c'est une mosaïque de forêts, de champs et de jardins confiés aux villages qui vivent sur ces terres."
+    },
+    {
+      "x": -0.3,
+      "y": -0.45,
+      "z": 0,
+      "label": "Le sol",
+      "text": "Avant de planter, on restaure la terre avec des techniques anciennes, comme les demi-lunes et le zaï, qui retiennent l'eau de pluie autour des racines."
+    }
+  ]
+}

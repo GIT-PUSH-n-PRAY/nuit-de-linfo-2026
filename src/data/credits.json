@@ -1,0 +1,152 @@
+[
+  {
+    "kind": "hdri",
+    "title": "Museum of Ethnography",
+    "author": "Oliksiy Yakovlyev",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/museum_of_ethnography",
+    "file": "/hdr/museum.hdr",
+    "usedFor": "Éclairage et reflets du hall et des ailes"
+  },
+  {
+    "kind": "hdri",
+    "title": "Studio Small 08",
+    "author": "Sergej Majboroda",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/studio_small_08",
+    "file": "/hdr/studio.hdr",
+    "usedFor": "Studio d'inspection des modèles 3D"
+  },
+  {
+    "kind": "texture",
+    "title": "Travertine 009",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Travertine009",
+    "file": "/textures/classic/wall_*.webp",
+    "usedFor": "Murs de l'Aile des Archives"
+  },
+  {
+    "kind": "texture",
+    "title": "Herringbone Parquet",
+    "author": "Jenelle van Heerden, Sergej Majboroda",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/herringbone_parquet",
+    "file": "/textures/classic/floor_*.webp",
+    "usedFor": "Parquet de l'Aile des Archives"
+  },
+  {
+    "kind": "texture",
+    "title": "Metal 009",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Metal009",
+    "file": "/textures/classic/trim_*.webp",
+    "usedFor": "Laiton brossé des cadres et socles"
+  },
+  {
+    "kind": "texture",
+    "title": "Slate Floor",
+    "author": "Dimitrios Savva",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/slate_floor",
+    "file": "/textures/future/wall_*.webp",
+    "usedFor": "Murs d'ardoise de l'Observatoire Prospectif"
+  },
+  {
+    "kind": "texture",
+    "title": "Terrazzo 005",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Terrazzo005",
+    "file": "/textures/future/floor_*.webp",
+    "usedFor": "Sol de terrazzo de l'Observatoire Prospectif"
+  },
+  {
+    "kind": "texture",
+    "title": "Metal 059 A",
+    "author": "ambientCG",
+    "source": "ambientCG",
+    "license": "CC0",
+    "url": "https://ambientcg.com/view?id=Metal059A",
+    "file": "/textures/future/trim_*.webp",
+    "usedFor": "Titane brossé des vitrines"
+  },
+  {
+    "kind": "model",
+    "title": "Ingenuity Mars Helicopter",
+    "author": "NASA/JPL-Caltech",
+    "source": "NASA 3D Resources",
+    "license": "Domaine public (NASA)",
+    "url": "https://science.nasa.gov/3d-resources/ingenuity-mars-helicopter/",
+    "file": "/models/exhibits/ingenuity-2021.glb",
+    "usedFor": "Œuvre : Ingenuity, le premier vol sur Mars"
+  },
+  {
+    "kind": "model",
+    "title": "James Webb Space Telescope (B)",
+    "author": "NASA",
+    "source": "NASA 3D Resources",
+    "license": "Domaine public (NASA)",
+    "url": "https://science.nasa.gov/3d-resources/james-webb-space-telescope-b/",
+    "file": "/models/exhibits/webb-2022.glb",
+    "usedFor": "Œuvre : les premières images du télescope James Webb"
+  },
+  {
+    "kind": "model",
+    "title": "Classic Laptop",
+    "author": "Arrangemonk",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/classic_laptop",
+    "file": "/models/exhibits/nuit-de-l-info-2007.glb",
+    "usedFor": "Œuvre : la première Nuit de l'Info"
+  },
+  {
+    "kind": "model",
+    "title": "Pine Sapling Small",
+    "author": "Rob Tuytel, Rico Cilliers",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/pine_sapling_small",
+    "file": "/models/exhibits/grande-muraille-verte-2007.glb",
+    "usedFor": "Œuvre : la Grande Muraille Verte (un jeune plant, symbolique)"
+  },
+  {
+    "kind": "model",
+    "title": "Plastic Bottle Gallon",
+    "author": "Rahul Chaudhary",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/plastic_bottle_gallon",
+    "file": "/models/exhibits/enzyme-plastique-2018.glb",
+    "usedFor": "Œuvre : l'enzyme qui mange le plastique"
+  },
+  {
+    "kind": "model",
+    "title": "Marble Bust 01",
+    "author": "Rico Cilliers",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/marble_bust_01",
+    "file": "/models/decor/marble_bust.glb",
+    "usedFor": "Décor de l'Aile des Archives"
+  },
+  {
+    "kind": "model",
+    "title": "Bronze Whale Statue",
+    "author": "Tina",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/bronze_whale_statue",
+    "file": "/models/decor/bronze_whale.glb",
+    "usedFor": "Décor de la salle Espace & Océans"
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "id": "ingenuity-2021",
+  "title": "Ingenuity, le premier vol sur Mars",
+  "year": 2021,
+  "room": "espace",
+  "inventor": "NASA / Jet Propulsion Laboratory",
+  "summary": "Un hélicoptère de 1,8 kg réussit le premier vol motorisé et contrôlé sur une autre planète.",
+  "story": "L'atmosphère de Mars est cent fois moins dense que celle de la Terre : voler là-bas, c'est comme voler à 30 kilomètres d'altitude chez nous. Le 19 avril 2021, le petit hélicoptère Ingenuity, arrivé accroché sous le rover Perseverance, fait tourner ses pales à plus de 2 400 tours par minute et s'élève de trois mètres pendant une trentaine de secondes. C'est le premier vol motorisé et contrôlé sur une autre planète. Prévu pour cinq vols d'essai, il en réalise 72 en presque trois ans. Un petit morceau de tissu de l'avion des frères Wright, qui avaient fait le premier vol motorisé sur Terre en 1903, voyageait à bord.",
+  "image": "/media/ingenuity-2021.webp",
+  "imageAlt": "La maquette d'un minuscule hélicoptère martien aux deux longues pales, posé sur un lit de graviers rouges.",
+  "tags": [
+    "mars",
+    "robotique",
+    "aviation",
+    "exploration"
+  ],
+  "real": true,
+  "hallSlot": "espace-1",
+  "model3d": "/models/exhibits/ingenuity-2021.glb",
+  "hotspots": [
+    {
+      "x": 0.32,
+      "y": 0.16,
+      "z": 0.12,
+      "label": "Les deux rotors",
+      "text": "Deux rotors de 1,2 m tournent en sens contraire à plus de 2 400 tours par minute : il faut brasser beaucoup d'air pour voler dans une atmosphère cent fois moins dense que la nôtre."
+    },
+    {
+      "x": 0,
+      "y": 0.38,
+      "z": 0,
+      "label": "Le panneau solaire",
+      "text": "Tout en haut, un petit panneau solaire recharge six batteries lithium-ion pendant la journée martienne. Elles servent à voler, et surtout à garder l'hélicoptère au chaud la nuit."
+    },
+    {
+      "x": 0.05,
+      "y": -0.27,
+      "z": 0,
+      "label": "Les caméras",
+      "text": "Sous le corps, une caméra noir et blanc regarde le sol pour suivre le trajet, et une caméra couleur photographie le paysage pendant le vol."
+    },
+    {
+      "x": 0.28,
+      "y": -0.47,
+      "z": 0.25,
+      "label": "Les pieds",
+      "text": "Quatre jambes légères en fibre de carbone amortissent l'atterrissage sur le sable et les cailloux de Mars."
+    }
+  ]
+}

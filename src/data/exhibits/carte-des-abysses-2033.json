@@ -1,0 +1,19 @@
+{
+  "id": "carte-des-abysses-2033",
+  "title": "La carte complète des fonds marins",
+  "year": 2033,
+  "room": "espace",
+  "inventor": "Flotte citoyenne Abysses et des milliers de bateaux de pêche",
+  "summary": "Grâce à des capteurs installés sur des bateaux ordinaires, le dernier recoin du plancher océanique est enfin cartographié.",
+  "story": "En 2026, on connaissait mieux la surface de Mars que le fond de nos propres océans. Le déclic est venu d'une idée simple : au lieu d'attendre des navires scientifiques, équiper de petits sonars des bateaux qui naviguent déjà, chalutiers, cargos, voiliers de course, ferries. Chaque traversée ajoute une bande de carte. Des drones sous-marins autonomes s'occupent des zones que personne ne visite. En 2033, la dernière parcelle est cartographiée. Le planisphère des abysses révèle des montagnes, des canyons et des sources chaudes que personne n'avait jamais vus. Il sert aujourd'hui à protéger les zones fragiles et à prévoir les tsunamis.",
+  "image": "/media/carte-des-abysses-2033.webp",
+  "imageAlt": "Une grande sculpture en relief du fond de l'océan, en dégradés de bleu profond, avec des montagnes sous-marines et des canyons.",
+  "tags": [
+    "océans",
+    "cartographie",
+    "science participative",
+    "exploration"
+  ],
+  "real": false,
+  "hallSlot": "espace-3"
+}

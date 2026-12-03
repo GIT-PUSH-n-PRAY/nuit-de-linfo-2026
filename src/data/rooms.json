@@ -1,0 +1,42 @@
+[
+  {
+    "id": "climat",
+    "name": "Climat & Énergie",
+    "emoji": "🌍",
+    "description": "Comment l'Humanité a appris à produire son énergie sans brûler sa maison.",
+    "color": "#10B981",
+    "nebula": ["#10B981", "#0D9488"]
+  },
+  {
+    "id": "sante",
+    "name": "Santé & Vivant",
+    "emoji": "🧬",
+    "description": "Réparer le vivant, comprendre le génome, soigner plus vite et pour tout le monde.",
+    "color": "#06B6D4",
+    "nebula": ["#06B6D4", "#3B82F6"]
+  },
+  {
+    "id": "espace",
+    "name": "Espace & Océans",
+    "emoji": "🚀",
+    "description": "Les deux grandes inconnues : le ciel au-dessus de nous et les abysses sous nos pieds.",
+    "color": "#818CF8",
+    "nebula": ["#6366F1", "#8B5CF6"]
+  },
+  {
+    "id": "societe",
+    "name": "Société & Inclusion",
+    "emoji": "🤝",
+    "description": "Les inventions qui ont rendu le monde un peu plus ouvert à toutes et tous.",
+    "color": "#EC4899",
+    "nebula": ["#EC4899", "#F59E0B"]
+  },
+  {
+    "id": "inventions",
+    "name": "Hasards heureux & Inventions folles",
+    "emoji": "💡",
+    "description": "Erreurs de labo, idées de concours Lépine et nuits blanches qui ont changé quelque chose.",
+    "color": "#F59E0B",
+    "nebula": ["#F59E0B", "#EA580C"]
+  }
+]

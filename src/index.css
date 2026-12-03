@@ -1,0 +1,326 @@
+@import "tailwindcss";
+@import "@fontsource-variable/syne/wght.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+
+/* ==================================================================
+   Tokens: "L'Observatoire Cosmique"
+   Components only use semantic tokens (void, panel, ink, muted, line,
+   accent, gold, room colours). The editorial 2D view and high contrast
+   are just other values for the same tokens.
+   `static`: emit every variable, room colours are read at runtime.
+   ================================================================== */
+@theme static {
+  --color-void: #04060c;
+  --color-panel: rgb(2 6 23 / 0.7);
+  --color-panel-solid: #0a1020;
+  --color-ink: #e8eef8;
+  --color-muted: #a3b1c6;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-accent: #38bdf8;
+  --color-gold: #fbbf24;
+  --color-on-accent: #04060c;
+
+  --color-climat: #34d399;
+  --color-sante: #22d3ee;
+  --color-espace: #a5b4fc;
+  --color-societe: #f472b6;
+  --color-inventions: #fbbf24;
+
+  --font-display: "Syne Variable", "Trebuchet MS", sans-serif;
+  --font-body: "Plus Jakarta Sans Variable", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-easy: "Atkinson Hyperlegible Next Variable", "Verdana", sans-serif;
+}
+
+/* Editorial 2D view: light, calm, no WebGL */
+html.view-2d {
+  --color-void: #f3f4f7;
+  --color-panel: #ffffff;
+  --color-panel-solid: #ffffff;
+  --color-ink: #10131c;
+  --color-muted: #4a5168;
+  --color-line: rgb(16 19 28 / 0.14);
+  --color-accent: #0369a1;
+  --color-gold: #92400e;
+  --color-on-accent: #ffffff;
+  --color-climat: #047857;
+  --color-sante: #0e7490;
+  --color-espace: #4f46e5;
+  --color-societe: #be185d;
+  --color-inventions: #b45309;
+  color-scheme: light;
+}
+
+/* High contrast: pure black, white text, yellow accents (works over both views) */
+html.contrast-high {
+  --color-void: #000000;
+  --color-panel: #000000;
+  --color-panel-solid: #000000;
+  --color-ink: #ffffff;
+  --color-muted: #ffffff;
+  --color-line: #ffffff;
+  --color-accent: #ffe600;
+  --color-gold: #ffe600;
+  --color-on-accent: #000000;
+  --color-climat: #ffe600;
+  --color-sante: #ffe600;
+  --color-espace: #ffe600;
+  --color-societe: #ffe600;
+  --color-inventions: #ffe600;
+  color-scheme: dark;
+}
+
+/* ==================================================================
+   Base
+   ================================================================== */
+html {
+  color-scheme: dark;
+  font-size: 100%;
+  background: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+  scrollbar-width: thin;
+}
+html.view-2d { scrollbar-color: rgb(16 19 28 / 0.3) transparent; }
+html[data-text-size="1"] { font-size: 112.5%; }
+html[data-text-size="2"] { font-size: 125%; }
+html[data-text-size="3"] { font-size: 150%; }
+
+body {
+  min-height: 100dvh;
+  line-height: 1.6;
+  /* painted before WebGL loads, and the whole sky when WebGL is off */
+  background:
+    radial-gradient(ellipse 60% 45% at 75% 20%, rgb(56 189 248 / 0.12), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 15% 80%, rgb(139 92 246 / 0.12), transparent 70%),
+    var(--color-void);
+  background-attachment: fixed;
+}
+html.view-2d body, html.contrast-high body { background: var(--color-void); }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+::selection { background: var(--color-accent); color: var(--color-on-accent); }
+
+/* Visible focus everywhere: double ring, legible on dark glass and on paper */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgb(56 189 248 / 0.25);
+  border-radius: 6px;
+}
+html.contrast-high :focus-visible { outline: 3px solid #ffe600; box-shadow: 0 0 0 6px #000; }
+h1:focus, h1:focus-visible { outline: none; box-shadow: none; }
+
+.sr-only-focusable:not(:focus) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ==================================================================
+   Glass: the HUD material
+   ================================================================== */
+@layer components {
+  .glass {
+    background: var(--color-panel);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid var(--color-line);
+    box-shadow: 0 8px 40px rgb(0 0 0 / 0.75);
+  }
+  html.view-2d .glass { box-shadow: 0 1px 2px rgb(16 19 28 / 0.06), 0 8px 24px rgb(16 19 28 / 0.06); backdrop-filter: none; }
+  html.contrast-high .glass { box-shadow: none; backdrop-filter: none; border-width: 2px; }
+
+  /* lighter surface for many repeated items (no backdrop blur: cheap to paint) */
+  .panel {
+    background: color-mix(in srgb, var(--color-panel-solid) 84%, transparent);
+    border: 1px solid var(--color-line);
+  }
+  html.view-2d .panel { background: var(--color-panel-solid); box-shadow: 0 1px 2px rgb(16 19 28 / 0.06); }
+  html.contrast-high .panel { border-width: 2px; }
+
+  .hud-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .btn-primary, .btn-ghost, .btn-glow {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 2.75rem; padding: 0.55rem 1.2rem; border-radius: 999px;
+    font-weight: 700; text-decoration: none; cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+  .btn-primary { background: var(--color-accent); color: var(--color-on-accent); }
+  .btn-primary:hover { box-shadow: 0 0 24px rgb(56 189 248 / 0.55); }
+  .btn-ghost { border: 1px solid var(--color-line); color: var(--color-ink); background: rgb(255 255 255 / 0.04); }
+  .btn-ghost:hover { border-color: var(--color-accent); }
+  .btn-glow {
+    font-size: 1.1rem; padding: 0.85rem 1.8rem; color: var(--color-on-accent);
+    background: linear-gradient(120deg, var(--color-accent), var(--color-gold));
+    box-shadow: 0 0 40px rgb(56 189 248 / 0.45);
+  }
+  .btn-glow:hover { transform: translateY(-1px); box-shadow: 0 0 60px rgb(251 191 36 / 0.5); }
+  html.view-2d :is(.btn-glow) { background: var(--color-accent); box-shadow: none; }
+  html.contrast-high :is(.btn-primary, .btn-glow) { background: #ffe600; color: #000; box-shadow: none; }
+  :is(.btn-primary, .btn-ghost, .btn-glow):disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* dark custom scrollbar for HUD drawers */
+  .scroll-dark { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.2) transparent; }
+  .scroll-dark::-webkit-scrollbar { width: 6px; }
+  .scroll-dark::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.2); border-radius: 6px; }
+}
+
+/* ==================================================================
+   Exhibit card: holographic frame that tilts toward the cursor
+   ================================================================== */
+.card3d {
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
+}
+.card3d.is-tilting { transition: transform 0.08s linear, box-shadow 0.3s; }
+.card3d::before { /* holographic room-coloured rim */
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, var(--room), transparent 45%, var(--room));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0.55; transition: opacity 0.3s;
+}
+.card3d::after { /* specular highlight following the cursor */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / 0.16), transparent 45%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.card3d:hover::before, .card3d:focus-within::before { opacity: 1; }
+.card3d:hover::after { opacity: 1; }
+.card3d:hover, .card3d:focus-within { box-shadow: 0 0 40px color-mix(in srgb, var(--room) 35%, transparent); }
+html.view-2d .card3d::after, html.contrast-high .card3d::after { display: none; }
+
+/* ==================================================================
+   Fading memories: blur + desaturation + chromatic aberration glitch
+   on the IMAGE only (text keeps its contrast). The glitch fires once
+   every 6 s, two jumps: well under 3 flashes per second (WCAG 2.3.1).
+   ================================================================== */
+.memory { position: relative; overflow: hidden; isolation: isolate; }
+.memory img, .memory .memory-fallback { transition: filter 1.4s ease-out; }
+/* a faded memory loses its colour, never its sharpness */
+.memory.is-faded img, .memory.is-faded .memory-fallback {
+  filter: grayscale(0.9) contrast(0.95) brightness(0.82) sepia(0.12) hue-rotate(170deg);
+}
+.memory.is-faded::before, .memory.is-faded::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  mix-blend-mode: screen; opacity: 0; animation: glitch 6s steps(1, end) infinite;
+}
+.memory.is-faded::before { background: linear-gradient(90deg, rgb(0 220 255 / 0.55), transparent 40%); clip-path: inset(18% 0 62% 0); }
+.memory.is-faded::after { background: linear-gradient(270deg, rgb(255 40 160 / 0.5), transparent 45%); clip-path: inset(58% 0 24% 0); animation-delay: 0.15s; }
+@keyframes glitch {
+  0%, 95% { opacity: 0; transform: translateX(0); }
+  95.5% { opacity: 1; transform: translateX(-6px); }
+  97.5% { opacity: 1; transform: translateX(8px); }
+  98% { opacity: 0; transform: translateX(0); }
+}
+.group:hover .memory.is-faded img, .group:focus-within .memory.is-faded img {
+  filter: grayscale(0.45) brightness(0.92);
+}
+.memory.is-restoring img, .memory.is-restoring .memory-fallback { animation: restore 1.6s ease-out both; }
+@keyframes restore {
+  from { filter: grayscale(0.9) brightness(0.7); }
+  to { filter: none; }
+}
+
+/* Restoration wave: a ring of light expanding from the exhibit */
+.restore-wave { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.restore-wave::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; border-radius: 50%;
+  border: 3px solid var(--room, var(--color-accent));
+  box-shadow: 0 0 40px var(--room, var(--color-accent)), inset 0 0 30px var(--room, var(--color-accent));
+  transform: translate(-50%, -50%) scale(0); animation: wave 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s forwards;
+}
+@keyframes wave { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(60); opacity: 0; } }
+
+/* Memory ring pulse each time a memory comes back */
+.moon-pulse { animation: moon-pulse 1.2s ease-out; }
+@keyframes moon-pulse {
+  0% { filter: drop-shadow(0 0 0 rgb(251 191 36 / 0)); transform: scale(1); }
+  30% { filter: drop-shadow(0 0 14px rgb(251 191 36 / 0.9)); transform: scale(1.18); }
+  100% { filter: drop-shadow(0 0 0 rgb(251 191 36 / 0)); transform: scale(1); }
+}
+
+/* Warp: a flash of the destination's colour hides the page swap */
+.warp-flash { animation: warp-flash 0.9s ease-in-out both; }
+@keyframes warp-flash { 0%, 30% { opacity: 0; } 50% { opacity: 0.85; } 100% { opacity: 0; } }
+/* ChronoJump year counter: in fast, held through the flash, out as the new room appears */
+.chrono-hud { animation: chrono-hud 0.9s ease-out both; }
+@keyframes chrono-hud { 0% { opacity: 0; transform: scale(0.92); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.06); } }
+
+/* Entrance: content rises once */
+.rise { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+
+/* 2D timeline (editorial view) */
+.frise { scroll-snap-type: y proximity; }
+.frise > li { scroll-snap-align: start; }
+@media (min-width: 64rem) {
+  .frise { scroll-snap-type: x mandatory; overflow-x: auto; overscroll-behavior-x: contain; }
+  .frise > li { scroll-snap-align: center; }
+}
+
+/* Celebration dialog */
+dialog.celebration::backdrop { background: rgb(4 6 12 / 0.75); backdrop-filter: blur(6px); }
+dialog.celebration[open] { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Accessible tour: large text, no motion */
+.tour-accessible { font-size: 1.2rem; line-height: 1.75; }
+.tour-accessible h1 { font-size: 2.6rem; }
+.tour-accessible .memory img, .tour-accessible .restore-wave, .tour-accessible .card3d { animation: none; transition: none; transform: none; }
+
+/* ==================================================================
+   Visitor settings
+   ================================================================== */
+html.easy-reading body, html.easy-reading h1, html.easy-reading h2, html.easy-reading h3, html.easy-reading .hud-label {
+  font-family: var(--font-easy);
+  letter-spacing: 0.04em;
+  word-spacing: 0.16em;
+  font-style: normal;
+  text-transform: none;
+}
+html.easy-reading p, html.easy-reading li { line-height: 1.9; max-width: 65ch; text-align: left; }
+html.contrast-high a:not([class*="btn"]) { text-decoration: underline; }
+
+/* Page transitions (View Transitions API) */
+::view-transition-old(root) { animation: vt-out 0.2s ease-in both; }
+::view-transition-new(root) { animation: vt-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Reduced motion: system setting or the museum's own toggle */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+  .memory.is-faded::before, .memory.is-faded::after, .restore-wave { display: none; }
+  .card3d { transform: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+}
+html.reduce-motion .memory.is-faded::before, html.reduce-motion .memory.is-faded::after, html.reduce-motion .restore-wave { display: none; }
+html.reduce-motion .card3d { transform: none !important; }
+html.reduce-motion::view-transition-group(*), html.reduce-motion::view-transition-old(*), html.reduce-motion::view-transition-new(*) { animation: none !important; }
