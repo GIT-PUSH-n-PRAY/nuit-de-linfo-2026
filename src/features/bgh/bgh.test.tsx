@@ -177,3 +177,47 @@ describe("Exhibit integration (/expo/crispr-2012)", () => {
     expect(decisionStore.getState().history).toHaveLength(2);
   });
 });
+
+describe("Dedicated /data-detective console & accessibility", () => {
+  beforeEach(() => {
+    decisionStore.resetAll();
+  });
+
+  it("renders /data-detective, lists global audit history, supports demo reset, and passes axe", async () => {
+    decisionStore.submitDecision({
+      exhibitId: "crispr-2012",
+      scenarioId: "duplicate",
+      status: "accepted",
+      motif: "Audit initial validé par l'équipe BGH.",
+    });
+
+    const { container, user } = renderRoute("/data-detective");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Data Detective/i }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getAllByText(/Audit initial validé par l'équipe BGH/i).length,
+    ).toBeGreaterThanOrEqual(1);
+
+    const axe = await import("axe-core");
+    const results = await axe.default.run(container);
+    expect(results.violations).toEqual([]);
+
+    await user.click(screen.getByRole("button", { name: /Réinitialiser la démo/i }));
+    expect(decisionStore.getState().history).toHaveLength(0);
+  });
+
+  it("passes axe accessibility checks on /expo/crispr-2012 with Data Detective expanded", async () => {
+    const { container } = renderRoute("/expo/crispr-2012#data-detective");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /CRISPR-Cas9/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Score\(A, B\) = \+2/i)).toBeInTheDocument();
+
+    const axe = await import("axe-core");
+    const results = await axe.default.run(container);
+    expect(results.violations).toEqual([]);
+  });
+});

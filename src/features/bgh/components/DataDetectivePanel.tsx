@@ -250,7 +250,8 @@ export function DataDetectivePanel({
                 </thead>
                 <tbody className="divide-y divide-line">
                   {report.correctedAll.slice(0, 4).map((cleanRow) => {
-                    const rawRow = report.initialAll.find((r) => r.id === cleanRow.id)!;
+                    const rawRow =
+                      report.initialAll.find((r) => r.id === cleanRow.id) ?? cleanRow;
                     return (
                       <tr
                         key={cleanRow.id}
