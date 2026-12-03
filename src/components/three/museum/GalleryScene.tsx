@@ -1,6 +1,6 @@
 // The whole museum in one canvas: the rotunda, the five theme wings, one bay per exhibit, real
 // spotlights on the exhibits nearest the visitor, and the visitor (Navigator / InspectRig).
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, type RefObject } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
@@ -169,9 +169,11 @@ export interface GallerySceneProps {
   onSelect: (id: string, mode: InspectMode) => void;
   /** a hidden element that receives the camera pose as data-* attributes (tests, debugging) */
   debug?: RefObject<HTMLElement | null>;
+  /** more of the museum, inside the same canvas (the défis' stations in the rotunda) */
+  children?: ReactNode;
 }
 
-export default function GalleryScene({ nav, isVisited, onSelect, debug }: GallerySceneProps) {
+export default function GalleryScene({ nav, isVisited, onSelect, debug, children }: GallerySceneProps) {
   const plan = nav.plan;
   const onFloor = useMemo<FloorHandlers>(
     () => ({
@@ -220,6 +222,7 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug }: Galler
         <Wings plan={plan} nav={nav} onFloor={onFloor} />
         <Bays plan={plan} nav={nav} isVisited={isVisited} onSelect={onSelect} />
       </Suspense>
+      <Suspense fallback={null}>{children}</Suspense>
       <SpotPool plan={plan} nav={nav} />
       <Navigator nav={nav} debug={debug} />
       <InspectRig nav={nav} />

@@ -6,10 +6,10 @@ import { getRoom } from "../lib/rooms";
  * What the cosmos behind the interface should show on this page. Each route declares it in
  * its router `handle`; pages without one (défis…) get the quiet starfield.
  */
-export type Stage = "portal" | "constellation" | "room" | "exhibit" | "timeline" | "hall" | "content";
+export type Stage = "portal" | "constellation" | "room" | "exhibit" | "timeline" | "hall" | "casino" | "content";
 
 /** Routes that bring their own full-screen WebGL scene: the cosmos pauses underneath. */
-export const COVERED_STAGES: readonly Stage[] = ["timeline", "hall", "room"];
+export const COVERED_STAGES: readonly Stage[] = ["timeline", "hall", "room", "casino"];
 
 export const DEFAULT_NEBULA: [string, string] = ["#38BDF8", "#8B5CF6"];
 

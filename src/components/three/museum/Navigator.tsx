@@ -127,6 +127,7 @@ export function InspectRig({ nav }: { nav: Nav }) {
   const { camera } = useThree();
   const reduced = useReducedMotion();
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+  const portrait = useThree((s) => s.size.height > s.size.width);
   const [orbiting, setOrbiting] = useState<string | null>(null);
   const inspect = snap.inspect;
   const key = inspect ? `${inspect.id}:${inspect.mode}` : null;
@@ -140,10 +141,13 @@ export function InspectRig({ nav }: { nav: Nav }) {
   const goal = useMemo(() => {
     if (!inspect) return null;
     const b = nav.plan.bays.find((x) => x.exhibit.id === inspect.id);
+    const st = b ? undefined : (nav.plan.stations ?? []).find((x) => x.id === inspect.id);
+    // a station (MNÉMO's table): fly to it and stay, its own panel is the interface
+    if (st) return { eye: new THREE.Vector3(...st.eye), center: new THREE.Vector3(...(portrait && st.sheetCenter ? st.sheetCenter : st.center)), station: true };
     if (!b) return null;
     const p = bayPoints(b);
-    return inspect.mode === "model" ? { eye: p.modelEye, center: p.model } : { eye: p.artEye, center: p.art };
-  }, [inspect, nav.plan]);
+    return inspect.mode === "model" ? { eye: p.modelEye, center: p.model, station: false } : { eye: p.artEye, center: p.art, station: false };
+  }, [inspect, nav.plan, portrait]);
 
   // leaving: give the camera back to the walk, from exactly where it is
   const was = useRef<string | null>(null);
@@ -203,7 +207,7 @@ export function InspectRig({ nav }: { nav: Nav }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [inspect, controls, camera]);
 
-  if (!goal || !inspect || orbiting !== key) return null;
+  if (!goal || !inspect || orbiting !== key || goal.station) return null;
   const model = inspect.mode === "model";
   return (
     <OrbitControls

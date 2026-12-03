@@ -66,6 +66,15 @@ Intro video: export it as `raw/intro.mp4`, run `npm run media`. Subtitles are al
 
 Build them in `src/defis/` without touching core pages: `DefiNavSlot` (navigation), `DefiExhibitSlot` (every exhibit page) and `defiRoutes` (new pages). `useVisited()` gives access to the memory state.
 
+### Défi CGI: MNÉMO, le Casino du Temps (`/casino`)
+
+The "obscure AI" from the intro runs a roulette of time. The ball picks a year (2006–2046), and MNÉMO deals three memories of that year, one of them invented by the AI. Unmask the fake to win memory chips. Every real card revealed at the table **restores that faded memory in the museum** (the HUD gauge fills), and links to its exhibit page. Each exhibit page has a "Défier MNÉMO" link.
+
+- Code: `src/features/mnemo/`, mounted through `src/defis/` (lazy route, so it is not in the museum's first download). The API is in `server/`, bundled to `api/mnemo.js` by `npm run build:api`.
+- Deck: `data/exhibits.json`. After adding or editing a museum exhibit, run `python scripts/sync-museum.py`.
+- Vercel env vars: `GROQ_API_KEY` (free key at console.groq.com) and `MNEMO_SECRET` (32+ random characters). Without them, MNÉMO plays from its offline deck.
+- Tests: `npm test` (unit), `npm run e2e` (Playwright, desktop + Pixel 7, axe), `npm run verify` (everything).
+
 ## Stack
 
 Vite, React 19, TypeScript, React Router (data mode, view transitions), Tailwind CSS 4, zod, Fuse.js, React Three Fiber + drei + custom GLSL shaders, vitest. Fonts: Fraunces (archives), Space Grotesk (the future), IBM Plex Mono (dates and labels), Atkinson Hyperlegible Next (body text). 3D assets: Sketchfab (CC-BY), Poly Haven and ambientCG (CC0), credited on /a-propos. Deployed on Vercel (`vercel.json` rewrites deep links).
