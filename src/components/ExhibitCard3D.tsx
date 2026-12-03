@@ -5,7 +5,7 @@ import { useVisited } from "../hooks/useVisited";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { ExhibitImage } from "./ExhibitImage";
 import { RealBadge } from "./RealBadge";
-import { roomStyle } from "./roomStyle";
+import { eraOf, themeStyle } from "../design/themes";
 
 interface Props {
   exhibit: Exhibit;
@@ -50,7 +50,8 @@ export function ExhibitCard3D({ exhibit, headingLevel = 2 }: Props) {
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       className="card3d panel group relative flex h-full flex-col rounded-2xl"
-      style={roomStyle(exhibit.room)}
+      style={themeStyle(exhibit.room, eraOf(exhibit.year))}
+      data-era={eraOf(exhibit.year)}
     >
       <ExhibitImage exhibit={exhibit} faded={faded} className="aspect-[16/10] rounded-t-2xl bg-void" />
       <div className="flex flex-1 flex-col gap-1.5 p-4">

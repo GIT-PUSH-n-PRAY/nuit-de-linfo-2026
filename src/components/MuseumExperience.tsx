@@ -1,250 +1,528 @@
-import { lazy, Suspense, useCallback, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+// The museum, walkable: the 3D building fills the screen and the interface floats over it.
+// Every way of moving has a keyboard equivalent, an on-screen button and a pointer gesture:
+//   walk      ↑ ↓ / W S        pad ↑ ↓          click on the floor, wheel
+//   turn      ← → / A D        pad ↺ ↻          drag
+//   sidestep  Q E
+//   rooms     1–5, 0 rotunda   room buttons     the coloured lines on the rotunda floor
+//   exhibits  Enter inspects   the list         click: walk up to it, click again: inspect
+//   back      Échap            "Revenir"
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router";
-import { useA11ySettings } from "../hooks/useA11ySettings";
-import { useWarp, useWarpLink } from "../hooks/useCosmos";
+import { THEMES, themeStyle } from "../design/themes";
+import { useWarpLink } from "../hooks/useCosmos";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { useVisited } from "../hooks/useVisited";
-import { WINGS, type Wing } from "../lib/era";
-import { getRoom } from "../lib/rooms";
-import type { Exhibit } from "../lib/types";
-import { ENTRY_Z, museumLayout, OVERVIEW_Z } from "../three/museumLayout";
-import { ExhibitImage } from "./ExhibitImage";
+import { exhibits } from "../lib/exhibits";
+import { getRoom, rooms } from "../lib/rooms";
+import type { Exhibit, RoomId } from "../lib/types";
+import { museumPlan, SPAWN, wingEntrance, type Zone } from "../three/museumPlan";
+import { createNav, useNav, type InspectMode, type Nav } from "./three/museum/nav";
 import { RealBadge } from "./RealBadge";
-import { roomStyle } from "./roomStyle";
+import { View2DButton } from "./View2DButton";
 
-const MuseumScene = lazy(() => import("./three/museum/MuseumScene"));
+const GalleryScene = lazy(() => import("./three/museum/GalleryScene"));
 
-/** High-contrast switch to the semantic 2D page, readable over any part of the 3D scene. */
-export function View2DButton() {
-  const { update } = useA11ySettings();
+const PLAN = museumPlan(
+  rooms.map((r) => r.id),
+  exhibits,
+);
+
+const KEYS: Record<string, string> = {
+  ArrowUp: "forward",
+  KeyW: "forward",
+  ArrowDown: "back",
+  KeyS: "back",
+  ArrowLeft: "left",
+  KeyA: "left",
+  ArrowRight: "right",
+  KeyD: "right",
+  KeyQ: "strafeL",
+  KeyE: "strafeR",
+  ShiftLeft: "fast",
+  ShiftRight: "fast",
+};
+
+const ERA_NAME = { archives: "Archives, 2006 → 2026", future: "Souvenirs du futur, 2027 → 2046" } as const;
+
+function zoneName(z: Zone) {
+  if (z.kind === "rotunda") return { title: "La rotonde", sub: "Cinq salles, une par thème. Suivez une ligne de couleur." };
+  const w = PLAN.wings[z.wing];
+  return { title: getRoom(w?.room)?.name ?? "", sub: ERA_NAME[z.era] };
+}
+
+const defaultMode = (e: Exhibit): InspectMode => (e.model3d ? "model" : "image");
+const byId = new Map(exhibits.map((e) => [e.id, e]));
+
+/* ------------------------------------------------------------------ pieces of the interface */
+
+function PadButton({ nav, k, label, discrete, children }: { nav: Nav; k: string; label: string; discrete: () => void; children: React.ReactNode }) {
+  const release = () => nav.keys.delete(k);
   return (
     <button
       type="button"
-      onClick={() => update({ view2d: true })}
-      className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-slate-950 shadow-lg ring-2 ring-white hover:bg-amber-100 focus-visible:outline-offset-4"
+      aria-label={label}
+      title={label}
+      className="grid size-11 place-items-center rounded-xl text-lg font-bold hover:bg-ink/10 active:bg-ink/20"
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        nav.keys.add(k);
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onLostPointerCapture={release}
+      onClick={(e) => {
+        if (e.detail === 0) discrete(); // keyboard activation: one step, one turn
+      }}
     >
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <rect x="2" y="3" width="12" height="10" rx="1.5" />
-        <path d="M2 6.5h12" />
-      </svg>
-      Vue 2D accessible
+      <span aria-hidden="true">{children}</span>
     </button>
   );
 }
 
-interface Props {
-  exhibits: Exhibit[];
-  label: string;
-  title: ReactNode;
-  intro: string;
-  /** colour of the observatory's lit edges (the room's, or the museum's cyan) */
-  accent: string;
-  /** extra HUD under the title (room selector…) */
-  children?: ReactNode;
-}
-
-/**
- * A full-screen walk through a gallery: the 3D museum fills the viewport, the interface floats over
- * it in glass. The drawer is the keyboard route: focusing an exhibit brings the camera to it.
- */
-export function MuseumExperience({ exhibits, label, title, intro, accent, children }: Props) {
-  const { isVisited } = useVisited();
-  const warp = useWarp();
-  const warpLink = useWarpLink();
-  const layout = useMemo(() => museumLayout(exhibits), [exhibits]);
-  const stations = layout.stations;
-  const [focusedId, setFocusedId] = useState<string | null>(null);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [drawer, setDrawer] = useState(true);
-  const [wing, setWing] = useState<Wing>(stations[0]?.wing ?? "archives");
-  const walk = useRef(OVERVIEW_Z);
-  const drag = useRef<{ y: number; walk: number; moved: boolean } | null>(null);
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-
-  const jumpTo = useCallback(
-    (e: Exhibit) => warp(`/expo/${e.id}`, { year: e.year, color: getRoom(e.room)?.nebula[0] }),
-    [warp],
-  );
-  const clampWalk = (z: number) => Math.min(OVERVIEW_Z, Math.max(layout.endZ + 7, z));
-  const leaveFocus = () => {
-    const s = stations.find((x) => x.exhibit.id === focusedId);
-    if (s) walk.current = clampWalk(s.z + 3);
-    setFocusedId(null);
-  };
-
-  // first click on an exhibit brings it closer, a second click opens it
-  const onSelect = (id: string) => {
-    if (drag.current?.moved) return;
-    const e = exhibits.find((x) => x.id === id);
-    if (!e) return;
-    if (focusedId === id) jumpTo(e);
-    else setFocusedId(id);
-  };
-
-  const onListKey = (e: KeyboardEvent<HTMLUListElement>) => {
-    const i = buttons.current.findIndex((b) => b === document.activeElement);
-    if (i < 0) return;
-    const delta = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
-    if (!delta) return;
-    e.preventDefault();
-    buttons.current[(i + delta + stations.length) % stations.length]?.focus();
-  };
-
-  const shown = exhibits.find((x) => x.id === (hoveredId ?? focusedId));
-  const shownRoom = shown ? getRoom(shown.room) : undefined;
-  const depth = Math.round(ENTRY_Z - layout.endZ);
-
+function Pad({ nav }: { nav: Nav }) {
   return (
-    <div
-      className="fixed inset-0 touch-none overflow-hidden"
-      onWheel={(e) => {
-        if (focusedId) leaveFocus();
-        walk.current = clampWalk(walk.current - e.deltaY * 0.012);
-      }}
-      onPointerDown={(e) => {
-        if ((e.target as Element).closest("a, button, input, nav, [data-hud]")) return;
-        drag.current = { y: e.clientY, walk: walk.current, moved: false };
-      }}
-      onPointerMove={(e) => {
-        const d = drag.current;
-        if (!d || !(e.buttons & 1)) return;
-        const dy = e.clientY - d.y;
-        if (Math.abs(dy) > 6) {
-          if (!d.moved && focusedId) leaveFocus();
-          d.moved = true;
-          walk.current = clampWalk(d.walk + dy * 0.04);
-        }
-      }}
-      onPointerUp={() => {
-        // let the click that ends a drag be ignored, then forget the drag
-        window.setTimeout(() => (drag.current = null), 0);
-      }}
-    >
-      <Suspense fallback={<p className="grid h-full place-items-center font-mono text-sm text-muted" role="status">Le musée se construit…</p>}>
-        <div className="absolute inset-0">
-          <MuseumScene
-            layout={layout}
-            focusedId={focusedId}
-            hoveredId={hoveredId}
-            accent={accent}
-            walk={walk}
-            isVisited={isVisited}
-            withWhale={exhibits.some((e) => e.room === "espace")}
-            onHover={setHoveredId}
-            onSelect={onSelect}
-            onWing={setWing}
-          />
-        </div>
-      </Suspense>
-
-      {/* title panel, top left: the only text in this corner */}
-      <div data-hud className="pointer-events-none absolute left-3 top-20 w-[min(26rem,calc(100vw-1.5rem))] sm:left-6 sm:top-24">
-        <div className="glass pointer-events-auto rounded-2xl p-4">
-          <p className="hud-label">{label}</p>
-          <h1 className="mt-1 text-3xl font-extrabold leading-tight sm:text-4xl">{title}</h1>
-          <p className="mt-2 hidden text-sm text-muted sm:block">{intro}</p>
-          <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <span className={`inline-block size-2 rounded-full ${wing === "archives" ? "bg-gold" : "bg-accent"}`} aria-hidden="true" />
-            <span>
-              {WINGS[wing].name} <span className="font-mono text-xs text-muted">{WINGS[wing].years}</span>
-            </span>
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <View2DButton />
-            <span className="hidden font-mono text-xs text-muted sm:inline">molette ou glisser : avancer · {depth} m</span>
-          </div>
-          {children}
-        </div>
-      </div>
-
-      {/* the exhibit being looked at */}
-      {shown && (
-        <div data-hud className="pointer-events-none absolute inset-x-3 bottom-4 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[26rem]" style={roomStyle(shown.room)}>
-          <div key={shown.id} className="glass rise pointer-events-auto flex gap-3 rounded-2xl p-3">
-            <ExhibitImage exhibit={shown} faded={!isVisited(shown.id)} className="hidden aspect-[16/10] w-28 shrink-0 rounded-xl sm:block" />
-            <div className="min-w-0">
-              <p className="font-mono text-xs text-[var(--room)]">
-                {shown.year} — {shownRoom?.name}
-              </p>
-              <p className="font-display text-lg font-bold leading-tight">{shown.title}</p>
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                <RealBadge real={shown.real} />
-                <Link
-                  to={`/expo/${shown.id}`}
-                  onClick={warpLink(`/expo/${shown.id}`, { year: shown.year, color: shownRoom?.nebula[0] })}
-                  className="text-sm font-semibold text-accent underline"
-                >
-                  Ouvrir la fiche
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* retractable drawer: the keyboard route through the gallery */}
-      <nav
-        data-hud
-        aria-label="Pièces exposées"
-        className="pointer-events-none absolute bottom-32 right-3 top-20 flex w-[min(19rem,calc(100vw-1.5rem))] flex-col items-end sm:bottom-6 sm:right-6 sm:top-24"
-      >
-        <button
-          type="button"
-          aria-expanded={drawer}
-          aria-controls="museum-drawer"
-          onClick={() => setDrawer((d) => !d)}
-          className="glass pointer-events-auto flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold"
-        >
-          {drawer ? "Masquer les pièces" : `Pièces exposées (${stations.length})`}
-        </button>
-        <div id="museum-drawer" hidden={!drawer} className="glass pointer-events-auto mt-2 flex min-h-0 w-full flex-col rounded-2xl p-2">
-          <ul className="scroll-dark flex min-h-0 flex-col gap-0.5 overflow-y-auto" onKeyDown={onListKey}>
-            {stations.map((s, i) => {
-              const e = s.exhibit;
-              const newWing = i === 0 || stations[i - 1]?.wing !== s.wing;
-              return (
-                <li key={e.id} style={roomStyle(e.room)}>
-                  {newWing && (
-                    <p className="px-3 pb-1 pt-2 font-mono text-[0.7rem] uppercase tracking-widest text-muted">
-                      {WINGS[s.wing].name}
-                    </p>
-                  )}
-                  <button
-                    ref={(el) => {
-                      buttons.current[i] = el;
-                    }}
-                    type="button"
-                    onFocus={() => setFocusedId(e.id)}
-                    onMouseEnter={() => setFocusedId(e.id)}
-                    onClick={() => jumpTo(e)}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-ink/5 ${focusedId === e.id ? "bg-ink/10" : ""}`}
-                  >
-                    <span aria-hidden="true" className={`size-2 shrink-0 rounded-full bg-[var(--room)] ${isVisited(e.id) ? "" : "opacity-40"}`} />
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold">{e.title}</span>
-                      <span className="block font-mono text-xs text-muted">
-                        {e.year}
-                        {e.model3d && " · objet 3D"}
-                        {!isVisited(e.id) && " · souvenir effacé"}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <button
-            type="button"
-            onClick={() => {
-              walk.current = OVERVIEW_Z;
-              setFocusedId(null);
-            }}
-            className="mt-1 rounded-xl px-3 py-2 text-left text-sm font-semibold text-accent hover:bg-ink/5"
-          >
-            Revenir à l'entrée
-          </button>
-        </div>
-      </nav>
+    <div data-hud role="group" aria-label="Se déplacer" className="glass pointer-events-auto grid grid-cols-3 gap-0.5 rounded-2xl p-1">
+      <span />
+      <PadButton nav={nav} k="forward" label="Avancer" discrete={() => nav.step(1.5)}>↑</PadButton>
+      <span />
+      <PadButton nav={nav} k="left" label="Tourner à gauche" discrete={() => nav.turn(Math.PI / 6)}>↺</PadButton>
+      <PadButton nav={nav} k="back" label="Reculer" discrete={() => nav.step(-1.5)}>↓</PadButton>
+      <PadButton nav={nav} k="right" label="Tourner à droite" discrete={() => nav.turn(-Math.PI / 6)}>↻</PadButton>
     </div>
   );
 }
 
+const SHORTCUTS: [string, string][] = [
+  ["↑ ↓ ou W S (Z S en AZERTY)", "avancer, reculer"],
+  ["← → ou A D (Q D en AZERTY)", "tourner à gauche, à droite"],
+  ["Q E (A E en AZERTY)", "pas de côté"],
+  ["Maj", "marcher plus vite"],
+  ["1 à 5", "aller dans une salle"],
+  ["0 ou Origine", "revenir à la rotonde"],
+  ["Entrée", "inspecter l'œuvre devant vous"],
+  ["Échap", "revenir en arrière"],
+  ["En inspection : ← → ↑ ↓, + −", "tourner l'objet, zoomer"],
+  ["Souris", "cliquer le sol pour y aller, glisser pour regarder, molette pour avancer"],
+  ["?", "afficher cette aide"],
+];
+
+function Help({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} onClose={onClose} aria-labelledby="museum-help-title" className="glass m-auto w-[min(34rem,calc(100vw-2rem))] rounded-2xl p-6 text-ink backdrop:bg-black/60">
+      <h2 id="museum-help-title" className="text-2xl font-bold">
+        Se déplacer dans le musée
+      </h2>
+      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+        {SHORTCUTS.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="font-mono font-medium">{k}</dt>
+            <dd className="text-muted">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <form method="dialog" className="mt-5">
+        <button type="submit" className="btn-primary">
+          Fermer
+        </button>
+      </form>
+    </dialog>
+  );
+}
+
+/** What the visitor is looking at, and what they can do with it. */
+function ExhibitPanel({ nav, exhibit, inspecting }: { nav: Nav; exhibit: Exhibit; inspecting: InspectMode | null }) {
+  const warpLink = useWarpLink();
+  const room = getRoom(exhibit.room);
+  const era = exhibit.year <= 2026 ? "archives" : "future";
+  const t = THEMES[exhibit.room][era];
+  const fire = (key: string) => window.dispatchEvent(new KeyboardEvent("keydown", { key }));
+  return (
+    <div className="glass rise pointer-events-auto rounded-2xl p-4" style={themeStyle(exhibit.room, era)} data-era={era}>
+      <p className="font-mono text-xs" style={{ color: t.accent }}>
+        {exhibit.year} · {room?.name}
+      </p>
+      <p className="font-display text-xl font-semibold leading-tight">{exhibit.title}</p>
+      <p className="mt-0.5 text-sm text-muted">{exhibit.inventor}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <RealBadge real={exhibit.real} />
+      </div>
+
+      {inspecting === "model" && exhibit.hotspots && exhibit.hotspots.length > 0 && (
+        <ol className="mt-3 space-y-1 text-sm">
+          {exhibit.hotspots.map((h, i) => (
+            <li key={i} className="flex gap-2">
+              <span className="grid size-5 shrink-0 place-items-center rounded-full font-mono text-xs font-semibold text-slate-950" style={{ background: t.accent }} aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>
+                <strong>{h.label}</strong> <span className="text-muted">{h.text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        {inspecting ? (
+          <>
+            <button type="button" className="btn-ghost h-9 px-3 text-sm" onClick={() => nav.back()}>
+              Revenir <kbd className="ml-1 font-mono text-xs text-muted">Échap</kbd>
+            </button>
+            {exhibit.model3d && (
+              <button type="button" className="btn-ghost h-9 px-3 text-sm" aria-pressed={inspecting === "model"} onClick={() => nav.inspect(exhibit.id, inspecting === "model" ? "image" : "model")}>
+                {inspecting === "model" ? "Voir l'image" : "Voir l'objet"}
+              </button>
+            )}
+            <span role="group" aria-label="Zoom" className="flex gap-1">
+              <button type="button" className="btn-ghost size-9 p-0 text-lg" aria-label="Zoomer" onClick={() => fire("+")}>
+                +
+              </button>
+              <button type="button" className="btn-ghost size-9 p-0 text-lg" aria-label="Dézoomer" onClick={() => fire("-")}>
+                −
+              </button>
+              {inspecting === "model" && (
+                <>
+                  <button type="button" className="btn-ghost size-9 p-0 text-lg" aria-label="Tourner l'objet vers la gauche" onClick={() => fire("ArrowLeft")}>
+                    ⟲
+                  </button>
+                  <button type="button" className="btn-ghost size-9 p-0 text-lg" aria-label="Tourner l'objet vers la droite" onClick={() => fire("ArrowRight")}>
+                    ⟳
+                  </button>
+                </>
+              )}
+            </span>
+          </>
+        ) : (
+          <>
+            {exhibit.model3d && (
+              <button type="button" className="btn-primary h-9 px-3 text-sm" onClick={() => nav.inspect(exhibit.id, "model")}>
+                Inspecter l'objet
+              </button>
+            )}
+            <button type="button" className={`${exhibit.model3d ? "btn-ghost" : "btn-primary"} h-9 px-3 text-sm`} onClick={() => nav.inspect(exhibit.id, "image")}>
+              Inspecter l'image
+            </button>
+          </>
+        )}
+        <Link
+          to={`/expo/${exhibit.id}`}
+          onClick={warpLink(`/expo/${exhibit.id}`, { year: exhibit.year, color: room?.nebula[0] })}
+          className="inline-flex h-9 items-center px-2 text-sm font-semibold text-accent underline"
+        >
+          Ouvrir la fiche
+        </Link>
+      </div>
+      {inspecting && (
+        <p className="mt-2 font-mono text-xs text-muted">
+          {inspecting === "model" ? "Glisser : tourner autour · molette ou pincer : zoom" : "Glisser : déplacer · molette ou pincer : zoom"}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The list of all exhibits, room by room: the keyboard and screen-reader route through the museum. */
+function Drawer({ nav, open, onToggle, isVisited }: { nav: Nav; open: boolean; onToggle: () => void; isVisited: (id: string) => boolean }) {
+  const snap = useNav(nav);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const order = PLAN.bays;
+  const onListKey = (e: ReactKeyboardEvent<HTMLUListElement>) => {
+    const i = buttons.current.findIndex((b) => b === document.activeElement);
+    if (i < 0) return;
+    const delta = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+    if (!delta) return;
+    e.preventDefault();
+    e.stopPropagation();
+    buttons.current[(i + delta + order.length) % order.length]?.focus();
+  };
+  return (
+    <nav data-hud data-keys-local aria-label="Œuvres exposées" className="pointer-events-none flex min-h-0 w-full flex-col items-end">
+      <button type="button" aria-expanded={open} aria-controls="museum-drawer" onClick={onToggle} className="glass pointer-events-auto hidden h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold sm:flex">
+        {open ? "Masquer la liste" : `Toutes les œuvres (${order.length})`}
+      </button>
+      <div id="museum-drawer" hidden={!open} className="glass pointer-events-auto flex sm:mt-2 min-h-0 w-full flex-col rounded-2xl p-2">
+        <ul className="scroll-dark flex min-h-0 flex-col gap-0.5 overflow-y-auto" onKeyDown={onListKey}>
+          {order.map((b, i) => {
+            const e = b.exhibit;
+            const head = i === 0 || order[i - 1]?.wing !== b.wing;
+            const eraHead = head || order[i - 1]?.era !== b.era;
+            const t = THEMES[b.room][b.era];
+            return (
+              <li key={e.id}>
+                {head && (
+                  <p className="flex items-center gap-2 px-3 pb-0.5 pt-3 font-display text-base font-semibold">
+                    <span aria-hidden="true" className="h-3 w-1 rounded-full" style={{ background: THEMES[b.room].band }} />
+                    {getRoom(b.room)?.name}
+                    <span className="ml-auto font-mono text-xs font-normal text-muted">touche {b.wing + 1}</span>
+                  </p>
+                )}
+                {eraHead && <p className="px-3 pb-1 pt-1 font-mono text-[0.7rem] text-muted">{b.era === "archives" ? "Archives" : "Souvenirs du futur"}</p>}
+                <button
+                  ref={(el) => {
+                    buttons.current[i] = el;
+                  }}
+                  type="button"
+                  onClick={() => (snap.focus === e.id ? nav.inspect(e.id, defaultMode(e)) : nav.approach(e.id))}
+                  aria-current={snap.focus === e.id ? "location" : undefined}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-ink/5 aria-[current=location]:bg-ink/10"
+                >
+                  <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${isVisited(e.id) ? "" : "opacity-40"}`} style={{ background: t.accent }} />
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{e.title}</span>
+                    <span className="block font-mono text-xs text-muted">
+                      {e.year}
+                      {e.model3d && " · objet 3D"}
+                      {!isVisited(e.id) && " · souvenir effacé"}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </nav>
+  );
+}
+
+/* ------------------------------------------------------------------ the experience */
+
+interface Props {
+  /** start at this theme's doorway instead of the rotunda */
+  startRoom?: RoomId;
+}
+
+export default function MuseumExperience({ startRoom }: Props) {
+  const { isVisited } = useVisited();
+  const reduced = useReducedMotion();
+  const startPose = useCallback((room?: RoomId) => {
+    const w = PLAN.wings.find((x) => x.room === room);
+    return w ? wingEntrance(w) : SPAWN;
+  }, []);
+  const [nav] = useState(() => createNav(PLAN, startPose(startRoom)));
+  const snap = useNav(nav);
+  const [drawer, setDrawer] = useState(false);
+  const [help, setHelp] = useState(false);
+  const debug = useRef<HTMLDivElement>(null);
+  const tip = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+
+  // the site's menu opened another room while the museum is on screen: be there
+  const shownRoom = useRef(startRoom);
+  useEffect(() => {
+    if (shownRoom.current === startRoom) return;
+    shownRoom.current = startRoom;
+    nav.teleport(startPose(startRoom));
+  }, [nav, startRoom, startPose]);
+
+  const onSelect = useCallback(
+    (id: string, mode: InspectMode) => {
+      const s = nav.get();
+      if (s.inspect?.id === id) return;
+      if (s.focus === id) nav.inspect(id, mode);
+      else nav.approach(id);
+    },
+    [nav],
+  );
+
+  // keyboard
+  useEffect(() => {
+    const isForm = (t: EventTarget | null) => t instanceof Element && !!t.closest("input, textarea, select, [contenteditable], dialog");
+    const down = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || isForm(e.target) || help) return;
+      const s = nav.get();
+      if (e.key === "?") {
+        setHelp(true);
+        e.preventDefault();
+        return;
+      }
+      if (e.key === "Escape") {
+        if (s.inspect || s.focus) {
+          nav.back();
+          e.preventDefault();
+        }
+        return;
+      }
+      if (s.inspect) return; // the inspect controls have the arrows and + −
+      const inList = e.target instanceof Element && !!e.target.closest("[data-keys-local]");
+      const onControl = e.target instanceof Element && !!e.target.closest("button, a");
+      if (e.key === "Enter" && !onControl && s.focus) {
+        const ex = byId.get(s.focus);
+        if (ex) nav.inspect(ex.id, defaultMode(ex));
+        e.preventDefault();
+        return;
+      }
+      if (/^Digit[1-5]$/.test(e.code)) {
+        nav.goWing(Number(e.code.slice(5)) - 1);
+        e.preventDefault();
+        return;
+      }
+      if (e.code === "Digit0" || e.key === "Home") {
+        nav.goHome();
+        e.preventDefault();
+        return;
+      }
+      const k = KEYS[e.code];
+      if (!k || (inList && e.key.startsWith("Arrow"))) return;
+      nav.keys.add(k);
+      if (e.code !== "ShiftLeft" && e.code !== "ShiftRight") e.preventDefault();
+    };
+    const up = (e: KeyboardEvent) => {
+      const k = KEYS[e.code];
+      if (k) nav.keys.delete(k);
+    };
+    const blur = () => nav.keys.clear();
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", blur);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", blur);
+    };
+  }, [nav, help]);
+
+  // pointer: drag to look around (grab the view), wheel to walk
+  const onPointerDown = (e: ReactPointerEvent) => {
+    if ((e.target as Element).closest("[data-hud], a, button")) return;
+    drag.current = { x: e.clientX, y: e.clientY, moved: false };
+  };
+  const onPointerMove = (e: ReactPointerEvent) => {
+    const el = tip.current;
+    if (el) el.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 18}px)`;
+    const d = drag.current;
+    if (!d || !e.buttons || nav.get().inspect) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 6) return;
+    d.moved = true;
+    nav.look(dx * 0.0042, dy * 0.0032);
+    d.x = e.clientX;
+    d.y = e.clientY;
+  };
+  const onPointerUp = () => {
+    drag.current = null;
+  };
+
+  const zone = zoneName(snap.zone);
+  const shownId = snap.inspect?.id ?? snap.hover ?? snap.focus;
+  const shown = shownId ? byId.get(shownId) : undefined;
+  const hovered = snap.hover && !snap.inspect ? byId.get(snap.hover) : undefined;
+  const wing = snap.zone.kind === "wing" ? PLAN.wings[snap.zone.wing] : undefined;
+  const style = wing && snap.zone.kind === "wing" ? themeStyle(wing.room, snap.zone.era) : undefined;
+  const restored = wing ? wing.bays.filter((b) => isVisited(b.exhibit.id)).length : null;
+
+  return (
+    <div
+      className="fixed inset-0 touch-none overflow-hidden"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onWheel={(e) => {
+        if (nav.get().inspect || (e.target as Element).closest("[data-hud]")) return;
+        nav.step(Math.max(-1.5, Math.min(1.5, -e.deltaY * 0.012)));
+      }}
+    >
+      <Suspense fallback={<p className="grid h-full place-items-center font-mono text-sm text-muted" role="status">Le musée se construit…</p>}>
+        <div className="absolute inset-0">
+          <GalleryScene nav={nav} isVisited={isVisited} onSelect={onSelect} debug={debug} />
+        </div>
+      </Suspense>
+      <div ref={debug} data-testid="museum-pose" hidden />
+
+      {/* where am I: top left */}
+      <div data-hud className="pointer-events-none absolute left-3 top-20 w-[min(24rem,calc(100vw-1.5rem))] sm:left-6 sm:top-24" style={style}>
+        <div className="glass pointer-events-auto rounded-2xl p-4" data-era={snap.zone.kind === "wing" ? snap.zone.era : undefined}>
+          <p className="hud-label">{snap.zone.kind === "rotunda" ? "Musée du Futur" : `Salle ${(wing?.index ?? 0) + 1} sur 5 · ${restored}/${wing?.bays.length} souvenirs restaurés`}</p>
+          <h1 className="mt-1 text-3xl font-semibold leading-tight sm:text-4xl">{zone.title}</h1>
+          <p className="mt-1 text-sm text-muted">{zone.sub}</p>
+          <nav aria-label="Aller dans une salle" className="mt-3">
+            <ul className="flex flex-wrap gap-1.5">
+              <li>
+                <button type="button" onClick={() => nav.goHome()} aria-current={snap.zone.kind === "rotunda" ? "location" : undefined} className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-semibold hover:border-ink aria-[current=location]:bg-ink/10">
+                  <kbd className="font-mono text-xs text-muted">0</kbd> Rotonde
+                </button>
+              </li>
+              {PLAN.wings.map((w) => {
+                const r = getRoom(w.room);
+                const here = snap.zone.kind === "wing" && snap.zone.wing === w.index;
+                return (
+                  <li key={w.room}>
+                    <button
+                      type="button"
+                      onClick={() => nav.goWing(w.index)}
+                      aria-current={here ? "location" : undefined}
+                      title={r?.name}
+                      className="flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold aria-[current=location]:bg-ink/10"
+                      style={{ borderColor: here ? THEMES[w.room].band : "var(--color-line)" }}
+                    >
+                      <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: THEMES[w.room].band }} />
+                      <kbd className="font-mono text-xs text-muted">{w.index + 1}</kbd>
+                      <span className="sr-only lg:not-sr-only">{r?.name.split(" ")[0]}</span>
+                      <span className="sr-only"> : {r?.name}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <View2DButton />
+            <button type="button" onClick={() => setHelp(true)} className="glass flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold">
+              <kbd className="font-mono" aria-hidden="true">
+                ?
+              </kbd>
+              Commandes
+            </button>
+            <button type="button" aria-expanded={drawer} aria-controls="museum-drawer" onClick={() => setDrawer((d) => !d)} className="glass flex h-10 items-center rounded-full px-4 text-sm font-semibold sm:hidden">
+              {drawer ? "Masquer la liste" : "Œuvres"}
+            </button>
+            <Link to="/salles" viewTransition className="text-sm font-semibold text-accent underline">
+              Constellation
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* the exhibit: bottom left */}
+      {shown && (
+        <div data-hud className="pointer-events-none absolute inset-x-3 bottom-24 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[27rem]">
+          <ExhibitPanel key={shown.id} nav={nav} exhibit={shown} inspecting={snap.inspect?.id === shown.id ? snap.inspect.mode : null} />
+        </div>
+      )}
+
+      {/* list, then pad: right column */}
+      <div className="pointer-events-none absolute bottom-4 right-3 top-20 z-10 flex w-[min(20rem,calc(100vw-1.5rem))] flex-col items-end gap-3 sm:bottom-6 sm:right-6 sm:top-24">
+        <Drawer nav={nav} open={drawer} onToggle={() => setDrawer((d) => !d)} isVisited={isVisited} />
+        {!snap.inspect && (
+          <div className="mt-auto">
+            <Pad nav={nav} />
+          </div>
+        )}
+      </div>
+
+      {/* what a click will do */}
+      <div ref={tip} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-10" style={{ transition: reduced ? "none" : undefined }}>
+        {hovered && (
+          <span className="glass block whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold">
+            {snap.focus === hovered.id ? "Inspecter" : "Approcher"} · {hovered.title}
+          </span>
+        )}
+      </div>
+
+      <p className="sr-only" aria-live="polite">
+        {snap.inspect && shown ? `Inspection : ${shown.title}. Échap pour revenir.` : snap.focus && shown ? `Devant : ${shown.title}, ${shown.year}. Entrée pour inspecter.` : `${zone.title}. ${zone.sub}`}
+      </p>
+
+      <Help open={help} onClose={() => setHelp(false)} />
+    </div>
+  );
+}

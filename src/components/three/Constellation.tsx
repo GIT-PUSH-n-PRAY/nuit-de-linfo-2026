@@ -8,7 +8,7 @@ import { cosmosStore } from "../../context/cosmosStore";
 import { useCosmos, useWarp } from "../../hooks/useCosmos";
 import { useVisited } from "../../hooks/useVisited";
 import { exhibitsInRoom, roomJump, rooms } from "../../lib/rooms";
-import { DISPLAY_FONT } from "../../three/memoryMaterial";
+import { FONTS } from "../../design/fonts";
 import { getHaloTexture } from "../../three/halo";
 import { Planet } from "./Planet";
 
@@ -79,7 +79,7 @@ export function Constellation({ still }: { still: boolean }) {
           <sprite scale={2.6}>
             <spriteMaterial map={getHaloTexture()} color="#fbbf24" transparent opacity={0.7} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
           </sprite>
-          <Text font={DISPLAY_FONT} fontSize={0.3} position={[0, -0.75, 0]} color="#fde68a" anchorX="center" anchorY="top" letterSpacing={0.08}>
+          <Text font={FONTS.future} fontSize={0.3} position={[0, -0.75, 0]} color="#fde68a" anchorX="center" anchorY="top" letterSpacing={0.08}>
             2026 · LA FRISE
           </Text>
         </group>
@@ -113,7 +113,7 @@ export function Constellation({ still }: { still: boolean }) {
               }}
             >
               <Text
-                font={DISPLAY_FONT}
+                font={FONTS.future}
                 fontSize={0.34}
                 maxWidth={3.4}
                 textAlign="center"

@@ -371,6 +371,40 @@ The vitest suite checks that every tour exhibit id and every exhibit `room` exis
 
 ### 8.6 Galleries (`MuseumExperience.tsx`, `/hall-3d` and `/salle/:roomId`)
 
+**V4: a real museum plan (current).**
+
+- **Plan** (`src/three/museumPlan.ts`, tested in `museumPlan.test.ts`):
+  - a rotunda (r 9 m, 8.5 m drum + coffered dome with an oculus) with five doorways, one per theme;
+  - behind each doorway, a 9 m wide, 7.5 m high wing: introduction panel ▸ archives bays ▸ 2026 arch ▸ prospective bays ▸ end wall;
+  - one recessed bay per exhibit, between piers, facing pairs; the picture, its wall label and its vitrine are built in the bay's own frame, so a label can never drift next to another exhibit (regression test: the nearest picture to every label is its own);
+  - `isWalkable` / `walkTowards` / `route` give collision and door-to-door routes; `zoneAt` tells which room and era the visitor is in.
+- **Design system** (`src/design/themes.ts`): tokens per theme × era:
+  - finishes (ambientCG CC0 maps in `public/textures/themes/`), dado, floor and how much it mirrors;
+  - ceiling kind (laylight, workshop beams, star map, light lines), metal, accent, light temperature, fog;
+  - label card and font: Fraunces for the archives, Space Grotesk for the future, IBM Plex Mono for dates.
+  - The rotunda has its own tokens (travertine, white and black marble, brass).
+  - The HUD and the 2D pages use the same tokens through `themeStyle()` and `data-era`.
+- **Light:**
+  - neutral studio HDRI;
+  - a fixed pool of 6 real spotlights moves onto the bays nearest the visitor, as wall-washers on the picture and the case;
+  - every bay also has its fixture, a wall wash and a floor pool;
+  - the oculus spot lights the rotunda.
+- **Navigation** (`museum/nav.ts`, `museum/Navigator.tsx`):
+  - first person, yaw and pitch;
+  - ↑↓/WS walk, ←→/AD turn, QE sidestep, Shift faster, 1–5 rooms, 0/Home rotunda, Enter inspect, Esc back, ? help;
+  - drag to look, wheel to step, click the floor to walk there (reticle under the pointer), click an exhibit to walk up to it, click again to inspect;
+  - on-screen pad for touch;
+  - hover tooltip ("Approcher" / "Inspecter"), focus rings on frame and case, aria-live announcements of room and exhibit.
+- **Inspection:**
+  - the camera flies to the object, the glass lifts, then OrbitControls: turn all around, zoom 0.4–2.8 m, numbered hotspots listed in the panel;
+  - pictures can be panned and zoomed;
+  - arrow keys and + − work too.
+- **Reduced motion:** moves and turns are instant, no spin.
+- **Content:** every exhibit has its own CC-BY or CC0 model (`scripts/fetch-sketchfab.mjs`, `fetch-polyhaven.mjs`, `fetch-ambientcg.mjs`; credits in `src/data/credits.json`, shown on /a-propos).
+- `/frise` keeps the V3 time corridor (`museumLayout.ts`, `chronoLayout.ts`, `MuseumScene.tsx`).
+
+**V3, history:**
+
 - V3: the scene is built in code (`src/components/three/museum/`): `museumLayout.ts` places one station per exhibit along a corridor, alternating walls, in time order, with a gateway at 2026.
 - Two wings with CC0 PBR materials (`useWingMaterials.ts`): Archives (travertine, oak parquet, brass, warm spots, museum HDRI) and Observatoire Prospectif (basalt, titanium, dark mirror terrazzo, glass, the room's accent, studio HDRI reflections).
 - `MeshReflectorMaterial` floors, instanced columns, skylights, end walls (no void), FogExp2 lerping warm → cold across 2026; a pool of 4 spotlights follows the nearest exhibits.

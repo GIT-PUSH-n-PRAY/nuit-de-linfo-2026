@@ -112,5 +112,6 @@ export function useImageTexture(url: string | undefined) {
   return loaded && loaded.url === url ? loaded.texture : null;
 }
 
-/** Shared assets for WebGL text. Syne, copied into /public so troika can fetch it as woff. */
-export const DISPLAY_FONT = "/fonts/syne-700.woff";
+/** Default font for WebGL text (see src/design/fonts.ts for the whole set). */
+export { FONTS } from "../design/fonts";
+export const DISPLAY_FONT = "/fonts/fraunces-600.woff";

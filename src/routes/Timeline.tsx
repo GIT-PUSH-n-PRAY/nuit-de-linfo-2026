@@ -9,7 +9,7 @@ import { hasWebGL, useView2D } from "../hooks/useReducedMotion";
 import { useVisited } from "../hooks/useVisited";
 import { useWarp, useWarpLink } from "../hooks/useCosmos";
 import { ExhibitImage } from "../components/ExhibitImage";
-import { View2DButton } from "../components/MuseumExperience";
+import { View2DButton } from "../components/View2DButton";
 import { RealBadge } from "../components/RealBadge";
 import { roomStyle } from "../components/roomStyle";
 

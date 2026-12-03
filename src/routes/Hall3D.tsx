@@ -1,10 +1,12 @@
+import { lazy, Suspense } from "react";
 import { Link } from "react-router";
-import { MuseumExperience } from "../components/MuseumExperience";
 import { roomStyle } from "../components/roomStyle";
 import { hasWebGL, useView2D } from "../hooks/useReducedMotion";
 import { WINGS, wingOf } from "../lib/era";
 import { exhibits } from "../lib/exhibits";
 import { rooms } from "../lib/rooms";
+
+const MuseumExperience = lazy(() => import("../components/MuseumExperience"));
 
 /** The hall without WebGL: the same pieces, as an editorial list by wing then by universe. */
 function HallList() {
@@ -53,13 +55,9 @@ export function Hall3D() {
   const view2d = useView2D();
   if (view2d || !hasWebGL()) return <HallList />;
   return (
-    <MuseumExperience
-      exhibits={exhibits}
-      label="Hall // le musée entier"
-      title="Le hall"
-      intro="Toutes les œuvres, dans l'ordre du temps : l'Aile des Archives d'abord, puis, passé la porte de 2026, l'Observatoire Prospectif."
-      accent="#38BDF8"
-    />
+    <Suspense fallback={<p className="grid h-dvh place-items-center font-mono text-sm text-muted" role="status">Le musée se construit…</p>}>
+      <MuseumExperience />
+    </Suspense>
   );
 }
 
