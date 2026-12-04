@@ -1,7 +1,7 @@
 // The rotunda, the museum's crossroads: a stone drum with five doorways (one per theme, its name
 // on the lintel), a coffered dome open to the sky through an oculus, a polished marble floor whose
 // coloured lines lead to each doorway, and the museum's bust on its plinth in the middle.
-import { Suspense, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { MeshReflectorMaterial, Text } from "@react-three/drei";
 import * as THREE from "three";
 import { FONTS } from "../../../design/fonts";
@@ -9,6 +9,7 @@ import { ROTUNDA, THEMES } from "../../../design/themes";
 import { getRoom } from "../../../lib/rooms";
 import { DOME_RISE, DOOR_H, DOOR_W, OCULUS_R, PLINTH_R, ROTUNDA_H, ROTUNDA_R, wingAngle, type MuseumPlan } from "../../../three/museumPlan";
 import { DecorModel } from "./Decor";
+import { Ready } from "./Prepared";
 import { blocker, useFinish, useFinishTextures, useTrim } from "./finishes";
 import type { FloorHandlers } from "./Wing";
 
@@ -277,9 +278,9 @@ function Plinth({ n }: { n: number }) {
           </Text>
         </group>
       ))}
-      <Suspense fallback={null}>
+      <Ready>
         <DecorModel url="/models/decor/marble_bust.glb" size={0.85} position={[0, 1.44, 0]} rotation={Math.PI} />
-      </Suspense>
+      </Ready>
     </group>
   );
 }
@@ -295,17 +296,17 @@ export function Rotunda({ plan, onFloor }: { plan: MuseumPlan; onFloor: FloorHan
   useEffect(() => () => oculus.dispose(), [oculus]);
   return (
     <group>
-      <Suspense fallback={null}>
+      <Ready>
         <Floor onFloor={onFloor} />
         <Drum n={n} />
         <Plinth n={n} />
-      </Suspense>
+      </Ready>
       <Dome />
       <Wayfinding plan={plan} />
       <primitive object={oculus} />
       <primitive object={oculus.target} />
       {/* brass vases on low pedestals between the doorways */}
-      <Suspense fallback={null}>
+      <Ready>
         {Array.from({ length: n }, (_, i) => {
           const t = theta(wingAngle(i)) - Math.PI / n;
           const r = R - 0.75;
@@ -319,7 +320,7 @@ export function Rotunda({ plan, onFloor }: { plan: MuseumPlan; onFloor: FloorHan
             </group>
           );
         })}
-      </Suspense>
+      </Ready>
     </group>
   );
 }

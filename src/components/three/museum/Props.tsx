@@ -1,11 +1,11 @@
 // A wing's period objects (src/data/props.ts): each on its own plinth against the wall, with a
 // small name card facing the visitor. Plinths take the era's finish, like the vitrines.
-import { Suspense } from "react";
 import { Text } from "@react-three/drei";
 import { FONTS } from "../../../design/fonts";
 import { THEMES } from "../../../design/themes";
 import { PROP_R, type PropPlan, type WingPlan } from "../../../three/museumPlan";
 import { DecorModel } from "./Decor";
+import { Ready } from "./Prepared";
 import { useTrim } from "./finishes";
 
 const COLUMN = 1.0;
@@ -26,9 +26,9 @@ function PropStand({ prop, room }: { prop: PropPlan; room: WingPlan["room"] }) {
       <mesh material={trim} position={[0, h + 0.012, 0]}>
         <cylinderGeometry args={[r + 0.02, r + 0.02, 0.024, 40]} />
       </mesh>
-      <Suspense fallback={null}>
+      <Ready>
         <DecorModel url={prop.model} size={prop.size ?? 0.5} position={[0, h + 0.024, 0]} />
-      </Suspense>
+      </Ready>
       {/* the name card, on a little stand in front of the plinth */}
       <group position={[0, prop.low ? 0.32 : 0.78, r + (prop.low ? 0.12 : 0.03)]} rotation={[-0.35, 0, 0]}>
         <mesh>

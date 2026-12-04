@@ -2,7 +2,7 @@
 // with the theme's name on the lintel, an introduction panel, the archives part, an arch at 2026,
 // the prospective part, and an end wall, with the timeline down the floor (Timeline.tsx).
 // The doorway is kept clear: nothing stands between it and the first exhibits.
-import { Suspense, useMemo } from "react";
+import { useMemo } from "react";
 import { Text } from "@react-three/drei";
 import * as THREE from "three";
 import { FONTS } from "../../../design/fonts";
@@ -11,6 +11,7 @@ import { getRoom } from "../../../lib/rooms";
 import { ARCH_PILLAR, DOOR_H, DOOR_W, FRONT, INTRO_HALF, INTRO_Z, WING_H, WING_HALF, type Segment, type WingPlan } from "../../../three/museumPlan";
 import { tiledBox, tiledPlane } from "../../../three/tiling";
 import { DecorModel } from "./Decor";
+import { Ready } from "./Prepared";
 import { blocker, useFinish, useTrim, useWallFinish } from "./finishes";
 import { Props } from "./Props";
 import { Timeline } from "./Timeline";
@@ -387,27 +388,27 @@ export function Wing({ wing, onFloor }: { wing: WingPlan; onFloor: FloorHandlers
   return (
     <group matrixAutoUpdate={false} matrix={wing.matrix}>
       {wing.segments.map((s) => (
-        <Suspense key={s.era} fallback={null}>
+        <Ready key={s.era}>
           <Part wing={wing} seg={s} onFloor={onFloor} />
-        </Suspense>
+        </Ready>
       ))}
-      <Suspense fallback={null}>
+      <Ready>
         <Doorway wing={wing} />
         <EndWall wing={wing} />
-      </Suspense>
+      </Ready>
       <Introduction wing={wing} />
-      <Suspense fallback={null}>
+      <Ready>
         <Timeline wing={wing} />
-      </Suspense>
-      <Suspense fallback={null}>
+      </Ready>
+      <Ready>
         <Props wing={wing} />
-      </Suspense>
+      </Ready>
       {wing.arch !== null && (
-        <Suspense fallback={null}>
+        <Ready>
           <Arch wing={wing} z={wing.arch} />
-        </Suspense>
+        </Ready>
       )}
-      <Suspense fallback={null}>
+      <Ready>
         {wing.benches.map((b, i) => (
           <DecorModel key={i} url="/models/decor/painted_wooden_bench.glb" size={1.9} position={[b.x, 0, b.z]} rotation={b.ry} />
         ))}
@@ -422,7 +423,7 @@ export function Wing({ wing, onFloor }: { wing: WingPlan; onFloor: FloorHandlers
           wing.bays
             .filter((b) => b.era === "future")
             .map((b) => <DecorModel key={b.exhibit.id} url="/models/decor/modern_ceiling_lamp_01.glb" size={0.8} position={[b.side * 1.6, WING_H, b.at]} hang />)}
-      </Suspense>
+      </Ready>
     </group>
   );
 }

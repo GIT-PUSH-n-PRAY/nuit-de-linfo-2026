@@ -11,8 +11,8 @@ A museum of humanity's achievements from 2006 to 2046, "ouvert à toutes et tous
 
 | | |
 | --- | --- |
-| 5 thematic rooms, 15 exhibits | 9 authentic (2007–2022), 6 "souvenirs du futur" (2029–2038) |
-| Fading memories | Unvisited exhibits lose their colour (sharp, with a short glitch now and then); progress kept in `localStorage`; celebration at 15/15 |
+| 5 thematic rooms, 20 exhibits (no upper limit) | 12 authentic (2007–2022), 8 "souvenirs du futur" (2029–2043), and 15 period objects (CC0) on plinths. `src/subject.test.ts` checks that the museum keeps answering the 2026 brief however it grows |
+| Fading memories | Unvisited exhibits lose their colour (sharp, with a short glitch now and then); progress kept in `localStorage`; celebration once every exhibit is restored |
 | Cosmos | One persistent WebGL scene (simplex-noise nebula tinted per room, stars, portal, planets) behind every page; lazy-loaded, paused when hidden |
 | ChronoJump | 900 ms jump through time: amber streaks running backwards and "2026 ◄" towards the archives, forward streaks in the room's colour and "2026 ►" towards the future, a monospace year counter, a dolly-in on arrival; plain view transition with reduced motion |
 | Museum `/hall-3d`, `/salle/:roomId` | Rotunda + 5 wings, one design system per theme × era (`src/design/themes.ts`): PBR finishes (ambientCG CC0), ceilings (laylight, beams, star map, light lines), metals, fonts. Each exhibit in its own recessed bay: the picture under its own spotlight, a large wall label beside it, its CC-BY/CC0 model in a vitrine. First-person navigation: arrows/WASD to walk and turn, Q/E sidestep, 1–5 to change room, click the floor to walk there, drag to look, wheel to step, on-screen pad. Click an exhibit to walk up to it, click again to **inspect**: the glass lifts, turn all around the object and zoom, numbered hotspots; pictures pan and zoom. Shortcut sheet behind "?" |
@@ -24,6 +24,7 @@ A museum of humanity's achievements from 2006 to 2046, "ouvert à toutes et tous
 | Audio guide | Pre-recorded mp3 per exhibit (Gemini TTS), Web Speech fallback |
 | Temporary exhibition | Visitors leave their own memory of the future (stored locally) |
 | Accessibility | WCAG 2.1 AA target, 0 axe violations on all 13 routes; a high-contrast "Vue 2D accessible" button over every 3D page; Vue 2D, text size, easy reading, high contrast and reduced-motion settings |
+| Performance | Each page's code loads on demand and is prefetched in idle time. The 3D museum fetches its code chunks and assets in parallel, in priority order (light, walls and pictures first, then the models), with 3D fonts preloaded. New objects appear once their shaders are compiled off the main thread (`compileAsync`) and their textures uploaded a couple per frame (`Prepared`, `Warmup`). From the rotunda, only the wings whose doorway is in view, and the bays seen through it, are drawn (`src/three/culling.ts`). Resolution drops only while a device can't keep up (`PerformanceMonitor`). Static assets are cached by Vercel's CDN and the browser (`vercel.json`). `/hall-3d?probe` exposes the renderer on `window.__museum` for measuring |
 | Motion | Warp, parallax, decoding title, card tilt; all disabled with reduced motion (OS setting or the museum's own) |
 
 ## Run it
@@ -39,7 +40,7 @@ npm run build
 
 ## Add or edit content
 
-One JSON file per exhibit in `src/data/exhibits/<id>.json` (the file name must match `id`). The schema is in `src/lib/types.ts`; `npm test` checks every file (story 80–150 words, 3–4 exhibits per room, tours point to real exhibits…).
+One JSON file per exhibit in `src/data/exhibits/<id>.json` (the file name must match `id`). The schema is in `src/lib/types.ts`; `npm test` checks every file (story 80–150 words, at least 3 exhibits per room, tours point to real exhibits…), and `src/subject.test.ts` checks the brief is still met.
 
 ## Generate media
 

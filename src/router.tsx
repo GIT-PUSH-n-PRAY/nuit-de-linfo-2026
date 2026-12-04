@@ -4,17 +4,51 @@ import type { Stage } from "./hooks/useStage";
 import { defiRoutes } from "./defis";
 import { Layout } from "./routes/Layout";
 import { Entrance } from "./routes/Entrance";
-import { Rooms } from "./routes/Rooms";
-import { Room } from "./routes/Room";
-import { Exhibit } from "./routes/Exhibit";
-import { Timeline } from "./routes/Timeline";
-import { Tours } from "./routes/Tours";
-import { Tour } from "./routes/Tour";
-import { Search } from "./routes/Search";
-import { TempExpo } from "./routes/TempExpo";
-import { About } from "./routes/About";
 import { NotFound } from "./routes/NotFound";
+import { hasWebGL } from "./hooks/useReducedMotion";
 import { CrashPage } from "./routes/CrashPage";
+
+/**
+ * Each page's code downloads when it is first opened (and in idle time before that, see
+ * prefetchRoutes), so the entrance loads only what it shows.
+ */
+const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) => async () => ({ Component: (await load())[name] });
+
+/**
+ * The 3D museum is three chunks deep (page → experience → scene) and its assets are only known to
+ * the last: fetch the three chunks and the assets together, not one after the other.
+ */
+function openMuseum() {
+  void import("./components/MuseumExperience");
+  if (hasWebGL() && !document.documentElement.classList.contains("view-2d")) {
+    void import("./components/three/museum/preload").then((m) => m.preloadMuseum());
+    void import("./components/three/museum/GalleryScene");
+  }
+}
+
+const ROUTES = {
+  rooms: () => import("./routes/Rooms"),
+  room: () => import("./routes/Room"),
+  exhibit: () => import("./routes/Exhibit"),
+  timeline: () => import("./routes/Timeline"),
+  tours: () => import("./routes/Tours"),
+  tour: () => import("./routes/Tour"),
+  search: () => import("./routes/Search"),
+  tempExpo: () => import("./routes/TempExpo"),
+  about: () => import("./routes/About"),
+  hall: () => import("./routes/Hall3D"),
+};
+
+/** In idle time after the first page, download the other pages' code (not their assets). */
+export function prefetchRoutes() {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (c?.saveData) return;
+  const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500));
+  idle(() => {
+    for (const load of Object.values(ROUTES)) void load();
+    void import("./components/MuseumExperience");
+  });
+}
 
 /** Which scene the cosmos shows behind each page (see useStage). */
 const stage = (s: Stage) => ({ stage: s });
@@ -28,24 +62,24 @@ export const router = createBrowserRouter([
       </VisitedProvider>
     ),
     errorElement: <CrashPage />,
-    // shown when a visitor lands directly on the lazy /hall-3d route while its code downloads
+    // shown when a visitor lands directly on a page whose code is still downloading
     hydrateFallbackElement: (
       <p className="grid min-h-dvh place-items-center font-mono text-sm text-muted" role="status">
-        Ouverture de l'observatoire…
+        Ouverture du musée…
       </p>
     ),
     children: [
       { index: true, element: <Entrance />, handle: stage("portal") },
-      { path: "salles", element: <Rooms />, handle: stage("constellation") },
-      { path: "salle/:roomId", element: <Room />, handle: stage("room") },
-      { path: "expo/:exhibitId", element: <Exhibit />, handle: stage("exhibit") },
-      { path: "frise", element: <Timeline />, handle: stage("timeline") },
-      { path: "visites", element: <Tours /> },
-      { path: "visite/:tourId", element: <Tour />, handle: stage("exhibit") },
-      { path: "recherche", element: <Search /> },
-      { path: "hall-3d", lazy: () => import("./routes/Hall3D"), handle: stage("hall") },
-      { path: "expo-temporaire", element: <TempExpo /> },
-      { path: "a-propos", element: <About /> },
+      { path: "salles", lazy: page(ROUTES.rooms, "Rooms"), handle: stage("constellation") },
+      { path: "salle/:roomId", lazy: () => (openMuseum(), page(ROUTES.room, "Room")()), handle: stage("room") },
+      { path: "expo/:exhibitId", lazy: page(ROUTES.exhibit, "Exhibit"), handle: stage("exhibit") },
+      { path: "frise", lazy: page(ROUTES.timeline, "Timeline"), handle: stage("timeline") },
+      { path: "visites", lazy: page(ROUTES.tours, "Tours") },
+      { path: "visite/:tourId", lazy: page(ROUTES.tour, "Tour"), handle: stage("exhibit") },
+      { path: "recherche", lazy: page(ROUTES.search, "Search") },
+      { path: "hall-3d", lazy: () => (openMuseum(), ROUTES.hall()), handle: stage("hall") },
+      { path: "expo-temporaire", lazy: page(ROUTES.tempExpo, "TempExpo") },
+      { path: "a-propos", lazy: page(ROUTES.about, "About") },
       ...defiRoutes,
       { path: "*", element: <NotFound /> },
     ],

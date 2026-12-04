@@ -1,6 +1,6 @@
 // The WebGL experience (chrono corridor, museum galleries, cosmos) with the three.js scenes
 // replaced by stubs: what is tested here is the HTML interface driving them.
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type GalleryScene from "../components/three/museum/GalleryScene";
@@ -48,7 +48,7 @@ const dotName = new RegExp(`^${crispr.year} : ${crispr.title}`);
 
 async function openTimeline() {
   const view = renderRoute("/frise");
-  const tunnel = await screen.findByTestId("timeline-3d");
+  const tunnel = await screen.findByTestId("timeline-3d", {}, { timeout: 10_000 });
   const slider = screen.getByRole("slider", { name: "Année" });
   const stage = tunnel.closest<HTMLElement>(".fixed")!;
   return { ...view, slider, stage, tunnel };
@@ -157,7 +157,7 @@ describe("chrono corridor", () => {
     expect(dot).toHaveFocus();
 
     fireEvent.click(dot);
-    expect(router.state.location.pathname).toBe(`/expo/${crispr.id}`);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/expo/${crispr.id}`));
   });
 
   it("turns to a dot clicked while another exhibit is in front", async () => {
@@ -190,7 +190,7 @@ describe("chrono corridor", () => {
     act(() => scene.timeline.onHover(crispr.id));
     expect(screen.getByText(`${crispr.year} : ${crispr.title}`)).toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: "Ouvrir la fiche" }));
-    expect(router.state.location.pathname).toBe(`/expo/${crispr.id}`);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/expo/${crispr.id}`));
   });
 
   it("switches to the accessible 2D timeline", async () => {
