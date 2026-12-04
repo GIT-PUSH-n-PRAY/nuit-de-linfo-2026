@@ -1,7 +1,7 @@
 // The WebGL experience (chrono corridor, museum galleries, cosmos) with the three.js scenes
 // replaced by stubs: what is tested here is the HTML interface driving them.
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import { useLayoutEffect, type ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type GalleryScene from "../components/three/museum/GalleryScene";
 import type Timeline3D from "../components/three/Timeline3D";
@@ -22,8 +22,12 @@ vi.mock("../components/three/Timeline3D", () => ({
   },
 }));
 vi.mock("../components/three/museum/GalleryScene", () => ({
-  default: (props: ComponentProps<typeof GalleryScene>) => {
-    scene.museum = props;
+  default: function FakeGalleryScene(props: ComponentProps<typeof GalleryScene>) {
+    // keep the props of the render React commits: React 19 may also render the scene in a pass it
+    // throws away (with another nav), and a test driving that nav would see the screen never change
+    useLayoutEffect(() => {
+      scene.museum = props;
+    });
     return <div data-testid="museum-3d" />;
   },
 }));
