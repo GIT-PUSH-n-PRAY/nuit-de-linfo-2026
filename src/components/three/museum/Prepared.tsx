@@ -3,11 +3,12 @@
 // arriving while the visitor walks froze the page for a few hundred milliseconds. Here new objects
 // are compiled with compileAsync (in parallel, off the main thread with KHR_parallel_shader_compile),
 // their textures uploaded a couple per frame, and they appear a moment later, ready.
-import { Suspense, useLayoutEffect, useRef, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useThree } from "@react-three/fiber";
 import type * as THREE from "three";
 import { texturesOf, upload } from "./gpu";
 import { flagShadows, markCompiled } from "./quality";
+import { addPending, removePending } from "./pending";
 import { flagDetail } from "./detail";
 
 export function Prepared({ children }: { children: ReactNode }) {
@@ -40,10 +41,23 @@ export function Prepared({ children }: { children: ReactNode }) {
   return <group ref={ref}>{children}</group>;
 }
 
-/** A Suspense boundary whose content appears once ready to draw (see Prepared). */
-export function Ready({ children }: { children: ReactNode }) {
+/** Rendered while a critical boundary loads: counted, so the loading screen waits for it. */
+function Pending() {
+  useEffect(() => {
+    addPending();
+    return removePending;
+  }, []);
+  return null;
+}
+
+/**
+ * A Suspense boundary whose content appears once ready to draw (see Prepared). `critical`: part of
+ * the first view (the rotunda), which the loading screen waits for, so it never opens on a
+ * half-built room.
+ */
+export function Ready({ children, critical: isCritical = false }: { children: ReactNode; critical?: boolean }) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={isCritical ? <Pending /> : null}>
       <Prepared>{children}</Prepared>
     </Suspense>
   );

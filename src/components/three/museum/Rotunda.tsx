@@ -279,7 +279,7 @@ function Plinth({ n }: { n: number }) {
           </Text>
         </group>
       ))}
-      <Ready>
+      <Ready critical>
         <DecorModel url="/models/decor/marble_bust.glb" size={0.85} position={[0, 1.44, 0]} rotation={Math.PI} />
       </Ready>
     </group>
@@ -297,7 +297,7 @@ export function Rotunda({ plan, onFloor }: { plan: MuseumPlan; onFloor: FloorHan
   useEffect(() => () => oculus.dispose(), [oculus]);
   return (
     <group>
-      <Ready>
+      <Ready critical>
         <Floor onFloor={onFloor} />
         <Drum n={n} />
         <Plinth n={n} />
@@ -307,7 +307,7 @@ export function Rotunda({ plan, onFloor }: { plan: MuseumPlan; onFloor: FloorHan
       <primitive object={oculus} />
       <primitive object={oculus.target} />
       {/* brass vases on low pedestals between the doorways */}
-      <Ready>
+      <Ready critical>
         {Array.from({ length: n }, (_, i) => {
           const t = theta(wingAngle(i)) - Math.PI / n;
           const r = R - 0.75;
