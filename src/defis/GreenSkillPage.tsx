@@ -25,6 +25,7 @@ const GAINS: { what: string; before: string; after: string }[] = [
   { what: "Python : appels HTTP + requêtes SQL pour 300 quittances", before: "300 + 300", after: "1 + 1" },
   { what: "Musée : page d'une œuvre, modèle 3D hors de l'écran (appels de dessin WebGL par seconde)", before: "1 440", after: "180" },
   { what: "Musée : page d'une œuvre en mouvement réduit (appels de dessin par seconde)", before: "1 237", after: "0" },
+  { what: "nopCommerce (open source) : allers-retours à la base pour exporter 2 000 produits, cache vide (reproduction)", before: "6 165", after: "6" },
   { what: "Musée : rotonde, images par seconde (GTX 1650 Ti)", before: "24 ips", after: "57 ips" },
   { what: "Musée : appels de dessin en entrant dans une aile", before: "1 717", after: "424" },
 ];
@@ -45,12 +46,12 @@ export function GreenSkillPage() {
       <p className="mt-4 text-lg">
         Une compétence (« skill ») pour Claude qui repère le code qui gaspille du processeur, de la mémoire, des entrées-sorties ou
         du réseau, le corrige par le plus petit changement possible, puis <strong>mesure le gain</strong>. Nous l'avons appliquée au
-        code de ce musée, et à des exemples métier de gestion locative en C#, JavaScript, Python, PHP et SQL.
+        code de ce musée, à quatre projets open source et à des exemples métier de gestion locative en C#, JavaScript, Python, PHP et SQL.
       </p>
       <ul className="mt-6 flex flex-wrap gap-3">
         <li>
           <a className="inline-block rounded-full bg-ink px-4 py-2 font-semibold text-void" href="/greenskill-analyser.zip" download>
-            Télécharger la skill (.zip, 35 Ko)
+            Télécharger la skill (.zip, 37 Ko)
           </a>
         </li>
         <li>
@@ -138,6 +139,41 @@ export function GreenSkillPage() {
         <p className="mt-3 text-sm text-muted">
           Méthode, machine et détail de chaque correction dans le <a className="underline" href={REPORT}>rapport</a>. Les exemples
           « avant / après » et leurs bancs d'essai sont dans <a className="underline" href={EXAMPLES}>examples/</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="gs-oss" className="mt-12">
+        <h2 id="gs-oss" className="text-2xl font-bold">Sur des projets open source</h2>
+        <p className="mt-4">
+          Lancée telle quelle sur quatre dépôts publics, la skill a trouvé et confirmé de vrais gaspillages, et écarté ses propres faux
+          positifs :
+        </p>
+        <ul className="mt-4 list-disc space-y-2 pl-6">
+          <li>
+            <strong>nopCommerce</strong> (e-commerce C#, 641 000 lignes, scanné en 15 s) : l'export des produits interroge la base pour
+            chaque produit. Un chargement groupé fait passer de 6 165 à 6 allers-retours pour 2 000 produits.
+          </li>
+          <li>
+            <strong>eShopOnWeb</strong> (application de référence Microsoft) : chaque sonde de santé crée un <code>HttpClient</code> neuf
+            et télécharge tout le catalogue.
+          </li>
+          <li>
+            <strong>react-three-next</strong> (modèle three.js) : la cible de rendu du post-traitement n'est jamais libérée.
+          </li>
+          <li>
+            <strong>jellyfin-web</strong> : la boucle de 20 ms de la manette, signalée, est écartée après lecture : elle ne tourne que manette
+            branchée.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="gs-tokens" className="mt-12">
+        <h2 id="gs-tokens" className="text-2xl font-bold">Coût en tokens contre gain</h2>
+        <p className="mt-4">
+          Chaque scan estime ce que l'audit va coûter en tokens. L'audit de ce musée : environ 18 000 tokens, contre 197 000 pour lire tout
+          le dépôt. nopCommerce : 23 500, contre 6,5 millions, que personne ne pourrait faire lire à un modèle. L'audit se paie une fois,
+          le gain revient à chaque visite ou à chaque export. La skill ne corrige donc ni le code qui ne tourne qu'une fois, ni les
+          petites boucles : là, le gain ne rembourserait pas les tokens.
         </p>
       </section>
 
