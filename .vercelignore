@@ -8,3 +8,6 @@ node_modules
 *.blend
 *.blend1
 le_mus_e_du_futur_*.md
+dist-before
+greenskill-measure-*.json
+greenskill-findings.json

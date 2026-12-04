@@ -11,3 +11,10 @@ test-results.json
 
 .vercel
 .env*
+
+.vercel
+
+# GreenSkill measurement output
+dist-before
+greenskill-measure-*.json
+greenskill-findings.json

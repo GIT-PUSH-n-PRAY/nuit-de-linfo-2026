@@ -17,6 +17,9 @@ const WALK = 2.6; // m/s
 const ROUTE = 4.2; // m/s when walking to a clicked point
 const TURN = 1.9; // rad/s
 
+/** scratch colour for the fog goal, reused every frame (no allocation in the frame loop) */
+const GOAL_FOG = new THREE.Color();
+
 const zoneKey = (z: Zone) => (z.kind === "rotunda" ? "rotunda" : `${z.wing}-${z.era}`);
 
 export function Navigator({ nav, debug }: { nav: Nav; debug?: React.RefObject<HTMLElement | null> }) {
@@ -106,7 +109,7 @@ export function Navigator({ nav, debug }: { nav: Nav; debug?: React.RefObject<HT
     if (zoneKey(zone) !== zoneKey(snap.zone)) nav.set({ zone });
     const room = zone.kind === "wing" ? nav.plan.wings[zone.wing]?.room : undefined;
     const goal = room && zone.kind === "wing" ? THEMES[room][zone.era].fog : ROTUNDA.fog;
-    fog.lerp(new THREE.Color(goal), reduced ? 1 : 1 - Math.exp(-dt * 2));
+    fog.lerp(GOAL_FOG.set(goal), reduced ? 1 : 1 - Math.exp(-dt * 2));
     if (scene.fog) (scene.fog as THREE.FogExp2).color.copy(fog);
     if (scene.background instanceof THREE.Color) scene.background.copy(fog);
 

@@ -2,7 +2,7 @@
 // spotlights on the exhibits nearest the visitor, and the visitor (Navigator / InspectRig).
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Environment, PerformanceMonitor } from "@react-three/drei";
+import { Environment, PerformanceMonitor, useProgress } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
@@ -15,10 +15,13 @@ import { useNav, type InspectMode, type Nav } from "./nav";
 import { ENV_FILE, preloadMuseum } from "./preload";
 import { texturesOf, upload, uploadSome } from "./gpu";
 import { flagShadows, RICH } from "./quality";
+import { frugalRenderer } from "../../../three/renderer";
 import { Rotunda } from "./Rotunda";
 import { Wing, type FloorHandlers } from "./Wing";
 
 const SPOTS = 6;
+/** the visitor must move this far (squared, in metres) before the spotlights are reassigned */
+const MOVED_SQ = 0.15 * 0.15;
 /** the nearest spotlights also cast shadows (vitrines, benches, the visitor's way) */
 const SHADOWED = 3;
 
@@ -64,18 +67,23 @@ function SpotPool({ plan, nav }: { plan: MuseumPlan; nav: Nav }) {
     },
     [lights, scene],
   );
-  const points = useMemo(() => plan.bays.map((b) => ({ b, p: bayPoints(b) })), [plan]);
+  // one entry per bay, reused every frame (GreenSkill GS-3D-01: no allocation in the frame loop)
+  const points = useMemo(() => plan.bays.map((b) => ({ b, p: bayPoints(b), d: 0 })), [plan]);
   const colors = useMemo(() => new Map(plan.bays.map((b) => [b, new THREE.Color(THEMES[b.room][b.era].light)])), [plan]);
+  const last = useMemo(() => ({ pos: new THREE.Vector3(Infinity, 0, 0), here: NaN, points }), [points]);
 
   useFrame(() => {
     const zone = nav.get().zone;
     const here = zone.kind === "wing" ? zone.wing : -1;
-    const near = points
-      .map((x) => ({ ...x, d: x.p.target.distanceTo(camera.position) + (x.b.wing === here ? 0 : 6) }))
-      .sort((a, b) => a.d - b.d)
-      .slice(0, SPOTS);
+    // GS-3D-02: the nearest bays only change when the visitor moves; standing still, the lights stay put
+    if (here === last.here && camera.position.distanceToSquared(last.pos) < MOVED_SQ) return;
+    last.here = here;
+    last.pos.copy(camera.position);
+    for (const x of points) x.d = x.p.target.distanceTo(camera.position) + (x.b.wing === here ? 0 : 6);
+    points.sort((a, b) => a.d - b.d);
+    const near = points;
     lights.forEach((l, i) => {
-      const s = near[i];
+      const s = i < SPOTS ? near[i] : undefined;
       if (!s) {
         l.intensity = 0;
         return;
@@ -189,6 +197,9 @@ const UPLOADS_PER_FRAME = 2;
 /** how long the scene must stop growing (models arriving) before the rest is prepared */
 const SETTLE_S = 1.5;
 
+/** once nothing loads any more, the scene is checked for new meshes every this many frames */
+const IDLE_WALK_EVERY = 30;
+
 /**
  * Gets every room ready before the visitor walks into it.
  *
@@ -203,21 +214,29 @@ const SETTLE_S = 1.5;
  */
 function Warmup() {
   const { gl, scene, camera } = useThree();
-  const s = useRef({ meshes: 0, changedAt: 0, warmedMeshes: 0, todo: [] as THREE.Object3D[] });
+  const s = useRef({ meshes: 0, changedAt: 0, warmedMeshes: 0, todo: [] as THREE.Object3D[], loaded: -1, frame: 0 });
   useFrame(({ clock }) => {
     const st = s.current;
-    let meshes = 0;
-    scene.traverse((o) => {
-      if (!(o as THREE.Mesh).isMesh) return;
-      meshes++;
-      flagShadows(o);
-    });
-    if (meshes !== st.meshes) {
-      st.meshes = meshes;
-      st.changedAt = clock.elapsedTime;
+    // GS-3D-02: walking the whole scene every frame cost ~5 % of the CPU once the museum was
+    // ready. New meshes arrive with loaded files (models, fonts), so the walk runs every frame
+    // while files arrive and for a while after, then only twice a second as a safety net.
+    const progress = useProgress.getState();
+    const busy = progress.active || progress.loaded !== st.loaded || st.todo.length > 0 || clock.elapsedTime - st.changedAt < SETTLE_S * 3;
+    st.loaded = progress.loaded;
+    if (busy || ++st.frame % IDLE_WALK_EVERY === 0) {
+      let meshes = 0;
+      scene.traverse((o) => {
+        if (!(o as THREE.Mesh).isMesh) return;
+        meshes++;
+        flagShadows(o);
+      });
+      if (meshes !== st.meshes) {
+        st.meshes = meshes;
+        st.changedAt = clock.elapsedTime;
+      }
     }
-    if (meshes > st.warmedMeshes && clock.elapsedTime - st.changedAt > SETTLE_S) {
-      st.warmedMeshes = meshes;
+    if (st.meshes > st.warmedMeshes && clock.elapsedTime - st.changedAt > SETTLE_S) {
+      st.warmedMeshes = st.meshes;
       st.todo = [...scene.children];
     }
     const next = st.todo.shift();
@@ -287,8 +306,10 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug, children
   const groups = useMemo(() => new Map<string, THREE.Group>(), []);
   const register = useCallback<Register>((key, g) => void (g ? groups.set(key, g) : groups.delete(key)), [groups]);
   preloadMuseum();
-  // full resolution, lowered only while the device cannot keep up (and raised again when it can)
-  const [dpr, setDpr] = useState(MAX_DPR);
+  // full quality, lowered a rung at a time only while the device cannot keep up (and raised again
+  // when it can): 2 = everything, 1 = 1 pixel per CSS pixel, 0 = also no ambient occlusion or MSAA
+  const [level, setLevel] = useState(2);
+  const dpr = level === 2 ? MAX_DPR : 1;
 
   return (
     <Canvas
@@ -298,6 +319,7 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug, children
       gl={{ antialias: !RICH, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 0.95 }}
       shadows={RICH ? { enabled: true, type: THREE.PCFShadowMap } : false}
       aria-hidden="true"
+      onCreated={frugalRenderer}
       onPointerMissed={() => {
         nav.reticle.visible = false;
       }}
@@ -315,7 +337,12 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug, children
         <Bays plan={plan} nav={nav} isVisited={isVisited} onSelect={onSelect} register={register} />
       </Suspense>
       <Suspense fallback={null}>{children}</Suspense>
-      <PerformanceMonitor flipflops={4} onDecline={() => setDpr(1)} onIncline={() => setDpr(MAX_DPR)} onFallback={() => setDpr(1)} />
+      <PerformanceMonitor
+        flipflops={4}
+        onDecline={() => setLevel((l) => Math.max(0, l - 1))}
+        onIncline={() => setLevel((l) => Math.min(2, l + 1))}
+        onFallback={() => setLevel(1)}
+      />
       <Culler plan={plan} nav={nav} groups={groups} />
       <SpotPool plan={plan} nav={nav} />
       <Navigator nav={nav} debug={debug} />
@@ -324,9 +351,9 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug, children
       <DevProbe nav={nav} />
       <Warmup />
       {RICH && (
-        <EffectComposer multisampling={4}>
+        <EffectComposer multisampling={level > 0 ? 4 : 0}>
           {/* contact shadows in every corner, under every case: what gives the rooms their depth */}
-          {fx("ao") ? <N8AO aoRadius={1.1} distanceFalloff={0.8} intensity={2.4} quality="medium" halfRes /> : <></>}
+          {fx("ao") && level > 0 ? <N8AO aoRadius={1.1} distanceFalloff={0.8} intensity={2.4} quality="medium" halfRes /> : <></>}
           {/* only what is brighter than white glows: the lines of light, the fixtures, the timeline */}
           {fx("bloom") ? <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.55} /> : <></>}
           <ToneMapping mode={ToneMappingMode.NEUTRAL} />

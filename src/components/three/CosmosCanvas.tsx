@@ -6,6 +6,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Sparkles, Stars } from "@react-three/drei";
 import * as THREE from "three";
+import { frugalRenderer } from "../../three/renderer";
 import { cosmosStore } from "../../context/cosmosStore";
 import { useCosmos } from "../../hooks/useCosmos";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
@@ -271,8 +272,12 @@ export default function CosmosCanvas({ stage, roomId, nebula, covered }: Props) 
         camera={{ position: [0, 0, 14], fov: 50, near: 0.1, far: 200 }}
         dpr={[1, 1.5]}
         frameloop={paused ? "never" : still && !warp ? "demand" : "always"}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
-        onCreated={() => setCreated(true)}
+        // a background sky does not need the discrete GPU of a dual-GPU laptop: the browser chooses
+        gl={{ antialias: true }}
+        onCreated={(s) => {
+          frugalRenderer(s);
+          setCreated(true);
+        }}
       >
         <color attach="background" args={["#04060c"]} />
         <Nebula colors={nebula} intensity={intensity} still={still} />

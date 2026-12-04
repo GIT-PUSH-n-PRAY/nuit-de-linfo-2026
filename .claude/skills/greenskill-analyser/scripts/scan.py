@@ -1,0 +1,586 @@
+#!/usr/bin/env python3
+"""GreenSkill scanner: finds candidate resource-wasting patterns, fast and without dependencies.
+
+It does not decide: it points. Claude then reads only the reported lines and confirms or rejects
+each candidate (see SKILL.md). Standard library only, Python 3.8+.
+
+    python scan.py <path> [--out findings.json] [--max-print 40] [--asset-kb 500] [--include-tests]
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import os
+import re
+import sys
+import time
+from dataclasses import asdict, dataclass, field
+
+VERSION = "1.0.0"
+
+SKIP_DIRS = {
+    "node_modules", ".git", ".svn", "bin", "obj", "coverage", "test-results", "playwright-report",
+    ".next", ".nuxt", ".vercel", ".turbo", ".cache", "__pycache__", ".venv", "venv", ".idea", ".vs",
+    ".claude", "packages", "vendor", "dist", "build", "out",
+}
+TEST_DIRS = {"tests", "test", "e2e", "__tests__", "spec"}
+BRACE_EXT = {".cs", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}
+PY_EXT = {".py"}
+STATIC_DIRS = ("public", "static", "wwwroot", "assets")
+ASSET_EXT = {".glb", ".gltf", ".hdr", ".exr", ".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".mp3",
+             ".wav", ".ogg", ".m4a", ".mp4", ".webm", ".mov", ".ttf", ".otf", ".woff", ".woff2", ".ktx2",
+             ".bin", ".svg", ".json", ".pdf"}
+
+
+@dataclass
+class Finding:
+    id: str
+    title: str
+    severity: str  # high | medium | low
+    resource: str
+    file: str
+    line: int
+    snippet: str
+    note: str = ""
+
+
+@dataclass
+class Report:
+    tool: str = "greenskill-analyser/scan.py"
+    version: str = VERSION
+    root: str = ""
+    files_scanned: int = 0
+    lines_scanned: int = 0
+    duration_ms: float = 0.0
+    findings: list = field(default_factory=list)
+
+
+RULES = {
+    # id: (title, severity, resource)
+    "GS-CS-01": ("String concatenation in a loop", "high", "CPU, RAM (GC)"),
+    "GS-CS-02": ("HTTP / web-service call inside a loop", "high", "network, I/O"),
+    "GS-CS-03": ("new HttpClient per call", "high", "sockets, RAM"),
+    "GS-CS-04": ("Materialising or counting just to test emptiness", "medium", "CPU, RAM"),
+    "GS-CS-05": ("Database query inside a loop (N+1)", "high", "DB I/O, network"),
+    "GS-CS-06": ("Disposable created without using", "medium", "RAM, handles"),
+    "GS-CS-07": ("Regex constructed inside a loop", "medium", "CPU"),
+    "GS-JS-01": ("Network call inside a loop", "high", "network"),
+    "GS-JS-02": ("DOM query or layout read inside a loop / frame", "medium", "CPU (reflow)"),
+    "GS-JS-03": ("setInterval polling / timer-driven work", "medium", "CPU, network"),
+    "GS-JS-04": ("High-frequency listener without passive / throttle", "medium", "CPU"),
+    "GS-JS-05": ("Whole-library import", "medium", "bundle, network"),
+    "GS-JS-06": ("String concatenation in a loop", "low", "CPU, RAM"),
+    "GS-JS-07": ("Image without lazy loading or dimensions", "medium", "network, CPU (layout)"),
+    "GS-JS-08": ("JSON round-trip deep copy", "low", "CPU, RAM"),
+    "GS-3D-01": ("Allocation inside the frame loop", "high", "CPU, RAM (GC), FPS"),
+    "GS-3D-02": ("Scene traversal or sort every frame", "high", "CPU, FPS"),
+    "GS-3D-03": ("Render loop never idles (no frameloop control)", "medium", "GPU, CPU, battery"),
+    "GS-3D-04": ("No adaptive quality / high pixel ratio", "medium", "GPU, FPS"),
+    "GS-3D-05": ("GPU resources created without dispose", "medium", "GPU RAM"),
+    "GS-PY-01": ("String concatenation in a loop", "high", "CPU, RAM"),
+    "GS-PY-02": ("HTTP call inside a loop", "high", "network"),
+    "GS-PY-03": ("Database query inside a loop (N+1)", "high", "DB I/O"),
+    "GS-PY-04": ("Membership test on a list inside a loop", "medium", "CPU"),
+    "GS-PY-05": ("Whole file read into memory", "low", "RAM"),
+    "GS-AS-01": ("Large static file", "medium", "network, storage"),
+    "GS-AS-02": ("Static file referenced nowhere", "low", "storage, network"),
+    "GS-AS-03": ("No long cache for static files", "medium", "network"),
+    "GS-AS-04": ("Large JS chunk", "medium", "network, CPU (parse)"),
+}
+
+
+class Scanner:
+    def __init__(self, root: str, include_tests: bool, asset_kb: int):
+        self.root = os.path.abspath(root)
+        self.base = self.root if os.path.isdir(self.root) else os.path.dirname(self.root)
+        self.include_tests = include_tests
+        self.asset_kb = asset_kb
+        self.report = Report(root=self.root)
+        self.source_text: list[str] = []
+        self.any_perf_monitor = False
+
+    # ---------------------------------------------------------------- helpers
+    def rel(self, path: str) -> str:
+        return os.path.relpath(path, self.base).replace(os.sep, "/")
+
+    def add(self, rid: str, path: str, line: int, snippet: str, note: str = "", severity: str | None = None):
+        title, sev, res = RULES[rid]
+        self.report.findings.append(
+            Finding(rid, title, severity or sev, res, self.rel(path), line, snippet.strip()[:160], note)
+        )
+
+    def is_test(self, path: str) -> bool:
+        name = os.path.basename(path)
+        if re.search(r"\.(test|spec)\.\w+$", name) or name.startswith("test_") or name.endswith("_test.py"):
+            return True
+        parts = set(self.rel(path).split("/")[:-1])
+        return bool(parts & TEST_DIRS)
+
+    @staticmethod
+    def is_generated(path: str, text: str) -> bool:
+        """Minified or generated output: not the code a person maintains."""
+        if re.search(r"\.min\.(js|css)$|\.(g|designer|generated)\.cs$", path):
+            return True
+        head = text[:400]
+        if re.search(r"GENERATED|auto-generated|<auto-generated|@generated|DO NOT EDIT", head, re.I):
+            return True
+        lines = text.count("\n") + 1
+        return len(text) > 20000 and len(text) / lines > 300
+
+    def files(self):
+        if os.path.isfile(self.root):
+            yield self.root
+            return
+        for d, dirs, names in os.walk(self.root):
+            dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not x.startswith(".")]
+            for n in names:
+                yield os.path.join(d, n)
+
+    # ---------------------------------------------------------------- run
+    def run(self) -> Report:
+        t0 = time.perf_counter()
+        sources = []
+        for path in self.files():
+            ext = os.path.splitext(path)[1].lower()
+            if ext in BRACE_EXT or ext in PY_EXT or ext in {".html", ".htm", ".cshtml", ".razor", ".vue", ".svelte"}:
+                try:
+                    with open(path, encoding="utf-8", errors="replace") as f:
+                        text = f.read()
+                except OSError:
+                    continue
+                self.source_text.append(text)
+                if self.is_generated(path, text):
+                    continue
+                if "PerformanceMonitor" in text or "AdaptiveDpr" in text or "usePerformanceMonitor" in text:
+                    self.any_perf_monitor = True
+                if not self.include_tests and self.is_test(path):
+                    continue
+                sources.append((path, ext, text))
+        for path, ext, text in sources:
+            self.report.files_scanned += 1
+            self.report.lines_scanned += text.count("\n") + 1
+            if ext in BRACE_EXT:
+                self.scan_brace(path, ext, text)
+            elif ext in PY_EXT:
+                self.scan_python(path, text)
+            if ext in {".html", ".htm", ".jsx", ".tsx", ".cshtml", ".razor", ".vue", ".svelte"}:
+                self.scan_img(path, text)
+        self.scan_assets()
+        self.report.duration_ms = round((time.perf_counter() - t0) * 1000, 1)
+        order = {"high": 0, "medium": 1, "low": 2}
+        self.report.findings.sort(key=lambda f: (order[f.severity], f.id, f.file, f.line))
+        return self.report
+
+    # ---------------------------------------------------------------- lexer
+    @staticmethod
+    def lex(text: str, csharp: bool):
+        """Returns (code, skel): code = comments blanked, strings kept; skel = string contents blanked too.
+        Newlines are preserved so line numbers match. JS template literals and ${} nesting are handled;
+        an unterminated ' or " string ends at the newline (keeps a stray apostrophe in JSX text local)."""
+        code, skel = [], []
+        i, n = 0, len(text)
+        mode = "code"  # code | line | block | str
+        quote = ""
+        verbatim = False
+        tpl_stack: list[int] = []  # brace depth at which each ${ opened
+        depth = 0
+        while i < n:
+            c = text[i]
+            nxt = text[i + 1] if i + 1 < n else ""
+            if mode == "code":
+                if c == "/" and nxt == "/":
+                    mode = "line"; code.append("  "); skel.append("  "); i += 2; continue
+                if c == "/" and nxt == "*":
+                    mode = "block"; code.append("  "); skel.append("  "); i += 2; continue
+                if c in "\"'`":
+                    mode, quote = "str", c
+                    verbatim = csharp and c == '"' and i > 0 and (text[i - 1] == "@" or text[i - 2:i] in ("$@", "@$"))
+                    code.append(c); skel.append(c); i += 1; continue
+                if c == "{":
+                    depth += 1
+                elif c == "}":
+                    if tpl_stack and depth == tpl_stack[-1]:
+                        tpl_stack.pop()
+                        mode, quote = "str", "`"
+                        code.append(c); skel.append(" "); i += 1; continue
+                    depth -= 1
+                code.append(c); skel.append(c); i += 1; continue
+            if mode == "line":
+                if c == "\n":
+                    mode = "code"; code.append(c); skel.append(c)
+                else:
+                    code.append(" "); skel.append(" ")
+                i += 1; continue
+            if mode == "block":
+                if c == "*" and nxt == "/":
+                    mode = "code"; code.append("  "); skel.append("  "); i += 2; continue
+                code.append(c if c == "\n" else " "); skel.append(c if c == "\n" else " "); i += 1; continue
+            # string
+            if c == "\\" and not verbatim and nxt:
+                code.append(c + nxt if nxt != "\n" else c + nxt); skel.append("  " if nxt != "\n" else " \n"); i += 2; continue
+            if c == "\n" and quote != "`" and not verbatim:
+                mode = "code"; code.append(c); skel.append(c); i += 1; continue
+            if quote == "`" and c == "$" and nxt == "{":
+                tpl_stack.append(depth)
+                mode = "code"; code.append("${"); skel.append("  "); i += 2; continue
+            if c == quote:
+                if verbatim and nxt == '"':
+                    code.append('""'); skel.append("  "); i += 2; continue
+                mode = "code"; code.append(c); skel.append(c); i += 1; continue
+            code.append(c); skel.append("\n" if c == "\n" else " "); i += 1
+        return "".join(code).split("\n"), "".join(skel).split("\n")
+
+    # ---------------------------------------------------------------- brace languages
+    LOOP_HDR = re.compile(r"\b(for|foreach|while)\s*\(|\bdo\s*$|\.(forEach|ForEach)\s*\(|Parallel\.For(Each)?\s*\(")
+    ITER_HDR = re.compile(r"\.(map|flatMap|filter|reduce|some|every|find|findIndex|Select|SelectMany|Where|Aggregate)\s*\(")
+    FRAME_HDR = re.compile(r"\buseFrame\s*\(|\.setAnimationLoop\s*\(|\bonBeforeRender\s*=")
+
+    def scan_brace(self, path: str, ext: str, text: str):
+        cs = ext == ".cs"
+        code, skel = self.lex(text, cs)
+        lines = text.split("\n")
+        stack: list[str] = []  # block kinds: loop | iter | frame | block
+        saved: list = []  # per open block: the header to resume after it (inline patterns), else None
+        header = []
+        paren = 0
+        ctx = []  # per line: (in_loop, in_iter, in_frame)
+        carry_loop = False
+        for ln, s in enumerate(skel):
+            in_loop_line = carry_loop or "loop" in stack
+            in_iter_line = "iter" in stack
+            in_frame_line = "frame" in stack
+            carry_loop = False
+            # a brace-less loop header governs its own line and the next one
+            if self.LOOP_HDR.search(s) and "{" not in s:
+                in_loop_line = True
+                if not s.rstrip().endswith(";"):
+                    carry_loop = True
+            for ch in s:
+                if ch == "(":
+                    paren += 1
+                elif ch == ")":
+                    paren = max(0, paren - 1)
+                if ch == "{":
+                    h = "".join(header)
+                    if paren > 0 and re.search(r"[(,:=]\s*$", h):
+                        # an object or destructuring pattern inside an argument list, e.g.
+                        # useFrame(({ clock }) => {...}): not the body, keep the header for it
+                        kind = "block"
+                        saved.append(header)
+                    else:
+                        kind = "frame" if self.FRAME_HDR.search(h) else "loop" if self.LOOP_HDR.search(h) else "iter" if self.ITER_HDR.search(h) else "block"
+                        saved.append(None)
+                    stack.append(kind)
+                    header = []
+                    in_loop_line = in_loop_line or kind == "loop"
+                    in_iter_line = in_iter_line or kind == "iter"
+                    in_frame_line = in_frame_line or kind == "frame"
+                elif ch == "}":
+                    if stack:
+                        stack.pop()
+                        prev = saved.pop()
+                        header = prev + ["{}"] if prev is not None else []
+                    else:
+                        header = []
+                elif ch == ";" and paren == 0:
+                    header = []
+                else:
+                    header.append(ch)
+            header.append(" ")
+            if len(header) > 2000:
+                header = header[-2000:]
+            ctx.append((in_loop_line, in_iter_line, in_frame_line))
+        if cs:
+            self.rules_cs(path, code, lines, ctx)
+        else:
+            self.rules_js(path, code, lines, ctx, text)
+
+    def rules_cs(self, path, code, lines, ctx):
+        str_vars = set()
+        for c in code:
+            for m in re.finditer(r"\b(?:string|String)\s+(\w+)\s*=|\bvar\s+(\w+)\s*=\s*\$?@?\"", c):
+                str_vars.add(m.group(1) or m.group(2))
+        for i, c in enumerate(code):
+            in_loop, in_iter, _ = ctx[i]
+            ln = i + 1
+            raw = lines[i] if i < len(lines) else c
+            if in_loop:
+                m = re.search(r"\b(\w+)\s*\+=\s*(.*)", c)
+                if m and (m.group(1) in str_vars or '"' in m.group(2)):
+                    self.add("GS-CS-01", path, ln, raw)
+                else:
+                    m = re.search(r"\b(\w+)\s*=\s*\1\s*\+", c)
+                    if m and (m.group(1) in str_vars or '"' in c):
+                        self.add("GS-CS-01", path, ln, raw)
+                if re.search(r"\.(Get|Post|Put|Patch|Delete|Send)Async\s*\(|\.(GetFromJson|PostAsJson|PutAsJson|GetString|GetByteArray|GetStream)Async\s*\(|\bDownload(String|Data)(TaskAsync)?\s*\(|WebRequest\.Create\s*\(|\bclient\.Execute(Async)?\s*\(", c):
+                    self.add("GS-CS-02", path, ln, raw)
+                if re.search(r"\.(Find|FindAsync|FirstOrDefault|FirstOrDefaultAsync|SingleOrDefault|SingleOrDefaultAsync|ToListAsync|CountAsync|AnyAsync|ExecuteReader|ExecuteReaderAsync|ExecuteScalar|ExecuteScalarAsync|ExecuteNonQuery|ExecuteNonQueryAsync|Query|QueryAsync|QueryFirst\w*)\s*\(", c) and re.search(r"\b(_?db|_?context|_?ctx|\w*Context|\w*Repository|_?repo|cmd|command|_?conn(ection)?)\b", c, re.I):
+                    self.add("GS-CS-05", path, ln, raw)
+                if re.search(r"\bnew\s+(SqlCommand|NpgsqlCommand|MySqlCommand)\s*\(", c):
+                    self.add("GS-CS-05", path, ln, raw)
+                if re.search(r"\bnew\s+Regex\s*\(|\bRegex\.(IsMatch|Match|Matches|Replace|Split)\s*\(\s*\w+\s*,\s*\w+[^\"]*$", c):
+                    self.add("GS-CS-07", path, ln, raw)
+            if re.search(r"\bnew\s+HttpClient\s*\(", c) and not re.search(r"\bstatic\b|\breadonly\b|AddSingleton|=>\s*new\s+HttpClient", c):
+                self.add("GS-CS-03", path, ln, raw, severity="high" if in_loop else None)
+            if re.search(r"\.ToList\(\)\s*\.\s*(Count|Any)\b|\.ToArray\(\)\s*\.\s*(Length|Any)\b|\.Count\(\)\s*(>|!=)\s*0|\.Count\(\)\s*==\s*0|\.Count\(\)\s*>=\s*1", c):
+                self.add("GS-CS-04", path, ln, raw)
+            m = re.search(r"\bnew\s+(SqlConnection|NpgsqlConnection|MySqlConnection|FileStream|StreamReader|StreamWriter|BinaryReader|BinaryWriter|MemoryStream|Process|HttpResponseMessage|Bitmap)\s*\(", c)
+            if m and not re.search(r"\busing\b|\breturn\b|=>", c):
+                self.add("GS-CS-06", path, ln, raw, severity="high" if in_loop else None)
+
+    def rules_js(self, path, code, lines, ctx, text):
+        for i, c in enumerate(code):
+            in_loop, in_iter, in_frame = ctx[i]
+            ln = i + 1
+            raw = lines[i] if i < len(lines) else c
+            if in_loop and re.search(r"\bfetch\s*\(|\baxios(\.\w+)?\s*\(|\$\.(ajax|get|post)\s*\(|\bawait\s+\w*(api|client|http)\w*\.(get|post|put|patch|delete|request)\s*\(", c, re.I):
+                self.add("GS-JS-01", path, ln, raw)
+            if (in_loop or in_frame) and re.search(r"document\.(querySelector(All)?|getElementById|getElementsBy\w+)\s*\(|\.(offset(Height|Width|Top|Left)|client(Height|Width)|scroll(Height|Width))\b|getBoundingClientRect\s*\(|getComputedStyle\s*\(", c):
+                self.add("GS-JS-02", path, ln, raw, severity="high" if in_frame else None)
+            if re.search(r"\bsetInterval\s*\(", c):
+                m = re.search(r",\s*(\d[\d_]*)\s*\)\s*;?\s*$", c)
+                ms = int(m.group(1).replace("_", "")) if m else None
+                note = f"interval {ms} ms" if ms else "interval not literal"
+                sev = "low" if ms and ms >= 5000 else "high" if ms and ms < 200 else None
+                self.add("GS-JS-03", path, ln, raw, note=note, severity=sev)
+            m = re.search(r"addEventListener\s*\(\s*[\"'](scroll|resize|wheel|touchmove|touchstart|pointermove|mousemove)[\"']", c)
+            if m:
+                window = " ".join(code[i:i + 4])
+                if "passive" not in window or m.group(1) in ("resize", "pointermove", "mousemove"):
+                    if not re.search(r"requestAnimationFrame|throttle|debounce|rafId|raf\b", " ".join(code[i:i + 12])):
+                        self.add("GS-JS-04", path, ln, raw, note=m.group(1))
+            if re.search(r"^\s*import\s+(\*\s+as\s+)?\w+\s+from\s+[\"'](lodash|moment|underscore|rxjs|jquery|ramda)[\"']|require\(\s*[\"'](lodash|moment|underscore)[\"']\s*\)", c):
+                self.add("GS-JS-05", path, ln, raw)
+            if in_loop and re.search(r"\b\w+\s*\+=\s*([\"'`]|\w+\s*\+\s*[\"'`])", c):
+                self.add("GS-JS-06", path, ln, raw)
+            if re.search(r"JSON\.parse\s*\(\s*JSON\.stringify\s*\(", c):
+                self.add("GS-JS-08", path, ln, raw, severity="medium" if (in_loop or in_frame) else None)
+            if in_frame:
+                if re.search(r"\bnew\s+(THREE\.)?(Vector[234]|Color|Matrix[34]|Quaternion|Euler|Box[23]|Sphere|Ray|Raycaster|Plane|Frustum|\w+Geometry|\w+Material|\w*Texture)\s*\(", c):
+                    self.add("GS-3D-01", path, ln, raw)
+                elif re.search(r"\.clone\s*\(\s*\)|\[\s*\.\.\.|\{\s*\.\.\.\w|\.(map|filter|slice|concat|flatMap)\s*\(|Object\.(keys|values|entries)\s*\(", c):
+                    self.add("GS-3D-01", path, ln, raw, severity="medium", note="array/object allocation")
+                if re.search(r"\.traverse(Visible)?\s*\(|\.getObjectBy(Name|Property|Id)\s*\(|\.sort\s*\(", c):
+                    self.add("GS-3D-02", path, ln, raw)
+        # canvases
+        for m in re.finditer(r"<Canvas\b", text):
+            ln = text.count("\n", 0, m.start()) + 1
+            tag = self.jsx_tag(text, m.start())
+            if "frameloop" not in tag:
+                self.add("GS-3D-03", path, ln, lines[ln - 1], note="no frameloop prop: renders continuously")
+            d = re.search(r"dpr\s*=\s*\{\s*\[\s*[\d.]+\s*,\s*([\d.]+)", tag)
+            if d and float(d.group(1)) > 1.5:
+                self.add("GS-3D-04", path, ln, lines[ln - 1], note=f"max dpr {d.group(1)}")
+            elif not self.any_perf_monitor and "dpr" not in tag:
+                self.add("GS-3D-04", path, ln, lines[ln - 1], note="no dpr cap, no PerformanceMonitor/AdaptiveDpr in project")
+            elif not self.any_perf_monitor:
+                self.add("GS-3D-04", path, ln, lines[ln - 1], severity="low", note="no PerformanceMonitor/AdaptiveDpr in project")
+        # disposal: imperative GPU resources in a file that never disposes
+        creates = [i for i, c in enumerate(code) if re.search(r"\bnew\s+(THREE\.)?(\w+Geometry|\w+Material|CanvasTexture|DataTexture|VideoTexture|Texture|WebGLRenderTarget)\s*\(", c)]
+        if creates and ".dispose(" not in text and "dispose" not in text:
+            i = creates[0]
+            self.add("GS-3D-05", path, i + 1, lines[i], note=f"{len(creates)} imperative GPU object(s), no dispose() in this file")
+
+    @staticmethod
+    def jsx_tag(text: str, start: int) -> str:
+        depth, i = 0, start
+        while i < len(text) and i < start + 4000:
+            ch = text[i]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+            elif ch == ">" and depth == 0 and text[i - 1] != "=":
+                return text[start:i + 1]
+            i += 1
+        return text[start:i]
+
+    def scan_img(self, path: str, text: str):
+        for m in re.finditer(r"<img\b", text):
+            tag = self.jsx_tag(text, m.start())
+            missing = [a for a in ("loading", "width", "height") if not re.search(rf"\b{a}\s*=", tag)]
+            if "{...props}" in tag or "{...rest}" in tag:
+                continue
+            if missing:
+                ln = text.count("\n", 0, m.start()) + 1
+                self.add("GS-JS-07", path, ln, text.split("\n")[ln - 1], note="missing " + ", ".join(missing))
+
+    # ---------------------------------------------------------------- python (ast)
+    def scan_python(self, path: str, text: str):
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            return
+        lines = text.split("\n")
+        scanner = self
+
+        str_names, list_names = set(), set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                v, name = node.value, node.targets[0].id
+                if isinstance(v, (ast.JoinedStr,)) or (isinstance(v, ast.Constant) and isinstance(v.value, str)):
+                    str_names.add(name)
+                if isinstance(v, (ast.List, ast.ListComp)) or (isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "list"):
+                    list_names.add(name)
+
+        def snippet(node):
+            return lines[node.lineno - 1] if 0 < node.lineno <= len(lines) else ""
+
+        class V(ast.NodeVisitor):
+            def __init__(self):
+                self.loop = 0
+
+            def visit_loop(self, node):
+                for child in (node.body + node.orelse):
+                    self.loop += 1
+                    self.visit(child)
+                    self.loop -= 1
+                if hasattr(node, "iter"):
+                    self.visit(node.iter)
+                if hasattr(node, "test"):
+                    self.visit(node.test)
+
+            visit_For = visit_AsyncFor = visit_While = visit_loop
+
+            def visit_comp(self, node):
+                self.loop += 1
+                self.generic_visit(node)
+                self.loop -= 1
+
+            visit_ListComp = visit_SetComp = visit_DictComp = visit_GeneratorExp = visit_comp
+
+            def visit_FunctionDef(self, node):
+                saved, self.loop = self.loop, 0
+                self.generic_visit(node)
+                self.loop = saved
+
+            visit_AsyncFunctionDef = visit_Lambda = visit_FunctionDef
+
+            def visit_AugAssign(self, node):
+                if self.loop and isinstance(node.op, ast.Add) and isinstance(node.target, ast.Name):
+                    v = node.value
+                    is_str = isinstance(v, ast.JoinedStr) or (isinstance(v, ast.Constant) and isinstance(v.value, str))
+                    is_str = is_str or (isinstance(v, ast.BinOp) and any(isinstance(x, (ast.JoinedStr,)) or (isinstance(x, ast.Constant) and isinstance(x.value, str)) for x in (v.left, v.right)))
+                    if is_str or node.target.id in str_names:
+                        scanner.add("GS-PY-01", path, node.lineno, snippet(node))
+                self.generic_visit(node)
+
+            def visit_Call(self, node):
+                f = node.func
+                name = ""
+                if isinstance(f, ast.Attribute):
+                    base = f.value.id if isinstance(f.value, ast.Name) else (f.value.attr if isinstance(f.value, ast.Attribute) else "")
+                    name = f"{base}.{f.attr}"
+                    if self.loop and base in ("requests", "httpx", "session", "s", "client", "http") and f.attr in ("get", "post", "put", "patch", "delete", "request", "head"):
+                        scanner.add("GS-PY-02", path, node.lineno, snippet(node))
+                    elif self.loop and f.attr in ("execute",) or (self.loop and base == "objects" and f.attr in ("get", "filter")):
+                        scanner.add("GS-PY-03", path, node.lineno, snippet(node))
+                    elif f.attr in ("read", "readlines") and not node.args and isinstance(f.value, ast.Name) and f.value.id in ("f", "fh", "fp", "file", "infile"):
+                        scanner.add("GS-PY-05", path, node.lineno, snippet(node))
+                elif isinstance(f, ast.Name):
+                    name = f.id
+                    if self.loop and f.id in ("urlopen",):
+                        scanner.add("GS-PY-02", path, node.lineno, snippet(node))
+                self.generic_visit(node)
+
+            def visit_Compare(self, node):
+                if self.loop:
+                    for op, comp in zip(node.ops, node.comparators):
+                        if isinstance(op, (ast.In, ast.NotIn)) and (isinstance(comp, (ast.List,)) and len(comp.elts) > 8 or isinstance(comp, ast.Name) and comp.id in list_names):
+                            scanner.add("GS-PY-04", path, node.lineno, snippet(node))
+                self.generic_visit(node)
+
+        V().visit(tree)
+
+    # ---------------------------------------------------------------- assets
+    def scan_assets(self):
+        if not os.path.isdir(self.root):
+            return
+        corpus = "\n".join(self.source_text)
+        # data files can reference assets too
+        for d, dirs, names in os.walk(self.root):
+            dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not x.startswith(".") and x not in STATIC_DIRS]
+            for n in names:
+                if n.endswith(".json") and n not in ("package.json", "package-lock.json", "tsconfig.json"):
+                    try:
+                        with open(os.path.join(d, n), encoding="utf-8", errors="replace") as f:
+                            corpus += f.read(2_000_000)
+                    except OSError:
+                        pass
+        threshold = self.asset_kb * 1024
+        has_static = False
+        for sd in STATIC_DIRS:
+            top = os.path.join(self.root, sd)
+            if not os.path.isdir(top):
+                continue
+            has_static = True
+            for d, dirs, names in os.walk(top):
+                for n in names:
+                    p = os.path.join(d, n)
+                    ext = os.path.splitext(n)[1].lower()
+                    if ext not in ASSET_EXT:
+                        continue
+                    size = os.path.getsize(p)
+                    stem = os.path.splitext(n)[0]
+                    prefix = stem.rsplit("_", 1)[0] if "_" in stem else ""
+                    referenced = (n in corpus or (len(stem) > 3 and stem in corpus)
+                                  or (len(prefix) > 3 and re.search(re.escape(prefix) + r"[`'\"]", corpus) is not None))
+                    if size >= threshold:
+                        self.add("GS-AS-01", p, 0, f"{n}: {size / 1024 / 1024:.2f} MB", note="not referenced in source" if not referenced else "")
+                    elif not referenced and size >= 20 * 1024 and n not in ("favicon.ico", "robots.txt", "manifest.json", "site.webmanifest", "credits.json"):
+                        self.add("GS-AS-02", p, 0, f"{n}: {size / 1024:.0f} KB")
+        if has_static:
+            cfgs = [os.path.join(self.root, c) for c in ("vercel.json", "netlify.toml", "_headers", os.path.join("public", "_headers"), "web.config", "nginx.conf", "firebase.json", "staticwebapp.config.json")]
+            existing = [c for c in cfgs if os.path.isfile(c)]
+            cached = False
+            for c in existing:
+                with open(c, encoding="utf-8", errors="replace") as f:
+                    if re.search(r"cache-control|max-age|immutable", f.read(), re.I):
+                        cached = True
+            if not cached:
+                self.add("GS-AS-03", existing[0] if existing else os.path.join(self.root, "public"), 0,
+                         "no Cache-Control / max-age rule found in hosting config")
+        dist = os.path.join(self.root, "dist", "assets")
+        if os.path.isdir(dist):
+            for n in os.listdir(dist):
+                p = os.path.join(dist, n)
+                if n.endswith(".js") and os.path.getsize(p) >= 500 * 1024:
+                    self.add("GS-AS-04", p, 0, f"{n}: {os.path.getsize(p) / 1024:.0f} KB")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="GreenSkill: scan code for resource-wasting patterns")
+    ap.add_argument("path", nargs="?", default=".")
+    ap.add_argument("--out", default="greenskill-findings.json", help="JSON output file ('-' for none)")
+    ap.add_argument("--max-print", type=int, default=40)
+    ap.add_argument("--asset-kb", type=int, default=500, help="large static file threshold in KB")
+    ap.add_argument("--include-tests", action="store_true")
+    args = ap.parse_args(argv)
+    if not os.path.exists(args.path):
+        print(f"path not found: {args.path}", file=sys.stderr)
+        return 2
+    rep = Scanner(args.path, args.include_tests, args.asset_kb).run()
+    data = asdict(rep)
+    if args.out != "-":
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+    counts: dict[str, int] = {}
+    for f in rep.findings:
+        counts[f.id] = counts.get(f.id, 0) + 1
+    print(f"GreenSkill scan v{VERSION}: {rep.files_scanned} files, {rep.lines_scanned} lines in {rep.duration_ms} ms -> {len(rep.findings)} candidates")
+    for rid in sorted(counts):
+        print(f"  {rid:9} x{counts[rid]:<3} {RULES[rid][0]}")
+    for f in rep.findings[: args.max_print]:
+        loc = f"{f.file}:{f.line}" if f.line else f.file
+        note = f"  [{f.note}]" if f.note else ""
+        print(f"[{f.severity:6}] {f.id} {loc}{note}\n          {f.snippet}")
+    if len(rep.findings) > args.max_print:
+        print(f"... {len(rep.findings) - args.max_print} more in {args.out}")
+    if args.out != "-":
+        print(f"-> {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
