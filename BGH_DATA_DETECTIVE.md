@@ -64,9 +64,18 @@ L'utilisateur dispose ainsi de **4 capacités agentiques** à haute valeur ajout
 
 ---
 
-## 4. Script de démo vidéo (≤ 90 secondes) ou légendes des 3 captures
+## 4. Démo vidéo (≤ 90 secondes) et trois captures légendées
 
-### Trois captures légendées prêtes à déposer
-1. **Capture 1 — Résultat biaisé, preuve source et trace d'outils de l'Agent Groq :** *Sur `/expo/crispr-2012`, l'Agent Inspecteur BGH exécute `inspect_anomaly_math` et `audit_story_vs_metadata`, prouvant qu'un triplon du mot-clé « biologie » gonfle artificiellement « L'enzyme qui mange le plastique » à 8,85 pts (#2).*
-2. **Capture 2 — Rejeu d'anomalies (dont cas piège IA) et comparatif Avant / Après :** *Comparaison côte à côte entre le classement brut et le classement après dédoublonnage (« Le premier rein imprimé » retrouve le rang #2 à 4,45 pts contre 2,85 pts, marge de 1,60 pt).*
-3. **Capture 3 — Décision humaine motivée, cartes réordonnées et Procès-Verbal d'Audit :** *Après validation du motif, les cartes « Dans la même veine » se réordonnent en direct et l'arbitrage horodaté alimente le registre global et le Procès-Verbal IA sur `/data-detective`.*
+Démo vidéo (89 s) : déposée sur la plateforme avec le rendu. Elle rejoue le cas phare sur le site en ligne, de la preuve au registre.
+
+1. **Capture 1 : le résultat et sa preuve.** Sur la fiche CRISPR-Cas9, la règle de calcul et la donnée brute : le tag « biologie » apparaît 3 fois sur « L'enzyme qui mange le plastique ». Chaque tag partagé valant +3 pts, elle obtient 8,85 pts et passe au rang #2.
+
+   ![Capture 1 : règle de calcul, donnée brute et tableau des scores](docs/media/bgh/capture-1-resultat-et-preuve.jpg)
+
+2. **Capture 2 : l'incohérence rejouée, avant / après.** Après dédoublonnage, « Le premier rein imprimé » retrouve la 2ᵉ place (4,45 pts) et l'enzyme tombe à 2,85 pts (rang #3), avec 1,60 pt de marge.
+
+   ![Capture 2 : classement initial et classement estimé après correction](docs/media/bgh/capture-2-avant-apres.jpg)
+
+3. **Capture 3 : la décision enregistrée.** La correction est acceptée avec son motif ; le registre de `/data-detective` garde le choix, le motif, l'horodatage et les classements avant / après.
+
+   ![Capture 3 : registre de traçabilité avec la décision et son motif](docs/media/bgh/capture-3-decision-registre.jpg)
