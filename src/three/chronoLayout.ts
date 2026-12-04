@@ -5,7 +5,7 @@ import { wingOf, type Wing } from "../lib/era";
 import { FIRST_YEAR, LAST_YEAR, PRESENT, type TimelineStop } from "../lib/timeline";
 import { ENTRY_Z, STEP, type MuseumLayout, type Station } from "./museumLayout";
 
-export const YEAR_M = 3;
+export const YEAR_M = 3.8;
 /** the camera walks this far before the year it is "at", so that year's exhibit is in view */
 export const LEAD = 4;
 const Z0 = ENTRY_Z - 6.5;
