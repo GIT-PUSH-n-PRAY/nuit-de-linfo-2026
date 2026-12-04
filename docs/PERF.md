@@ -61,6 +61,23 @@ screen, the rotunda shown complete at ~5 s.
 The inspector canvases stop drawing off screen (`useOnScreen` → `frameloop="never"`), and the 3D
 model draws on demand under reduced motion (OrbitControls asks for a frame on each change).
 
+## 2026-12-04 · Roulette table: readable years and the result plaque (cloud, SwiftShader)
+
+`/casino?probe&tier=high`, 1920×1080, one whole frame at the table, after a spin and after a second
+spin. Software GPU: draw calls and programs only, no frame times (run `npm run perf -- high` on the
+dGPU before merging).
+
+| At the table | Before calls · programs | After calls · programs |
+| --- | --- | --- |
+| Ball landed | 224 · 91 | **200 · 91** |
+| Second spin landed | 224 · 99 | **200 · 99** |
+
+The wheel grows from 0.85 m to 1.15 m (the table's top), its years from 21 to 34 units, and the
+camera sits closer: from the chair the years are ~20 px tall instead of ~8. The result plaque adds 4
+draws (frame, plate, two texts, all shared materials) and is mounted hidden from the start, so the
+warm-up compiles it; the closer framing culls more of the rotunda than it adds. Programs grow the
+same way before and after (91 → 99 on the second spin): not from this change.
+
 ## 2026-12-04 · Guided tour with Nova, the guide robot (cloud container, SwiftShader)
 
 Measured in a cloud container with no GPU (Chromium on SwiftShader, 1280×800, `?tier=high`), so the

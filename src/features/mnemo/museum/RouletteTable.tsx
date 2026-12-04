@@ -5,7 +5,7 @@
 // and the ivory ball, which lands on the pocket core/spin.ts decided before it was thrown.
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { Text, useGLTF } from '@react-three/drei'
+import { Billboard, Text, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { FONTS } from '../../../design/fonts'
 import { ROTUNDA, type Finish } from '../../../design/themes'
@@ -16,9 +16,9 @@ import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { MNEMO_STATION, type Station } from '../../../three/museumPlan'
 import { easeOutQuart } from '../core/spin'
 import type { WheelView } from '../core/spinController'
-import { POCKETS } from '../core/years'
+import { POCKETS, YEARS } from '../core/years'
 import { BALL_RADIUS, ballAt, BOWL_IN, POCKET_R, surfaceY, toXZ } from '../engine/ballPath'
-import { DISC_R, drawDisc } from '../engine/labels'
+import { DISC_R, drawDisc, LABEL_FONT } from '../engine/labels'
 import type { WheelTheme } from '../engine/theme'
 import { detachView, TABLE_POINTER, type TableLink } from './tableLink'
 
@@ -29,11 +29,15 @@ const R_DISC = DISC_R * U
 const R_POCKET_IN = 318 * U
 const R_CONE = 312 * U
 const R_HUB = 96 * U
-/** wheel units → metres: a 0.85 m roulette */
-const WHEEL_SCALE = 0.38
+/** wheel units → metres: a 1.15 m roulette, as wide as the table allows, so its years read from the chair */
+const WHEEL_SCALE = 0.52
+/** the wheel's outer skirt, in wheel units (see `skirt` below) */
+const WHEEL_R = 1.13
 /** the table top, in metres: its diameter, and at most its height */
 const TABLE_D = 1.4
 const TABLE_H = 0.86
+/** the painted stools' seat (they are fitted 0.5 m tall) */
+const STOOL_H = 0.5
 
 /** The museum's palette on the wheel: black marble and oxblood pockets, brass, travertine figures. */
 const MUSEUM_WHEEL: WheelTheme = {
@@ -139,7 +143,7 @@ function Wheel({ link, active }: WheelProps) {
   // the years are engraved in IBM Plex Mono: redraw once the face is there
   useEffect(() => {
     let live = true
-    void document.fonts?.load('500 21px "IBM Plex Mono"').then(() => {
+    void document.fonts?.load(LABEL_FONT).then(() => {
       if (!live) return
       drawDisc(disc.canvas, MUSEUM_WHEEL)
       disc.map.needsUpdate = true
@@ -321,13 +325,84 @@ function Wheel({ link, active }: WheelProps) {
         <instancedMesh ref={seps} args={[geo.sep, brass, POCKETS]} />
         <group ref={hi} visible={false}>
           <mesh geometry={geo.hi} position={[0, 0.003, 0]}>
-            <meshBasicMaterial color={MUSEUM_WHEEL.brass2} transparent opacity={0.45} depthWrite={false} toneMapped={false} />
+            <meshBasicMaterial color={MUSEUM_WHEEL.brass2} transparent opacity={0.7} depthWrite={false} toneMapped={false} />
           </mesh>
         </group>
       </group>
       <mesh ref={ball} geometry={geo.ball} visible={false}>
         <meshStandardMaterial color={ROTUNDA.wall.color} roughness={0.2} />
       </mesh>
+      <ResultPlaque year={landed === null ? null : (YEARS[landed] ?? null)} show={active} brass={brass} />
+    </group>
+  )
+}
+
+/** every digit, so the font's atlas holds them all before the first result (no upload when it lands) */
+const ALL_DIGITS = '0123456789'
+/** the plaque's rise, in ms */
+const RISE_MS = 450
+
+/**
+ * The year the ball landed on, in large brass figures on a plaque that rises behind the wheel and
+ * faces the visitor: the ball itself sits on that year's pocket and hides it. Mounted hidden from
+ * the start, holding every digit, so the museum's warm-up compiles it and the font's atlas has the
+ * glyphs before the first spin; it rises only once its text is laid out, never on the previous year.
+ */
+function ResultPlaque({ year, show, brass }: { year: number | null; show: boolean; brass: THREE.Material }) {
+  const reduced = useReducedMotion()
+  const group = useRef<THREE.Group>(null)
+  const geo = useMemo(
+    () => ({
+      frame: new THREE.PlaneGeometry(1.16, 0.64),
+      plate: new THREE.PlaneGeometry(1.1, 0.58),
+    }),
+    [],
+  )
+  const ink = useMemo(() => new THREE.MeshBasicMaterial({ color: MUSEUM_WHEEL.ink, toneMapped: false }), [])
+  useEffect(
+    () => () => {
+      geo.frame.dispose()
+      geo.plate.dispose()
+      ink.dispose()
+    },
+    [geo, ink],
+  )
+  // the year whose figures are laid out (troika lays text out off the main thread), and since when
+  const risen = useRef<{ text: string; at: number } | null>(null)
+  const onSync = useMemo(
+    () => (mesh: { text?: unknown }) => {
+      const text = String(mesh.text)
+      if (text !== ALL_DIGITS && text !== risen.current?.text) risen.current = { text, at: performance.now() }
+    },
+    [],
+  )
+  const label = year === null ? null : String(year)
+
+  useFrame(() => {
+    const g = group.current
+    if (!g) return
+    const r = risen.current
+    const on = show && r !== null && r.text === label
+    g.visible = on
+    if (!on) return
+    const t = reduced ? 1 : Math.min(1, (performance.now() - r.at) / RISE_MS)
+    const s = 0.0001 + easeOutQuart(t) * 0.9999
+    g.scale.setScalar(s)
+    g.position.y = 0.55 + 0.25 * easeOutQuart(t)
+  })
+
+  return (
+    <group ref={group} position={[0, 0.55, 1.05]} scale={0.0001} visible={false}>
+      <Billboard>
+        <mesh geometry={geo.frame} material={brass} position={[0, 0, -0.012]} />
+        <mesh geometry={geo.plate} material={ink} position={[0, 0, -0.006]} />
+        <Text font={FONTS.mono} fontSize={0.056} position={[0, 0.19, 0]} color={MUSEUM_WHEEL.brass} anchorX="center" anchorY="middle" letterSpacing={0.08}>
+          LA BILLE S’ARRÊTE SUR
+        </Text>
+        <Text font={FONTS.archives} fontSize={0.3} position={[0, -0.06, 0]} color={MUSEUM_WHEEL.brass2} anchorX="center" anchorY="middle" onSync={onSync}>
+          {label ?? ALL_DIGITS}
+        </Text>
+      </Billboard>
     </group>
   )
 }
@@ -374,7 +449,7 @@ export function RouletteTable({ station, link, active, open, onHover, onSelect }
           <OakTable onTop={onTop} />
           <Cloth y={top} width={width} />
         </Suspense>
-        <group position={[0, top + 0.03, 0]} scale={WHEEL_SCALE * Math.min(1, width / TABLE_D)}>
+        <group position={[0, top + 0.03, 0]} scale={Math.min(WHEEL_SCALE, (width / 2 - 0.09) / WHEEL_R)}>
           <Wheel link={link} active={active} />
         </group>
         {/* an invisible drum around the table, so the whole table is one target for the pointer */}
@@ -393,8 +468,9 @@ export function RouletteTable({ station, link, active, open, onHover, onSelect }
           <DecorModel url="/models/decor/tabouret.glb" size={0.5} position={[-1.05, 0, 0.15]} rotation={0.4} />
           <DecorModel url="/models/decor/tabouret.glb" size={0.5} position={[1.05, 0, 0.15]} rotation={-0.3} />
         </group>
-        <DecorModel url="/models/decor/lampe_huile.glb" size={0.34} position={[width * 0.36, top, 0.2]} />
-        <DecorModel url="/models/decor/montre_gousset.glb" size={0.085} position={[-width * 0.37, top + 0.005, -0.12]} rotation={0.8} />
+        {/* the wheel takes the table top: the lamp and the watch wait on the stools */}
+        <DecorModel url="/models/decor/lampe_huile.glb" size={0.34} position={[1.05, STOOL_H, 0.15]} />
+        <DecorModel url="/models/decor/montre_gousset.glb" size={0.085} position={[-1.05, STOOL_H + 0.005, 0.15]} rotation={0.8} />
       </Suspense>
       {/* its name on the floor, in the rotunda's lettering, read from where you stand */}
       <group position={[0, 0.011, -1.25]} rotation={[0, Math.PI, 0]}>

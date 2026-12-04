@@ -35,5 +35,15 @@
 | ID | Where | Reason (risk, cold code, needs a product decision) |
 |---|---|---|
 
+## Cost of the audit vs gain
+| | Tokens (estimated, 4 characters per token) |
+|---|---|
+| Instructions read (SKILL.md + pattern sheets) | {{tokens_skill}} |
+| Code read (±30 lines per candidate + scan output) | {{tokens_context}} |
+| Written (diffs + this report) | {{tokens_written}} |
+| **Audit total** | {{tokens_total}} (vs {{tokens_source}} to read every file) |
+
+The audit is paid once; the gain repeats every time the code runs. State how often the fixed code runs (per frame, per request, per export) and the measured gain per run, then when the audit pays back.
+
 ## How this audit stayed frugal
 The scanner (Python standard library, no dependencies) read {{files}} files in {{scan_ms}} ms. Claude read only the ±30 lines around each candidate, about {{lines_read}} lines instead of the {{total_lines}} lines of the project.

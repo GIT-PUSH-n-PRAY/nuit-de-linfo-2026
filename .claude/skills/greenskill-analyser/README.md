@@ -44,6 +44,8 @@ Les règles « manual » des fiches ne sont pas détectées par le scanner : Cla
 
 ## Une skill sobre elle-même
 
+- Chaque scan finit par une estimation du coût de l'audit en tokens (contexte des candidats + instructions) face à la lecture de tout le dépôt : sur ce musée, environ 13 000 contre 197 000 ; sur nopCommerce (641 000 lignes), 22 000 en passe `--severity high` contre 6,5 millions.
+
 - Le scanner tourne avant le modèle : le dépôt du musée entier (≈ 200 fichiers, 19 600 lignes) en une seconde environ, sans dépendance.
 - Le modèle ne lit que les lignes signalées (≈ 30 par candidat), jamais le dépôt entier : moins de tokens, donc moins de calcul.
 - Les corrections sont adaptatives quand la qualité visible est en jeu (une scène 3D baisse sa résolution seulement si l'appareil peine), pour ne pas dégrader l'expérience des appareils capables.
