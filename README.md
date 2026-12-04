@@ -39,6 +39,20 @@ npm run typecheck
 npm run build
 ```
 
+## Code graph (Graphify)
+
+The project code graph is generated in `graphify-out/`. To rebuild it locally, install the pinned Graphify CLI and run:
+
+```bash
+uv tool install graphifyy==0.9.126
+graphify extract . --code-only
+graphify cluster-only . --no-label
+```
+
+The extraction is local and does not use an API key. Open `graphify-out/graph.html` to explore the graph, or query it with `graphify query "your question"`. The graph JSON, HTML view, and report are committed; Graphify's cache and local analysis files are ignored.
+
+The `Update Graphify` GitHub Actions workflow rebuilds these files and pushes any changes to `main` on each push.
+
 ## Add or edit content
 
 One JSON file per exhibit in `src/data/exhibits/<id>.json` (the file name must match `id`). The schema is in `src/lib/types.ts`; `npm test` checks every file (story 80–150 words, at least 3 exhibits per room, tours point to real exhibits…), and `src/subject.test.ts` checks the brief is still met.
