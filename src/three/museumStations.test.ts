@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createNav } from "../components/three/museum/nav";
 import { exhibits } from "../lib/exhibits";
 import { rooms } from "../lib/rooms";
-import { isWalkable, MNEMO_STATION, museumPlan, ROTUNDA_POSE, ROTUNDA_R, stationAt, walkTowards, wingAngle, zoneAt } from "./museumPlan";
+import { GUIDE_STATION, isWalkable, MNEMO_STATION, museumPlan, ROTUNDA_POSE, ROTUNDA_R, SPAWN, stationAt, walkTowards, wingAngle, zoneAt } from "./museumPlan";
 
 const plan = museumPlan(
   rooms.map((r) => r.id),
@@ -58,5 +58,25 @@ describe("MNÉMO's table in the rotunda", () => {
     const nav = createNav(plan);
     nav.approach("nulle-part");
     expect(nav.get().focus).toBeNull();
+  });
+});
+
+describe("the guided tour's kiosk in the rotunda", () => {
+  const G = GUIDE_STATION;
+  it("stands against the rotunda's wall, ahead of the spawn point, clear of MNÉMO's table", () => {
+    expect(plan.stations).toContain(G);
+    expect(zoneAt(plan, G.x, G.z)).toEqual({ kind: "rotunda" });
+    expect(Math.hypot(G.x, G.z) + G.r).toBeLessThan(ROTUNDA_R);
+    expect(G.z).toBeLessThan(SPAWN.z - 8); // in front of the visitor as they arrive
+    expect(Math.hypot(G.x - S.x, G.z - S.z)).toBeGreaterThan(5);
+  });
+
+  it("cannot be walked through, and its viewpoint faces it", () => {
+    expect(isWalkable(plan, G.x, G.z)).toBe(false);
+    expect(isWalkable(plan, G.view.x, G.view.z)).toBe(true);
+    const nav = createNav(plan);
+    nav.approach(G.id);
+    expect(nav.get().focus).toBe(G.id);
+    expect(nav.path.at(-1)).toEqual({ x: G.view.x, z: G.view.z });
   });
 });

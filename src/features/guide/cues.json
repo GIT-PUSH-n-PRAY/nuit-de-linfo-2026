@@ -1,0 +1,1331 @@
+{
+ "fr": {
+  "welcome": {
+   "d": 15.25,
+   "c": [
+    [
+     0.12,
+     3.47,
+     "Bonjour, je suis Nova, le robot guide du Musée du Futur."
+    ],
+    [
+     3.79,
+     7.71,
+     "Je viens de 2046, et je connais chaque souvenir de cette maison."
+    ],
+    [
+     8.03,
+     11.38,
+     "Suivez-moi : nous allons traverser quarante ans, salle après salle."
+    ],
+    [
+     11.7,
+     14.93,
+     "Pour quitter la visite, appuyez sur Échap ou touchez Quitter."
+    ]
+   ]
+  },
+  "wing-climat": {
+   "d": 10.23,
+   "c": [
+    [
+     0.12,
+     2.06,
+     "Première salle : Climat et Énergie."
+    ],
+    [
+     2.38,
+     6.39,
+     "Ici, l'humanité apprend à produire son énergie sans brûler sa maison."
+    ],
+    [
+     6.71,
+     9.91,
+     "Le sol est une frise : chaque pas vous fait avancer dans le temps."
+    ]
+   ]
+  },
+  "grande-muraille-verte-2007": {
+   "d": 11.34,
+   "c": [
+    [
+     0.12,
+     1.17,
+     "2007."
+    ],
+    [
+     1.49,
+     5.01,
+     "Onze pays du Sahel décident de planter un mur contre le désert."
+    ],
+    [
+     5.33,
+     6.75,
+     "La Grande Muraille Verte :"
+    ],
+    [
+     6.75,
+     11.02,
+     "huit mille kilomètres d'arbres et de terres restaurées, du Sénégal à Djibouti."
+    ]
+   ]
+  },
+  "solar-impulse-2010": {
+   "d": 11.53,
+   "c": [
+    [
+     0.12,
+     1.1,
+     "2010."
+    ],
+    [
+     1.42,
+     3.94,
+     "Solar Impulse vole vingt-six heures d'affilée,"
+    ],
+    [
+     3.94,
+     6.35,
+     "nuit comprise, sans une goutte de carburant."
+    ],
+    [
+     6.67,
+     9.4,
+     "Le soleil de la journée, stocké dans ses batteries,"
+    ],
+    [
+     9.4,
+     11.21,
+     "suffit pour traverser l'obscurité."
+    ]
+   ]
+  },
+  "accord-de-paris-2015": {
+   "d": 13.88,
+   "c": [
+    [
+     0.12,
+     1.57,
+     "2015, au Bourget."
+    ],
+    [
+     1.89,
+     5.18,
+     "Cent quatre-vingt-seize délégations adoptent l'Accord de Paris :"
+    ],
+    [
+     5.18,
+     8.01,
+     "rester bien en dessous de deux degrés de réchauffement."
+    ],
+    [
+     8.33,
+     9.7,
+     "Ce n'était pas suffisant."
+    ],
+    [
+     10.02,
+     13.56,
+     "Mais pour la première fois, la planète entière signait le même plan."
+    ]
+   ]
+  },
+  "fusion-2038": {
+   "d": 14.67,
+   "c": [
+    [
+     0.12,
+     2.59,
+     "Nous venons de passer l'arche de 2026."
+    ],
+    [
+     2.91,
+     5.28,
+     "Voici mes souvenirs à moi, ceux du futur."
+    ],
+    [
+     5.6,
+     9.27,
+     "2038 : un petit soleil, enfermé dans un anneau d'aimants,"
+    ],
+    [
+     9.27,
+     11.0,
+     "alimente une ville entière."
+    ],
+    [
+     11.32,
+     14.35,
+     "La première centrale à fusion est branchée sur le réseau."
+    ]
+   ]
+  },
+  "wing-sante": {
+   "d": 6.58,
+   "c": [
+    [
+     0.12,
+     2.0,
+     "Deuxième salle : Santé et Vivant."
+    ],
+    [
+     2.32,
+     6.26,
+     "Réparer le corps, lire le génome, soigner plus vite, et pour tout le monde."
+    ]
+   ]
+  },
+  "crispr-2012": {
+   "d": 14.11,
+   "c": [
+    [
+     0.12,
+     1.19,
+     "2012."
+    ],
+    [
+     1.51,
+     7.18,
+     "Emmanuelle Charpentier et Jennifer Doudna transforment une défense des bactéries en ciseaux génétiques."
+    ],
+    [
+     7.5,
+     10.57,
+     "CRISPR permet de corriger l'ADN avec précision."
+    ],
+    [
+     10.89,
+     13.79,
+     "Elles recevront le prix Nobel de chimie en 2020."
+    ]
+   ]
+  },
+  "vaccins-arnm-2020": {
+   "d": 13.24,
+   "c": [
+    [
+     0.12,
+     1.08,
+     "2020."
+    ],
+    [
+     1.4,
+     4.37,
+     "Une technologie longtemps ignorée, l'ARN messager,"
+    ],
+    [
+     4.37,
+     8.06,
+     "permet de créer un vaccin contre la Covid-19 en moins d'un an."
+    ],
+    [
+     8.38,
+     12.92,
+     "Merci à Katalin Karikó, à Drew Weissman, et à des milliers de chercheurs."
+    ]
+   ]
+  },
+  "organes-imprimes-2034": {
+   "d": 11.58,
+   "c": [
+    [
+     0.12,
+     1.57,
+     "Passé l'arche, le futur."
+    ],
+    [
+     1.89,
+     2.9,
+     "2034, à Nantes :"
+    ],
+    [
+     2.9,
+     8.27,
+     "une imprimante à cellules fabrique un rein à partir des cellules du patient lui-même."
+    ],
+    [
+     8.59,
+     11.26,
+     "Plus de rejet, et bientôt, plus de listes d'attente."
+    ]
+   ]
+  },
+  "fin-du-paludisme-2040": {
+   "d": 10.06,
+   "c": [
+    [
+     0.12,
+     1.29,
+     "2040."
+    ],
+    [
+     1.61,
+     4.47,
+     "Pour la première fois depuis que les humains existent,"
+    ],
+    [
+     4.47,
+     6.37,
+     "plus personne ne meurt du paludisme."
+    ],
+    [
+     6.69,
+     9.74,
+     "Le moustique, qui a tant tué, redevient un simple moustique."
+    ]
+   ]
+  },
+  "wing-espace": {
+   "d": 6.73,
+   "c": [
+    [
+     0.12,
+     2.13,
+     "Troisième salle : Espace et Océans."
+    ],
+    [
+     2.45,
+     5.01,
+     "Les deux grandes inconnues : le ciel au-dessus de nous,"
+    ],
+    [
+     5.01,
+     6.41,
+     "et les abysses sous nos pieds."
+    ]
+   ]
+  },
+  "rosetta-philae-2014": {
+   "d": 11.32,
+   "c": [
+    [
+     0.12,
+     1.36,
+     "2014."
+    ],
+    [
+     1.68,
+     6.2,
+     "Après dix ans de voyage, Philae, un petit robot européen, se pose sur une comète."
+    ],
+    [
+     6.52,
+     8.42,
+     "Un cousin à moi, en quelque sorte."
+    ],
+    [
+     8.74,
+     11.0,
+     "Il a rebondi deux fois avant de s'arrêter."
+    ]
+   ]
+  },
+  "ingenuity-2021": {
+   "d": 13.43,
+   "c": [
+    [
+     0.12,
+     1.25,
+     "2021."
+    ],
+    [
+     1.57,
+     5.88,
+     "Ingenuity, un hélicoptère d'un kilo huit, décolle sur Mars."
+    ],
+    [
+     6.2,
+     9.78,
+     "C'est le premier vol motorisé et contrôlé sur une autre planète."
+    ],
+    [
+     10.1,
+     13.11,
+     "Prévu pour cinq vols, il en a réussi soixante-douze."
+    ]
+   ]
+  },
+  "webb-2022": {
+   "d": 11.6,
+   "c": [
+    [
+     0.12,
+     1.17,
+     "2022."
+    ],
+    [
+     1.49,
+     6.73,
+     "Le télescope James Webb déplie dans l'espace son miroir doré de six mètres et demi."
+    ],
+    [
+     7.05,
+     11.28,
+     "Ses premières images montrent des galaxies vieilles de plus de treize milliards d'années."
+    ]
+   ]
+  },
+  "carte-des-abysses-2033": {
+   "d": 13.2,
+   "c": [
+    [
+     0.12,
+     1.57,
+     "Nous voici dans le futur."
+    ],
+    [
+     1.89,
+     6.27,
+     "2033 : grâce à des capteurs posés sur des milliers de bateaux de pêche,"
+    ],
+    [
+     6.27,
+     9.98,
+     "le dernier recoin du fond des océans est enfin cartographié."
+    ],
+    [
+     10.3,
+     12.88,
+     "Nous connaissions mieux la Lune que nos propres abysses."
+    ]
+   ]
+  },
+  "wing-societe": {
+   "d": 7.22,
+   "c": [
+    [
+     0.12,
+     2.49,
+     "Quatrième salle : Société et Inclusion."
+    ],
+    [
+     2.81,
+     6.9,
+     "Des inventions qui ont rendu le monde un peu plus ouvert, à toutes et à tous."
+    ]
+   ]
+  },
+  "velo-libre-service-2007": {
+   "d": 10.38,
+   "c": [
+    [
+     0.12,
+     1.44,
+     "2007, à Paris."
+    ],
+    [
+     1.76,
+     4.41,
+     "Vingt mille vélos partagés arrivent dans les rues :"
+    ],
+    [
+     4.41,
+     6.95,
+     "on en prend un, on pédale, on le repose ailleurs."
+    ],
+    [
+     7.27,
+     10.06,
+     "Une idée simple, copiée ensuite dans le monde entier."
+    ]
+   ]
+  },
+  "be-my-eyes-2015": {
+   "d": 13.07,
+   "c": [
+    [
+     0.12,
+     1.17,
+     "2015."
+    ],
+    [
+     1.49,
+     8.04,
+     "Be My Eyes met en relation des personnes aveugles avec des bénévoles qui leur prêtent leurs yeux,"
+    ],
+    [
+     8.04,
+     8.72,
+     "par vidéo."
+    ],
+    [
+     9.04,
+     12.75,
+     "Lire une date de péremption devient une affaire de quelques secondes."
+    ]
+   ]
+  },
+  "langue-des-signes-2029": {
+   "d": 11.13,
+   "c": [
+    [
+     0.12,
+     1.51,
+     "Bienvenue dans le futur."
+    ],
+    [
+     1.83,
+     4.91,
+     "2029 : des lunettes sous-titrent la langue des signes,"
+    ],
+    [
+     4.91,
+     7.71,
+     "et transforment la parole en un avatar qui signe."
+    ],
+    [
+     8.03,
+     10.81,
+     "La conversation marche enfin dans les deux sens."
+    ]
+   ]
+  },
+  "droit-a-reparer-2031": {
+   "d": 10.36,
+   "c": [
+    [
+     0.12,
+     1.27,
+     "2031."
+    ],
+    [
+     1.59,
+     5.81,
+     "Le droit universel à réparer : tout objet vendu doit pouvoir être ouvert,"
+    ],
+    [
+     5.81,
+     8.12,
+     "réparé et mis à jour pendant quinze ans."
+    ],
+    [
+     8.44,
+     10.04,
+     "Les Repair Cafés ont gagné."
+    ]
+   ]
+  },
+  "wing-inventions": {
+   "d": 8.89,
+   "c": [
+    [
+     0.12,
+     2.83,
+     "Cinquième salle : Hasards heureux et Inventions folles."
+    ],
+    [
+     3.15,
+     5.83,
+     "Des erreurs de labo, des idées de concours Lépine,"
+    ],
+    [
+     5.83,
+     8.57,
+     "et des nuits blanches qui ont changé quelque chose."
+    ]
+   ]
+  },
+  "nuit-de-l-info-2007": {
+   "d": 13.52,
+   "c": [
+    [
+     0.12,
+     1.17,
+     "2007."
+    ],
+    [
+     1.49,
+     5.49,
+     "Des étudiantes et des étudiants de toute la France codent une nuit entière,"
+    ],
+    [
+     5.49,
+     8.7,
+     "du coucher au lever du soleil, pour des causes qui comptent."
+    ],
+    [
+     9.02,
+     10.68,
+     "C'est la première Nuit de l'Info."
+    ],
+    [
+     11.0,
+     13.2,
+     "Ce musée est né, lui aussi, d'une de ces nuits."
+    ]
+   ]
+  },
+  "enzyme-plastique-2018": {
+   "d": 11.79,
+   "c": [
+    [
+     0.12,
+     1.31,
+     "2018."
+    ],
+    [
+     1.63,
+     4.99,
+     "En étudiant une enzyme qui digère les bouteilles en plastique,"
+    ],
+    [
+     4.99,
+     8.35,
+     "des chercheurs la rendent, par accident, encore plus efficace."
+    ],
+    [
+     8.67,
+     11.47,
+     "Parfois, la science avance grâce à un heureux hasard."
+    ]
+   ]
+  },
+  "chaussette-2032": {
+   "d": 13.56,
+   "c": [
+    [
+     0.12,
+     1.4,
+     "Le futur, maintenant."
+    ],
+    [
+     1.72,
+     3.69,
+     "2032 : Odette Marchal, retraitée,"
+    ],
+    [
+     3.69,
+     9.59,
+     "remporte le concours Lépine avec des chaussettes dont les paires s'attirent grâce à un fil aimanté."
+    ],
+    [
+     9.91,
+     13.24,
+     "Le plus vieux mystère de la machine à laver est enfin résolu."
+    ]
+   ]
+  },
+  "maison-champignon-2043": {
+   "d": 11.81,
+   "c": [
+    [
+     0.12,
+     1.85,
+     "2043, à Nantes."
+    ],
+    [
+     2.17,
+     4.65,
+     "Les murs d'une maison poussent en une semaine,"
+    ],
+    [
+     4.65,
+     9.29,
+     "à partir de champignons nourris de déchets agricoles, puis sont posés en un seul jour."
+    ],
+    [
+     9.61,
+     11.49,
+     "Une maison qui a littéralement poussé."
+    ]
+   ]
+  },
+  "mnemo": {
+   "d": 9.93,
+   "c": [
+    [
+     0.12,
+     1.61,
+     "Et voici la Table du Temps."
+    ],
+    [
+     1.93,
+     4.81,
+     "MNÉMO, le croupier, vous montre trois souvenirs d'une année."
+    ],
+    [
+     5.13,
+     6.35,
+     "L'un d'eux est inventé."
+    ],
+    [
+     6.67,
+     9.61,
+     "Démasquez-le, et les vrais souvenirs reviennent dans le musée."
+    ]
+   ]
+  },
+  "farewell": {
+   "d": 10.91,
+   "c": [
+    [
+     0.12,
+     1.63,
+     "Notre visite s'arrête ici."
+    ],
+    [
+     1.95,
+     4.75,
+     "Vous avez traversé quarante ans en quelques minutes."
+    ],
+    [
+     5.07,
+     8.09,
+     "Le musée est à vous : promenez-vous, approchez les œuvres,"
+    ],
+    [
+     8.09,
+     10.59,
+     "et revenez me voir à la borne quand vous voulez."
+    ]
+   ]
+  }
+ },
+ "en": {
+  "welcome": {
+   "d": 15.54,
+   "c": [
+    [
+     0.12,
+     4.02,
+     "Hello, I'm Nova, the guide robot of the Museum of the Future."
+    ],
+    [
+     4.34,
+     8.59,
+     "I come from 2046, and I know every memory in this building."
+    ],
+    [
+     8.91,
+     12.15,
+     "Follow me: we're going to cross forty years, room by room."
+    ],
+    [
+     12.47,
+     15.22,
+     "To leave the tour, press Escape or tap Exit."
+    ]
+   ]
+  },
+  "wing-climat": {
+   "d": 11.6,
+   "c": [
+    [
+     0.12,
+     2.13,
+     "First room: Climate and Energy."
+    ],
+    [
+     2.45,
+     7.31,
+     "This is where humanity learns to power itself without setting its own house on fire."
+    ],
+    [
+     7.63,
+     11.28,
+     "The floor is a timeline: every step moves you forward in time."
+    ]
+   ]
+  },
+  "grande-muraille-verte-2007": {
+   "d": 12.54,
+   "c": [
+    [
+     0.12,
+     1.36,
+     "2007."
+    ],
+    [
+     1.68,
+     5.75,
+     "Eleven countries of the Sahel decide to plant a wall against the desert."
+    ],
+    [
+     6.07,
+     10.68,
+     "The Great Green Wall: eight thousand kilometres of trees and restored land,"
+    ],
+    [
+     10.68,
+     12.22,
+     "from Senegal to Djibouti."
+    ]
+   ]
+  },
+  "solar-impulse-2010": {
+   "d": 12.45,
+   "c": [
+    [
+     0.12,
+     1.23,
+     "2010."
+    ],
+    [
+     1.55,
+     4.6,
+     "Solar Impulse flies for twenty-six hours straight,"
+    ],
+    [
+     4.6,
+     7.42,
+     "night included, without a single drop of fuel."
+    ],
+    [
+     7.74,
+     12.13,
+     "The daytime sun, stored in its batteries, is enough to carry it through the dark."
+    ]
+   ]
+  },
+  "accord-de-paris-2015": {
+   "d": 13.99,
+   "c": [
+    [
+     0.12,
+     2.04,
+     "2015, near Paris."
+    ],
+    [
+     2.36,
+     6.52,
+     "One hundred and ninety-six delegations adopt the Paris Agreement:"
+    ],
+    [
+     6.52,
+     8.82,
+     "keep warming well below two degrees."
+    ],
+    [
+     9.14,
+     10.15,
+     "It wasn't enough."
+    ],
+    [
+     10.47,
+     13.67,
+     "But for the first time, the whole planet signed the same plan."
+    ]
+   ]
+  },
+  "fusion-2038": {
+   "d": 15.82,
+   "c": [
+    [
+     0.12,
+     2.96,
+     "We've just walked through the 2026 arch."
+    ],
+    [
+     3.28,
+     6.07,
+     "These are my own memories, the ones from the future."
+    ],
+    [
+     6.39,
+     12.51,
+     "2038: a tiny sun, held inside a ring of magnets, powers an entire city."
+    ],
+    [
+     12.83,
+     15.5,
+     "The first fusion plant is connected to the grid."
+    ]
+   ]
+  },
+  "wing-sante": {
+   "d": 6.8,
+   "c": [
+    [
+     0.12,
+     1.85,
+     "Second room: Health and Life."
+    ],
+    [
+     2.17,
+     6.48,
+     "Repairing the body, reading the genome, healing faster, and for everyone."
+    ]
+   ]
+  },
+  "crispr-2012": {
+   "d": 14.31,
+   "c": [
+    [
+     0.12,
+     1.31,
+     "2012."
+    ],
+    [
+     1.63,
+     7.42,
+     "Emmanuelle Charpentier and Jennifer Doudna turn a bacterial defence system into genetic scissors."
+    ],
+    [
+     7.74,
+     9.93,
+     "CRISPR can edit DNA with precision."
+    ],
+    [
+     10.25,
+     13.99,
+     "They would win the Nobel Prize in Chemistry in 2020."
+    ]
+   ]
+  },
+  "vaccins-arnm-2020": {
+   "d": 14.24,
+   "c": [
+    [
+     0.12,
+     1.36,
+     "2020."
+    ],
+    [
+     1.68,
+     4.7,
+     "A long-overlooked technology, messenger RNA,"
+    ],
+    [
+     4.7,
+     9.31,
+     "makes it possible to create a Covid-19 vaccine in less than a year."
+    ],
+    [
+     9.63,
+     13.92,
+     "Thanks to Katalin Karikó, Drew Weissman, and thousands of researchers."
+    ]
+   ]
+  },
+  "organes-imprimes-2034": {
+   "d": 11.13,
+   "c": [
+    [
+     0.12,
+     1.63,
+     "Past the arch, the future."
+    ],
+    [
+     1.95,
+     7.48,
+     "2034, in Nantes: a cell printer builds a kidney from the patient's own cells."
+    ],
+    [
+     7.8,
+     10.81,
+     "No more rejection, and soon, no more waiting lists."
+    ]
+   ]
+  },
+  "fin-du-paludisme-2040": {
+   "d": 10.34,
+   "c": [
+    [
+     0.12,
+     1.36,
+     "2040."
+    ],
+    [
+     1.68,
+     5.86,
+     "For the first time in human history, nobody dies of malaria anymore."
+    ],
+    [
+     6.18,
+     10.02,
+     "The mosquito, which killed so many, becomes just a mosquito again."
+    ]
+   ]
+  },
+  "wing-espace": {
+   "d": 6.99,
+   "c": [
+    [
+     0.12,
+     2.08,
+     "Third room: Space and Oceans."
+    ],
+    [
+     2.4,
+     6.67,
+     "The two great unknowns: the sky above us, and the deep sea beneath our feet."
+    ]
+   ]
+  },
+  "rosetta-philae-2014": {
+   "d": 11.13,
+   "c": [
+    [
+     0.12,
+     1.44,
+     "2014."
+    ],
+    [
+     1.76,
+     6.46,
+     "After a ten-year journey, Philae, a small European robot, lands on a comet."
+    ],
+    [
+     6.78,
+     8.38,
+     "A cousin of mine, in a way."
+    ],
+    [
+     8.7,
+     10.81,
+     "It bounced twice before it came to rest."
+    ]
+   ]
+  },
+  "ingenuity-2021": {
+   "d": 13.77,
+   "c": [
+    [
+     0.12,
+     1.55,
+     "2021."
+    ],
+    [
+     1.87,
+     7.1,
+     "Ingenuity, a helicopter weighing just 1.8 kilograms, takes off on Mars."
+    ],
+    [
+     7.42,
+     10.53,
+     "It's the first powered, controlled flight on another planet."
+    ],
+    [
+     10.85,
+     13.45,
+     "Planned for five flights, it made seventy-two."
+    ]
+   ]
+  },
+  "webb-2022": {
+   "d": 11.81,
+   "c": [
+    [
+     0.12,
+     1.51,
+     "2022."
+    ],
+    [
+     1.83,
+     7.2,
+     "The James Webb Space Telescope unfolds its six-and-a-half-metre golden mirror in space."
+    ],
+    [
+     7.52,
+     11.49,
+     "Its first images show galaxies more than thirteen billion years old."
+    ]
+   ]
+  },
+  "carte-des-abysses-2033": {
+   "d": 12.69,
+   "c": [
+    [
+     0.12,
+     1.42,
+     "Now we're in the future."
+    ],
+    [
+     1.74,
+     5.82,
+     "2033: thanks to sensors fitted on thousands of fishing boats,"
+    ],
+    [
+     5.82,
+     9.36,
+     "the last corner of the ocean floor is finally mapped."
+    ],
+    [
+     9.68,
+     12.37,
+     "We used to know the Moon better than our own deep sea."
+    ]
+   ]
+  },
+  "wing-societe": {
+   "d": 6.41,
+   "c": [
+    [
+     0.12,
+     2.38,
+     "Fourth room: Society and Inclusion."
+    ],
+    [
+     2.7,
+     6.09,
+     "Inventions that made the world a little more open, for everyone."
+    ]
+   ]
+  },
+  "velo-libre-service-2007": {
+   "d": 10.96,
+   "c": [
+    [
+     0.12,
+     1.98,
+     "2007, in Paris."
+    ],
+    [
+     2.3,
+     5.14,
+     "Twenty thousand shared bikes arrive on the streets:"
+    ],
+    [
+     5.14,
+     7.54,
+     "take one, ride it, leave it somewhere else."
+    ],
+    [
+     7.86,
+     10.64,
+     "A simple idea, later copied all over the world."
+    ]
+   ]
+  },
+  "be-my-eyes-2015": {
+   "d": 10.42,
+   "c": [
+    [
+     0.12,
+     1.42,
+     "2015."
+    ],
+    [
+     1.74,
+     6.71,
+     "Be My Eyes connects blind people with volunteers who lend them their eyes over video."
+    ],
+    [
+     7.03,
+     10.1,
+     "Reading an expiry date becomes a matter of seconds."
+    ]
+   ]
+  },
+  "langue-des-signes-2029": {
+   "d": 11.06,
+   "c": [
+    [
+     0.12,
+     1.49,
+     "Welcome to the future."
+    ],
+    [
+     1.81,
+     8.1,
+     "2029: glasses subtitle sign language, and turn speech into a signing avatar."
+    ],
+    [
+     8.42,
+     10.74,
+     "Conversation finally works both ways."
+    ]
+   ]
+  },
+  "droit-a-reparer-2031": {
+   "d": 11.06,
+   "c": [
+    [
+     0.12,
+     1.55,
+     "2031."
+    ],
+    [
+     1.87,
+     6.85,
+     "The universal right to repair: every product sold must be possible to open,"
+    ],
+    [
+     6.85,
+     9.04,
+     "fix and update for fifteen years."
+    ],
+    [
+     9.36,
+     10.74,
+     "The Repair Cafés won."
+    ]
+   ]
+  },
+  "wing-inventions": {
+   "d": 9.04,
+   "c": [
+    [
+     0.12,
+     3.15,
+     "Fifth room: Happy Accidents and Wild Inventions."
+    ],
+    [
+     3.47,
+     6.12,
+     "Lab mistakes, ideas from inventors' contests,"
+    ],
+    [
+     6.12,
+     8.72,
+     "and sleepless nights that changed something."
+    ]
+   ]
+  },
+  "nuit-de-l-info-2007": {
+   "d": 14.09,
+   "c": [
+    [
+     0.12,
+     1.36,
+     "2007."
+    ],
+    [
+     1.68,
+     5.28,
+     "Students from all over France code through an entire night,"
+    ],
+    [
+     5.28,
+     8.14,
+     "from sunset to sunrise, for causes that matter."
+    ],
+    [
+     8.46,
+     10.21,
+     "It's the first Nuit de l'Info."
+    ],
+    [
+     10.53,
+     13.77,
+     "This museum, too, was born during one of those nights."
+    ]
+   ]
+  },
+  "enzyme-plastique-2018": {
+   "d": 11.81,
+   "c": [
+    [
+     0.12,
+     1.4,
+     "2018."
+    ],
+    [
+     1.72,
+     4.91,
+     "While studying an enzyme that digests plastic bottles,"
+    ],
+    [
+     4.91,
+     8.03,
+     "researchers accidentally make it even more efficient."
+    ],
+    [
+     8.35,
+     11.49,
+     "Sometimes, science moves forward by happy accident."
+    ]
+   ]
+  },
+  "chaussette-2032": {
+   "d": 14.86,
+   "c": [
+    [
+     0.12,
+     1.23,
+     "The future, now."
+    ],
+    [
+     1.55,
+     4.44,
+     "2032: Odette Marchal, a retired inventor,"
+    ],
+    [
+     4.44,
+     10.94,
+     "wins the Lépine contest with socks whose pairs attract each other through a magnetic thread."
+    ],
+    [
+     11.26,
+     14.54,
+     "The oldest mystery of the washing machine, finally solved."
+    ]
+   ]
+  },
+  "maison-champignon-2043": {
+   "d": 10.51,
+   "c": [
+    [
+     0.12,
+     2.17,
+     "2043, in Nantes."
+    ],
+    [
+     2.49,
+     4.74,
+     "The walls of a house grow in a week,"
+    ],
+    [
+     4.74,
+     8.31,
+     "from fungi fed on farm waste, then go up in a single day."
+    ],
+    [
+     8.63,
+     10.19,
+     "A house that literally grew."
+    ]
+   ]
+  },
+  "mnemo": {
+   "d": 11.26,
+   "c": [
+    [
+     0.12,
+     1.83,
+     "And here is the Table of Time."
+    ],
+    [
+     2.15,
+     5.71,
+     "MNÉMO, the croupier, shows you three memories from a single year."
+    ],
+    [
+     6.03,
+     7.44,
+     "One of them is made up."
+    ],
+    [
+     7.76,
+     10.94,
+     "Unmask it, and the real memories come back to the museum."
+    ]
+   ]
+  },
+  "farewell": {
+   "d": 10.89,
+   "c": [
+    [
+     0.12,
+     1.27,
+     "Our tour ends here."
+    ],
+    [
+     1.59,
+     3.6,
+     "You've crossed forty years in a few minutes."
+    ],
+    [
+     3.92,
+     7.87,
+     "The museum is yours now: wander around, get close to the exhibits,"
+    ],
+    [
+     7.87,
+     10.57,
+     "and come back to the kiosk whenever you like."
+    ]
+   ]
+  }
+ }
+}

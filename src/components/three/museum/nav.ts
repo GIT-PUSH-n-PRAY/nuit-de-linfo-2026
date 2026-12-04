@@ -51,6 +51,8 @@ export interface Nav {
   look: (dYaw: number, dPitch: number) => void;
   step: (metres: number, sideways?: boolean) => void;
   goTo: (x: number, z: number, arrival?: { yaw: number; pitch: number }) => void;
+  /** be led (the guided tour): the body goes to (x, z) now, turned towards yaw (unchanged if null) */
+  lead: (x: number, z: number, yaw: number | null, pitch: number) => void;
   /** be there at once (changing room from the site's menu) */
   teleport: (pose: Pose) => void;
   goWing: (index: number) => void;
@@ -110,6 +112,14 @@ export function createNav(plan: MuseumPlan, start: Pose = SPAWN): Nav {
       const goal = isWalkable(plan, x, z) ? { x, z } : walkTowards(plan, nav.target, { x, z });
       nav.path = route(plan, nav.target, goal);
       nav.arrival = arrival ?? null;
+    },
+    lead: (x, z, yaw, pitch) => {
+      nav.path.length = 0; // in place: called every frame
+      nav.arrival = null;
+      nav.target.x = x;
+      nav.target.z = z;
+      if (yaw !== null) nav.target.yaw += angleDelta(nav.target.yaw, yaw);
+      nav.target.pitch = pitch;
     },
     teleport: (pose) => {
       Object.assign(nav.pose, pose);
