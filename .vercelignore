@@ -11,3 +11,5 @@ le_mus_e_du_futur_*.md
 dist-before
 greenskill-measure-*.json
 greenskill-findings.json
+examples/**/bin
+examples/**/obj
