@@ -6,7 +6,7 @@
 //   rooms     1–5, 0 rotunda   room buttons     the coloured lines on the rotunda floor
 //   exhibits  Enter inspects   the list         click: walk up to it, click again: inspect
 //   back      Échap            "Revenir"
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router";
 import { THEMES, themeStyle } from "../design/themes";
 import { useWarpLink } from "../hooks/useCosmos";
@@ -260,6 +260,36 @@ function StationCard({ nav }: { nav: Nav }) {
 }
 
 /** The list of all exhibits, room by room: the keyboard and screen-reader route through the museum. */
+/**
+ * Over the canvas until the rotunda is ready (see GalleryScene's onLoad): the visitor sees the
+ * museum being prepared, not a black canvas filling in piece by piece. Fades out (at once with
+ * reduced motion), then leaves the page.
+ */
+function MuseumLoading({ percent, ready, reduced }: { percent: number; ready: boolean; reduced: boolean }) {
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    const t = window.setTimeout(() => setGone(true), reduced ? 0 : 700);
+    return () => window.clearTimeout(t);
+  }, [ready, reduced]);
+  if (gone) return null;
+  return (
+    <div
+      data-testid="museum-loading"
+      aria-hidden={ready}
+      className={`pointer-events-none absolute inset-0 grid place-items-center bg-[#0d0b08] ${reduced ? "" : "transition-opacity duration-700"} ${ready ? "opacity-0" : "opacity-100"}`}
+    >
+      <div role="status" className="flex w-[min(20rem,80vw)] flex-col items-center gap-3 text-center">
+        <p className="font-display text-2xl text-[#f3ece0]">Le musée se prépare…</p>
+        <div className="h-1 w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+          <div className={`h-full rounded-full bg-[#d8b56a] ${reduced ? "" : "transition-[width] duration-300"}`} style={{ width: `${Math.max(4, percent)}%` }} />
+        </div>
+        <p className="font-mono text-xs text-[#b9ad98]">{ready ? "Bienvenue" : `${percent} %`}</p>
+      </div>
+    </div>
+  );
+}
+
 function Drawer({ nav, open, onToggle, isVisited }: { nav: Nav; open: boolean; onToggle: () => void; isVisited: (id: string) => boolean }) {
   const snap = useNav(nav);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -486,6 +516,19 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
     drag.current = null;
   };
 
+  // the same element while nothing it needs changes: the HUD re-renders on every hover and zone,
+  // the 3D museum must not (a re-render reconciles thousands of objects and ~290 texts)
+  const [load, setLoad] = useState({ percent: 0, ready: false });
+  const onLoad = useCallback((l: { percent: number; ready: boolean }) => setLoad((x) => (x.ready ? x : l)), []);
+  const gallery = useMemo(
+    () => (
+      <GalleryScene nav={nav} isVisited={isVisited} onSelect={onSelect} debug={debug} onLoad={onLoad}>
+        <MnemoStation nav={nav} link={mnemo} onSelect={onSelect} />
+      </GalleryScene>
+    ),
+    [nav, isVisited, onSelect, mnemo, onLoad],
+  );
+
   const zone = zoneName(snap.zone);
   const shownId = snap.inspect?.id ?? snap.hover ?? snap.focus;
   const shown = shownId ? byId.get(shownId) : undefined;
@@ -508,13 +551,10 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
         nav.step(Math.max(-1.5, Math.min(1.5, -e.deltaY * 0.012)));
       }}
     >
-      <Suspense fallback={<p className="grid h-full place-items-center font-mono text-sm text-muted" role="status">Le musée se construit…</p>}>
-        <div className="absolute inset-0">
-          <GalleryScene nav={nav} isVisited={isVisited} onSelect={onSelect} debug={debug}>
-            <MnemoStation nav={nav} link={mnemo} onSelect={onSelect} />
-          </GalleryScene>
-        </div>
+      <Suspense fallback={null}>
+        <div className="absolute inset-0">{gallery}</div>
       </Suspense>
+      <MuseumLoading percent={load.percent} ready={load.ready} reduced={reduced} />
       <div ref={debug} data-testid="museum-pose" hidden />
 
       {/* where am I: top left */}

@@ -24,3 +24,14 @@ A 3D museum of 2006–2046 (national subject), with the défis built into it: MN
 - **3D performance:** no allocation, scene traversal or sort inside `useFrame`; dispose what you create imperatively; quality drops only adaptively (`PerformanceMonitor` ladder in `GalleryScene.tsx`), full quality on capable devices; production renderers skip shader-log checks (`frugalRenderer`).
 - **Accessibility:** `prefers-reduced-motion` and the museum's own 2D view are respected everywhere; keep WCAG AA and the axe e2e tests green.
 - **Copy:** user-facing text is French.
+
+## Performance and quality rules (apply to every change)
+- **Measure, don't guess.** Any change to a 3D page: `npm run build`, `npx vite preview --port 4173`, `npm run perf -- high` before and after (`--uncapped` for throughput, `low` for the iGPU). Add the row to `docs/PERF.md`. Keep a change only if it gains, or if it adds quality at no measurable cost.
+- **Budgets:** 60 fps and p95 ≤ 18 ms on the dGPU at full quality; no frame > 50 ms after loading (no shader compile, upload or React re-render of the scene in front of the visitor); ≤ 400 draw calls in a wing, ≤ 300 in the rotunda; shader programs must not grow while walking (perf-run prints them).
+- **Never a black or half-built screen:** show the loading screen until the view is complete; new objects appear through `Prepared`/`Ready` (compiled and uploaded first).
+- **Draw calls:** static geometry goes under `<StaticBatch>` or an `InstancedMesh`; share materials (`useFinish`), don't create one per JSX mesh; no new mesh per frame.
+- **Re-renders:** the 3D tree never re-renders on hover, zone change or HUD state; subscribe with `useNavSelect(nav, selector)` to one value, read `nav.get()` inside `useFrame`, memoize what goes into `<Canvas>`.
+- **Expensive passes are gated:** reflections (`GatedReflector`), shadows and post-processing render only when they can be seen; texts and see-through overlays stay on `DETAIL_LAYER`.
+- **Shaders:** no material whose defines change after its room is prepared; double-sided transparent materials use `forceSinglePass`; check `gl.info.programs` stays flat during a visit.
+- **Quality:** full quality on capable devices; lower it only adaptively. After any visual change, screenshot the rotunda, a wing and an exhibit before/after (`.perf-tmp/` is git-ignored for probes) and check nothing is missing or squashed.
+- **Verify before pushing:** `npm run lint && npm run typecheck && npm test && npm run build && npm run e2e`, and a perf run.

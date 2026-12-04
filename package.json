@@ -22,7 +22,8 @@
     "e2e:live": "playwright test",
     "lh": "node scripts/lighthouse.mjs",
     "verify": "npm run lint && npm test && npm run build && npm run e2e",
-    "verify:live": "npm run e2e:live && npm run lh"
+    "verify:live": "npm run e2e:live && npm run lh",
+    "perf": "node scripts/perf-run.mjs"
   },
   "author": "",
   "license": "ISC",

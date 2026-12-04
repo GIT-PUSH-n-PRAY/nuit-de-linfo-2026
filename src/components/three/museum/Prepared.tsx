@@ -8,6 +8,7 @@ import { useThree } from "@react-three/fiber";
 import type * as THREE from "three";
 import { texturesOf, upload } from "./gpu";
 import { flagShadows } from "./quality";
+import { flagDetail } from "./detail";
 
 export function Prepared({ children }: { children: ReactNode }) {
   const ref = useRef<THREE.Group>(null);
@@ -16,7 +17,10 @@ export function Prepared({ children }: { children: ReactNode }) {
     const g = ref.current;
     if (!g) return;
     let alive = true;
-    g.traverse(flagShadows);
+    g.traverse((o) => {
+      flagShadows(o);
+      flagDetail(o);
+    });
     // compile() runs synchronously inside compileAsync while the group is visible; then the group
     // stays hidden until its programs are linked and its textures uploaded
     g.visible = true;

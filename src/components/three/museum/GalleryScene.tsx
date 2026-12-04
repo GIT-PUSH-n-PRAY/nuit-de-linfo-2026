@@ -1,22 +1,27 @@
 // The whole museum in one canvas: the rotunda, the five theme wings, one bay per exhibit, real
 // spotlights on the exhibits nearest the visitor, and the visitor (Navigator / InspectRig).
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Environment, PerformanceMonitor, useProgress } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import { THEMES, ROTUNDA } from "../../../design/themes";
-import { bayPoints, EYE, isWalkable, type MuseumPlan } from "../../../three/museumPlan";
+import { bayPoints, EYE, isWalkable, type BayPlan, type MuseumPlan } from "../../../three/museumPlan";
 import { bayCorners, portalOf, seenThrough, throughPortal } from "../../../three/culling";
 import { Bay } from "./Bay";
 import { InspectRig, Navigator, Reticle } from "./Navigator";
-import { useNav, type InspectMode, type Nav } from "./nav";
+import { useNavSelect, type InspectMode, type Nav } from "./nav";
 import { ENV_FILE, preloadMuseum } from "./preload";
 import { texturesOf, upload, uploadSome } from "./gpu";
 import { flagShadows, RICH } from "./quality";
+import { DETAIL_LAYER, flagDetail, resetDetails, updateDetails } from "./detail";
 import { frugalRenderer } from "../../../three/renderer";
-import { Rotunda } from "./Rotunda";
+import { StaticBatch } from "../../../three/StaticBatch";
+import { shownMeshes } from "../../../three/batching";
+import { Rotunda as RotundaImpl } from "./Rotunda";
+
+const Rotunda = memo(RotundaImpl);
 import { Wing, type FloorHandlers } from "./Wing";
 
 const SPOTS = 6;
@@ -107,41 +112,48 @@ function SpotPool({ plan, nav }: { plan: MuseumPlan; nav: Nav }) {
 
 type Register = (key: string, g: THREE.Group | null) => void;
 
-function Bays({ plan, nav, isVisited, onSelect, register }: { plan: MuseumPlan; nav: Nav; isVisited: (id: string) => boolean; onSelect: (id: string, mode: InspectMode) => void; register: Register }) {
-  const snap = useNav(nav);
+/** One bay, subscribed to its own state only: hovering an exhibit re-renders that bay, not twenty. */
+const BaySlot = memo(function BaySlot({ bay, nav, faded, onHover, onSelect, register }: { bay: BayPlan; nav: Nav; faded: boolean; onHover: (id: string | null) => void; onSelect: (id: string, mode: InspectMode) => void; register: Register }) {
+  const id = bay.exhibit.id;
+  const active = useNavSelect(nav, (s) => id === (s.hover ?? s.focus));
+  const inspecting = useNavSelect(nav, (s) => (s.inspect?.id === id ? s.inspect.mode : null));
+  const ref = useCallback((g: THREE.Group | null) => register(`bay:${id}`, g), [register, id]);
+  return (
+    // shown or hidden every frame by Culler
+    <group ref={ref}>
+      <Suspense fallback={null}>
+        <StaticBatch name={`batch:bay:${id}`}>
+          <Bay bay={bay} faded={faded} active={active} inspecting={inspecting} onHover={onHover} onSelect={onSelect} />
+        </StaticBatch>
+      </Suspense>
+    </group>
+  );
+});
+
+const Bays = memo(function Bays({ plan, nav, isVisited, onSelect, register }: { plan: MuseumPlan; nav: Nav; isVisited: (id: string) => boolean; onSelect: (id: string, mode: InspectMode) => void; register: Register }) {
   const onHover = useCallback((id: string | null) => nav.set({ hover: id }), [nav]);
   return (
     <>
       {plan.bays.map((b) => (
-        // shown or hidden every frame by Culler
-        <group key={b.exhibit.id} ref={(g) => register(`bay:${b.exhibit.id}`, g)}>
-          <Suspense fallback={null}>
-            <Bay
-              bay={b}
-              faded={!isVisited(b.exhibit.id)}
-              active={b.exhibit.id === (snap.hover ?? snap.focus)}
-              inspecting={snap.inspect?.id === b.exhibit.id ? snap.inspect.mode : null}
-              onHover={onHover}
-              onSelect={onSelect}
-            />
-          </Suspense>
-        </group>
+        <BaySlot key={b.exhibit.id} bay={b} nav={nav} faded={!isVisited(b.exhibit.id)} onHover={onHover} onSelect={onSelect} register={register} />
       ))}
     </>
   );
-}
+});
 
-function Wings({ plan, onFloor, register }: { plan: MuseumPlan; onFloor: FloorHandlers; register: Register }) {
+const Wings = memo(function Wings({ plan, onFloor, register }: { plan: MuseumPlan; onFloor: FloorHandlers; register: Register }) {
   return (
     <>
       {plan.wings.map((w) => (
         <group key={w.room} ref={(g) => register(`wing:${w.index}`, g)}>
-          <Wing wing={w} onFloor={onFloor} />
+          <StaticBatch name={`batch:wing:${w.index}`}>
+            <Wing wing={w} onFloor={onFloor} />
+          </StaticBatch>
         </group>
       ))}
     </>
   );
-}
+});
 
 /**
  * Draws only what can be seen. In a wing: that wing and its bays (the rotunda behind stays, it is
@@ -200,6 +212,15 @@ const SETTLE_S = 1.5;
 /** once nothing loads any more, the scene is checked for new meshes every this many frames */
 const IDLE_WALK_EVERY = 30;
 
+/** materials (re)compiled ahead of their first sight per walk, at most */
+const LATE_PER_WALK = 8;
+
+/** Whether a material has no program yet, or one made before it last changed (needsUpdate). */
+function stale(gl: THREE.WebGLRenderer, m: THREE.Material) {
+  const p = gl.properties.get(m) as { currentProgram?: unknown; __version?: number };
+  return !p.currentProgram || p.__version !== m.version;
+}
+
 /**
  * Gets every room ready before the visitor walks into it.
  *
@@ -214,7 +235,7 @@ const IDLE_WALK_EVERY = 30;
  */
 function Warmup() {
   const { gl, scene, camera } = useThree();
-  const s = useRef({ meshes: 0, changedAt: 0, warmedMeshes: 0, todo: [] as THREE.Object3D[], loaded: -1, frame: 0 });
+  const s = useRef({ meshes: 0, changedAt: 0, warmedMeshes: 0, todo: [] as THREE.Object3D[], loaded: -1, frame: 0, late: [] as THREE.Mesh[] });
   useFrame(({ clock }) => {
     const st = s.current;
     // GS-3D-02: walking the whole scene every frame cost ~5 % of the CPU once the museum was
@@ -225,11 +246,24 @@ function Warmup() {
     st.loaded = progress.loaded;
     if (busy || ++st.frame % IDLE_WALK_EVERY === 0) {
       let meshes = 0;
+      const late = st.late;
+      late.length = 0;
       scene.traverse((o) => {
-        if (!(o as THREE.Mesh).isMesh) return;
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
         meshes++;
         flagShadows(o);
+        flagDetail(o);
+        // a material changed after its room was prepared (a model's glass made translucent, a map
+        // arriving late) would compile on its first sight, in front of the visitor: compile it now
+        if (!busy && late.length < LATE_PER_WALK && !mesh.userData.batched && !Array.isArray(mesh.material) && stale(gl, mesh.material)) late.push(mesh);
       });
+      for (const m of late) {
+        const was = m.visible;
+        m.visible = true;
+        gl.compileAsync(m, camera, scene).catch(() => {});
+        m.visible = was;
+      }
       if (meshes !== st.meshes) {
         st.meshes = meshes;
         st.changedAt = clock.elapsedTime;
@@ -258,6 +292,61 @@ function Warmup() {
   return null;
 }
 
+/** the rotunda must look the same for this long (models in, rooms compiled) before it is shown */
+const READY_STILL_S = 1.2;
+/** shown anyway after this long: a slow device sees the rest arrive rather than a loading screen */
+const READY_MAX_S = 15;
+
+/**
+ * Tells the page how loading goes, and when the rotunda is ready to be seen: its drawn meshes
+ * (revealed by Prepared once compiled, models included) unchanged for a moment. Until then the page
+ * keeps its loading screen over the canvas, instead of a black canvas filling in piece by piece.
+ */
+function LoadSignal({ onLoad }: { onLoad: NonNullable<GallerySceneProps["onLoad"]> }) {
+  const scene = useThree((s) => s.scene);
+  const st = useRef({ since: 0, count: -1, still: 0, percent: -1, done: false, rotunda: null as THREE.Object3D | null });
+  useFrame((state, delta) => {
+    const s = st.current;
+    if (s.done) return;
+    s.since += delta;
+    if (s.since < 0.2) return;
+    const dt = s.since;
+    s.since = 0;
+    const p = useProgress.getState();
+    const percent = Math.round(p.total ? (p.loaded / p.total) * 100 : 0);
+    s.rotunda ??= scene.getObjectByName("batch:rotunda") ?? null;
+    const n = s.rotunda ? shownMeshes(s.rotunda) : 0;
+    // the rotunda only: the wings keep loading behind their doorways, revealed once compiled
+    s.still = n === s.count && n > 0 ? s.still + dt : 0;
+    s.count = n;
+    const ready = s.still >= READY_STILL_S || state.clock.elapsedTime > READY_MAX_S;
+    if (ready) s.done = true;
+    if (ready || percent !== s.percent) {
+      s.percent = percent;
+      onLoad({ percent, ready });
+    }
+  });
+  return null;
+}
+
+/** seconds between two checks of the details (far texts, faded overlays) */
+const DETAILS_EVERY = 0.2;
+
+/** Texts out of reading range and overlays faded to nothing are not drawn (see detail.ts). */
+function Details() {
+  const camera = useThree((s) => s.camera);
+  const since = useRef(DETAILS_EVERY);
+  const eye = useMemo(() => new THREE.Vector3(), []);
+  useEffect(() => resetDetails, []);
+  useFrame((_, delta) => {
+    since.current += delta;
+    if (since.current < DETAILS_EVERY) return;
+    since.current = 0;
+    updateDetails(camera.getWorldPosition(eye));
+  });
+  return null;
+}
+
 /** Development (or ?probe): the renderer and scene on window.__museum, to measure them from the console. */
 function DevProbe({ nav }: { nav: Nav }) {
   const { gl, scene, camera } = useThree();
@@ -277,9 +366,11 @@ export interface GallerySceneProps {
   debug?: RefObject<HTMLElement | null>;
   /** more of the museum, inside the same canvas (the défis' stations in the rotunda) */
   children?: ReactNode;
+  /** loading progress (0–100) and, once, `ready`: the rotunda is drawn and its files are in */
+  onLoad?: (state: { percent: number; ready: boolean }) => void;
 }
 
-export default function GalleryScene({ nav, isVisited, onSelect, debug, children }: GallerySceneProps) {
+export default memo(function GalleryScene({ nav, isVisited, onSelect, debug, children, onLoad }: GallerySceneProps) {
   const plan = nav.plan;
   const onFloor = useMemo<FloorHandlers>(
     () => ({
@@ -319,7 +410,12 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug, children
       gl={{ antialias: !RICH, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 0.95 }}
       shadows={RICH ? { enabled: true, type: THREE.PCFShadowMap } : false}
       aria-hidden="true"
-      onCreated={frugalRenderer}
+      onCreated={(state) => {
+        frugalRenderer(state);
+        // the visitor sees the details layer, the mirror's camera does not (see detail.ts)
+        state.camera.layers.enable(DETAIL_LAYER);
+        state.raycaster.layers.enable(DETAIL_LAYER);
+      }}
       onPointerMissed={() => {
         nav.reticle.visible = false;
       }}
@@ -332,7 +428,9 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug, children
       {/* a low fill: the spotlights, not the room, should light the exhibits */}
       <hemisphereLight args={["#f2efe8", "#1a1815", 0.34]} />
       <Suspense fallback={null}>
-        <Rotunda plan={plan} onFloor={onFloor} />
+        <StaticBatch name="batch:rotunda">
+          <Rotunda plan={plan} onFloor={onFloor} />
+        </StaticBatch>
         <Wings plan={plan} onFloor={onFloor} register={register} />
         <Bays plan={plan} nav={nav} isVisited={isVisited} onSelect={onSelect} register={register} />
       </Suspense>
@@ -350,6 +448,8 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug, children
       <Reticle nav={nav} />
       <DevProbe nav={nav} />
       <Warmup />
+      <Details />
+      {onLoad && <LoadSignal onLoad={onLoad} />}
       {RICH && (
         <EffectComposer multisampling={level > 0 ? 4 : 0}>
           {/* contact shadows in every corner, under every case: what gives the rooms their depth */}
@@ -362,4 +462,4 @@ export default function GalleryScene({ nav, isVisited, onSelect, debug, children
       )}
     </Canvas>
   );
-}
+});
