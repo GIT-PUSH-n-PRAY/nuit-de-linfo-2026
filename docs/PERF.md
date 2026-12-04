@@ -124,3 +124,23 @@ Counted by hiding the object for one frame on the same page (`gl.info` over a wh
   the open item above ("~23 programs still compile during the visit"), the same as a visitor walking.
 - To redo on the dGPU laptop: `npm run perf -- high` before and after; the tour can be driven from the
   console with `window.__guide` (`?probe`).
+## 2026-12-04 · Litha coffee counter in the rotunda (cloud, SwiftShader)
+
+`/?probe&tier=high`, 1600×900, draws of one whole frame counted at the WebGL level (composer passes
+included) and `gl.info.programs`. Software GPU: draw calls and programs only, no frame times (run
+`npm run perf -- high` on the dGPU before merging). The quality ladder moves under SwiftShader, so the
+counts vary by ~±40 between runs at the same pose.
+
+| Pose | Before calls · programs | After calls · programs |
+| --- | --- | --- |
+| Spawn | 127 · 89 | 144 · 92 |
+| Turned towards the counter (108°) | 129 · 92 | 176 · 96 |
+| At the machine, screen open | n/a | 173 · 97 |
+| Brewing / served | n/a | 261 · 102 / 256 · 102 |
+
+The counter replaces one brass vase. Its body is procedural and under `<StaticBatch>`; only the
+needle, the stream and the drink move, read from the CoffeeLink in `useFrame` (no React re-render
+while a coffee is made, no allocation). It appears through `Ready` (compiled first); its one texture
+(the gauge's dial, 256 px) is uploaded at mount, so it does not wait behind the museum's upload queue.
+Programs still grow while ordering drinks (102 → 110 after the five), as they do at the roulette.
+Media: four clips (webm + mp4, ~1 MB in all) loaded only when a drink is ordered.
