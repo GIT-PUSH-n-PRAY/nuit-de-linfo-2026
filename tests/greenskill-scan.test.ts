@@ -28,7 +28,7 @@ describe.skipIf(!python)("GreenSkill scanner", () => {
   const { findings } = scan("examples");
 
   it("flags each waste in the 'before' demos", () => {
-    expect(ids(findings, "RentReport.cs")).toEqual(["GS-CS-01", "GS-CS-03", "GS-CS-04"]);
+    expect(ids(findings, "RentReport.cs")).toEqual(["GS-CS-01", "GS-CS-03", "GS-CS-04", "GS-CS-11"]);
     expect(ids(findings, "balances.mjs")).toEqual(["GS-JS-01", "GS-JS-03"]);
     expect(ids(findings, "quittances.py")).toEqual(["GS-PY-01", "GS-PY-02", "GS-PY-03", "GS-PY-04", "GS-PY-05"]);
     expect(ids(findings, "quittances.php")).toEqual(["GS-PHP-01", "GS-PHP-02", "GS-PHP-03", "GS-PHP-04", "GS-SQL-01"]);
@@ -60,6 +60,35 @@ describe.skipIf(!python)("GreenSkill scanner", () => {
       const src = ["const Spin = forwardRef((props, ref) => {", "  useFrame((_, d) => (ref.current.rotation.y += d))", "  return <mesh {...props} />", "})", ""];
       writeFileSync(join(dir, "Spin.jsx"), src.join("\n"));
       expect(scan(dir).findings).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("flags an awaited call per item (N+1), a table loaded before filtering, a regex compiled per call and sync over async", () => {
+    const dir = mkdtempSync(join(tmpdir(), "gs-v13-"));
+    try {
+      const cs = [
+        "public class Per {",
+        "  public async Task Run(List<Tenant> tenants, IBalanceService s, AppDbContext db) {",
+        "    foreach (var t in tenants)",
+        "    {",
+        "      var b = await s.GetBalanceAsync(t.Id);",
+        "      var now = await s.GetServerTimeAsync();",
+        "    }",
+        "    var late = db.Tenants.ToList().Where(x => x.Late);",
+        '    var re = new Regex(@"[0-9]+", RegexOptions.Compiled);',
+        "    s.SaveAsync(late).Wait();",
+        "  }",
+        "}",
+        "",
+      ];
+      const js = ["export async function f(ids, api) {", "  for (const id of ids) {", "    await api.load(id);", "    await api.ping();", "  }", "}", ""];
+      writeFileSync(join(dir, "Per.cs"), cs.join("\n"));
+      writeFileSync(join(dir, "per.mjs"), js.join("\n"));
+      const r = scan(dir).findings.map((f) => `${f.file}:${f.line}:${f.id}`).sort();
+      // the calls that ignore the loop item (GetServerTimeAsync, ping) are not flagged
+      expect(r).toEqual(["Per.cs:10:GS-CS-08", "Per.cs:5:GS-CS-11", "Per.cs:8:GS-CS-12", "Per.cs:9:GS-CS-07", "per.mjs:3:GS-JS-11"]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

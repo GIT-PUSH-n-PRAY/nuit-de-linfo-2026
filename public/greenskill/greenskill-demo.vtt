@@ -1,0 +1,121 @@
+WEBVTT
+
+1
+00:00:00.550 --> 00:00:03.852
+Le code gaspille, souvent sans qu'on le voie.
+
+2
+00:00:03.862 --> 00:00:10.112
+GreenSkill Analyser est une skill pour Claude qui trouve ce gaspillage, le corrige, et prouve le gain.
+
+3
+00:00:11.250 --> 00:00:14.240
+Prenons les deux exemples du sujet Salvia.
+
+4
+00:00:14.250 --> 00:00:19.952
+En C#, une concaténation de chaînes dans une boucle recopie tout le texte à chaque tour.
+
+5
+00:00:19.962 --> 00:00:26.287
+Et un appel au web service pour chaque locataire : deux cents locataires, deux cents allers-retours sur le réseau.
+
+6
+00:00:27.383 --> 00:00:30.173
+On l'installe en copiant un seul dossier.
+
+7
+00:00:30.183 --> 00:00:35.048
+Puis on demande à Claude, en français : réduis la consommation de ce code.
+
+8
+00:00:35.058 --> 00:00:39.110
+La skill lance d'abord un scanner rapide, sans dépendance.
+
+9
+00:00:39.120 --> 00:00:47.058
+Claude ne lit que les lignes signalées, confirme ou écarte chaque cas, propose le plus petit correctif, puis mesure avant et après.
+
+10
+00:00:48.183 --> 00:00:57.998
+Sur nos exemples de gestion locative, le scanner signale chaque gaspillage, y compris l'appel au web service par locataire, grâce à une règle ajoutée cette nuit.
+
+11
+00:00:58.008 --> 00:01:06.083
+Sur nopCommerce, six cent dix-huit mille lignes de C#, il trouve les candidats en dix-sept secondes, et dit par quels fichiers commencer.
+
+12
+00:01:07.183 --> 00:01:09.410
+Chaque correction est mesurée.
+
+13
+00:01:09.420 --> 00:01:15.348
+Le relevé de deux mille locataires allouait cent trente-quatre mégaoctets de mémoire ; il en alloue moins d'un.
+
+14
+00:01:15.358 --> 00:01:18.710
+Deux cents appels au web service deviennent un seul.
+
+15
+00:01:18.720 --> 00:01:23.133
+En JavaScript et en Python, des centaines de requêtes deviennent une.
+
+16
+00:01:24.250 --> 00:01:28.727
+Nous l'avons lancée sur quatre projets open source, tels quels.
+
+17
+00:01:28.737 --> 00:01:37.640
+Dans nopCommerce, l'export des produits interroge la base pour chaque catégorie de chaque produit : six mille cent soixante-cinq allers-retours pour deux mille produits.
+
+18
+00:01:37.650 --> 00:01:40.615
+Chargés par lots, il en reste six.
+
+19
+00:01:40.625 --> 00:01:45.227
+Dans eShopOnWeb, un client HTTP neuf à chaque sonde de santé.
+
+20
+00:01:45.237 --> 00:01:49.527
+Dans react-three-next, une cible de rendu jamais libérée.
+
+21
+00:01:49.537 --> 00:01:54.100
+Et quand un cas est un faux positif, la skill l'écarte, et le dit.
+
+22
+00:01:55.217 --> 00:01:57.319
+Combien coûte un audit ?
+
+23
+00:01:57.329 --> 00:02:02.782
+Nous l'avons mesuré : même modèle, même consigne, avec et sans la skill.
+
+24
+00:02:02.792 --> 00:02:09.207
+Sur eShopOnWeb, la skill traite un tiers de tokens en moins, pour un coût deux fois et demie plus faible.
+
+25
+00:02:09.217 --> 00:02:16.407
+Sur nopCommerce, c'est vingt-sept fois moins de tokens : trois cent dix-huit mille, contre huit millions sept cent mille.
+
+26
+00:02:16.417 --> 00:02:20.069
+Vingt-cinq centimes, contre un dollar quatre-vingt-huit.
+
+27
+00:02:20.079 --> 00:02:25.079
+L'audit se paie une fois ; le gain, lui, revient à chaque export.
+
+28
+00:02:26.217 --> 00:02:35.754
+Notre propre musée en 3D est passé par la skill : vingt-quatre images par seconde dans la rotonde avant, cinquante-sept après, avec deux fois moins d'appels de dessin.
+
+29
+00:02:36.817 --> 00:02:41.319
+GreenSkill Analyser est open source, sous licence MIT.
+
+30
+00:02:41.329 --> 00:02:45.779
+Téléchargez-la sur notre site, et rendez votre code plus sobre.

@@ -123,3 +123,18 @@ test('client-side navigation moves focus to the new page and updates the title',
   await expect(page).toHaveTitle(/^Mon carnet de mémoire/)
   await expect(page.locator('main h1')).toBeFocused()
 })
+
+// The défi Salvia page shown to the jury: axe, one h1, and a captioned video that loads nothing before Play.
+test('/defi-greenskill: axe, h1, title, captioned video', async ({ page }) => {
+  test.setTimeout(90_000) // a long page of text and tables: axe takes ~35 s here
+  await page.goto('/defi-greenskill')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+  await expect(page).toHaveTitle(/^GreenSkill Analyser – Le Musée du Futur/)
+  const video = page.locator('video')
+  await expect(video).toHaveAttribute('preload', 'none')
+  await expect(video.locator('track[kind="captions"]')).toHaveCount(1)
+  const axe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
+})

@@ -1,0 +1,29 @@
+GreenSkill scan v1.3.0: 4820 files, 618190 lines in 18654.5 ms -> 1214 candidates
+  GS-CS-01  x30  String concatenation in a loop
+  GS-CS-02  x3   HTTP / web-service call inside a loop
+  GS-CS-05  x2   Database query inside a loop (N+1)
+  GS-CS-06  x3   Disposable created without using
+  GS-CS-07  x4   Regex constructed inside a loop, or compiled again on every call
+  GS-CS-08  x29  Sync over async: .Result / .Wait() blocks a thread for the whole I/O
+  GS-CS-11  x518 Awaited call per item inside a loop (one round trip per item)
+  GS-JS-02  x3   DOM query or layout read inside a loop / frame
+  GS-JS-03  x2   setInterval polling / timer-driven work
+  GS-JS-04  x1   High-frequency listener without passive / throttle
+  GS-JS-06  x18  String concatenation in a loop
+  GS-JS-07  x67  Image without lazy loading or dimensions
+  GS-JS-08  x1   JSON round-trip deep copy
+  GS-SQL-01 x60  SELECT * (reads and sends every column)
+  GS-SQL-02 x149 Filter that cannot use an index (leading %, function on a column)
+  GS-SQL-03 x324 Filter or join on a column with no index
+Files with the most high-severity candidates (start there):
+    27  src/Libraries/Nop.Services/ExportImport/ExportManager.cs
+    22  src/Libraries/Nop.Services/Orders/OrderProcessingService.cs
+    13  src/Presentation/Nop.Web/Areas/Admin/Controllers/ProductController.cs
+    13  src/Libraries/Nop.Services/Catalog/CopyProductService.cs
+    13  src/Plugins/Nop.Plugin.Misc.Zettle/Services/EventConsumer.cs
+    10  src/Presentation/Nop.Web/Factories/ProductModelFactory.cs
+     8  src/Libraries/Nop.Services/ExportImport/ImportManager.cs
+     7  src/Libraries/Nop.Services/Orders/ShoppingCartService.cs
+Token estimate: the skill reads ~538,978 tokens (instructions 7,340 + context 531,638) instead of ~6,268,487 to read every file (8.6 %)
+... 1214 more in C:/Users/USER/Desktop/master 2/nuit_info/musee/evidence/greenskill/scans/nopCommerce-all.json
+-> C:/Users/USER/Desktop/master 2/nuit_info/musee/evidence/greenskill/scans/nopCommerce-all.json

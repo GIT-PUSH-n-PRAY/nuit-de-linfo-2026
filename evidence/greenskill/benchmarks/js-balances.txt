@@ -1,0 +1,4 @@
+# node examples/js/bench-balances.mjs (2026-12-04T05:50:13+01:00)
+identical output: true
+| HTTP requests per export | 500 | 1 |
+| export, 500 tenants, 2 ms per request | 6393.28 ms | 15.73 ms | x406.4 |

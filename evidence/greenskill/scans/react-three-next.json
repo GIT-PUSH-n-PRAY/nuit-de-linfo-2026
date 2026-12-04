@@ -1,0 +1,54 @@
+{
+ "tool": "greenskill-analyser/scan.py",
+ "version": "1.3.0",
+ "root": "C:\\Users\\USER\\AppData\\Local\\Temp\\claude\\s\\239794880712\\scratchpad\\oss\\react-three-next",
+ "files_scanned": 16,
+ "lines_scanned": 694,
+ "duration_ms": 27.9,
+ "accepted": 0,
+ "tokens_source": 5566,
+ "tokens_context": 622,
+ "tokens_skill": 4430,
+ "findings": [
+  {
+   "id": "GS-3D-03",
+   "title": "Render loop never idles (no frameloop control)",
+   "severity": "medium",
+   "resource": "GPU, CPU, battery",
+   "file": "src/components/canvas/Scene.jsx",
+   "line": 11,
+   "snippet": "<Canvas {...props}",
+   "note": "no frameloop prop: renders continuously"
+  },
+  {
+   "id": "GS-3D-04",
+   "title": "No adaptive quality / high pixel ratio",
+   "severity": "medium",
+   "resource": "GPU, FPS",
+   "file": "src/components/canvas/Scene.jsx",
+   "line": 11,
+   "snippet": "<Canvas {...props}",
+   "note": "no dpr cap, no PerformanceMonitor/AdaptiveDpr in project"
+  },
+  {
+   "id": "GS-3D-05",
+   "title": "GPU resources created without dispose",
+   "severity": "medium",
+   "resource": "GPU RAM",
+   "file": "src/templates/hooks/usePostprocess.jsx",
+   "line": 6,
+   "snippet": "const geometry = new THREE.BufferGeometry()",
+   "note": "3 imperative GPU object(s), no dispose() in this file"
+  },
+  {
+   "id": "GS-AS-03",
+   "title": "No long cache for static files",
+   "severity": "medium",
+   "resource": "network",
+   "file": "public",
+   "line": 0,
+   "snippet": "no Cache-Control / max-age rule found in hosting config",
+   "note": ""
+  }
+ ]
+}

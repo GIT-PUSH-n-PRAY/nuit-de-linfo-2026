@@ -1,0 +1,49 @@
+GreenSkill scan v1.3.0: 265 files, 9442 lines in 289.9 ms -> 22 candidates
+  GS-CS-03  x2   new HttpClient per call
+  GS-JS-07  x20  Image without lazy loading or dimensions
+[high  ] GS-CS-03 src/Web/HealthChecks/ApiHealthCheck.cs:24
+          var client = new HttpClient();
+[high  ] GS-CS-03 src/Web/HealthChecks/HomePageHealthCheck.cs:25
+          var client = new HttpClient();
+[medium] GS-JS-07 src/BlazorAdmin/Pages/CatalogItemPage/Create.razor:31  [missing loading, width, height]
+          <img class="col-md-6 esh-picture" src="@LoadPicture">
+[medium] GS-JS-07 src/BlazorAdmin/Pages/CatalogItemPage/Delete.razor:29  [missing loading, width, height]
+          <img class="col-md-6 esh-picture" src="@($"{_item.PictureUri}")">
+[medium] GS-JS-07 src/BlazorAdmin/Pages/CatalogItemPage/Details.razor:30  [missing loading, width, height]
+          <img class="col-md-6 esh-picture" src="@($"{_item.PictureUri}")">
+[medium] GS-JS-07 src/BlazorAdmin/Pages/CatalogItemPage/Edit.razor:32  [missing loading, width, height]
+          <img class="col-md-6 esh-picture" src="@LoadPicture">
+[medium] GS-JS-07 src/BlazorAdmin/Pages/CatalogItemPage/List.razor:41  [missing loading, width, height]
+          <img class="img-thumbnail" src="@($"{item.PictureUri}")">
+[medium] GS-JS-07 src/Web/Pages/Admin/EditCatalogItem.cshtml:10  [missing loading, width, height]
+          <img class="esh-catalog-thumbnail" src="@Model.CatalogModel.PictureUri" />
+[medium] GS-JS-07 src/Web/Pages/Basket/Checkout.cshtml:8  [missing loading, width, height]
+          <img class="esh-catalog-title" src="~/images/main_banner_text.png" />
+[medium] GS-JS-07 src/Web/Pages/Basket/Checkout.cshtml:33  [missing loading, width, height]
+          <img class="esh-basket-image" src="@item.PictureUrl" />
+[medium] GS-JS-07 src/Web/Pages/Basket/Index.cshtml:8  [missing loading, width, height]
+          <img class="esh-catalog-title" src="~/images/main_banner_text.png" />
+[medium] GS-JS-07 src/Web/Pages/Basket/Index.cshtml:33  [missing loading, width, height]
+          <img class="esh-basket-image" src="@item.PictureUrl" />
+[medium] GS-JS-07 src/Web/Pages/Basket/Success.cshtml:9  [missing loading, width, height]
+          <img class="esh-catalog-title" src="~/images/main_banner_text.png" />
+[medium] GS-JS-07 src/Web/Pages/Index.cshtml:8  [missing loading, width, height]
+          <img class="esh-catalog-title" src="~/images/main_banner_text.png" />
+[medium] GS-JS-07 src/Web/Pages/Shared/Components/BasketComponent/Default.cshtml:8  [missing loading, width, height]
+          <img src="~/images/cart.png" />
+[medium] GS-JS-07 src/Web/Pages/Shared/_editCatalog.cshtml:5  [missing loading, width, height]
+          <img class="esh-catalog-thumbnail" src="@Model.PictureUri" />
+[medium] GS-JS-07 src/Web/Pages/Shared/_product.cshtml:4  [missing loading, width, height]
+          <img class="esh-catalog-thumbnail" src="@Model.PictureUri" />
+[medium] GS-JS-07 src/Web/Views/Order/Detail.cshtml:55  [missing loading, width, height]
+          <img class="esh-orders-detail-image" src="@item.PictureUrl">
+[medium] GS-JS-07 src/Web/Views/Shared/Components/Basket/Default.cshtml:9  [missing loading, width, height]
+          <img src="~/images/cart.png" />
+[medium] GS-JS-07 src/Web/Views/Shared/_Layout.cshtml:33  [missing loading, width, height]
+          <img src="~/images/brand.png" alt="eShop On Web" />
+[medium] GS-JS-07 src/Web/Views/Shared/_LoginPartial.cshtml:8  [missing loading, width, height]
+          <img class="esh-identity-image" src="~/images/arrow-down.png">
+[medium] GS-JS-07 src/Web/Views/Shared/_LoginPartial.cshtml:30  [missing loading, width, height]
+          <img class="esh-identity-image" src="~/images/logout.png">
+Token estimate: the skill reads ~16,129 tokens (instructions 6,507 + context 9,622) instead of ~78,762 to read every file (18.9 %)
+-> C:/Users/USER/Desktop/master 2/nuit_info/musee/evidence/greenskill/scans/eShopOnWeb.json
