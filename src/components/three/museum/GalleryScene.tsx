@@ -7,8 +7,9 @@ import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from "@react-three
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import { THEMES, ROTUNDA } from "../../../design/themes";
-import { bayPoints, EYE, isWalkable, type BayPlan, type MuseumPlan } from "../../../three/museumPlan";
-import { bayCorners, portalOf, seenThrough, throughPortal } from "../../../three/culling";
+import { bayPoints, EYE, isWalkable, type BayPlan, type EntrancePart, type MuseumPlan } from "../../../three/museumPlan";
+import { bayCorners, boxCorners, entrancePortal, portalOf, seenThrough, throughPortal } from "../../../three/culling";
+import { Entrance as EntranceImpl, NightSky } from "./Entrance";
 import { Bay } from "./Bay";
 import { InspectRig, Navigator, Reticle } from "./Navigator";
 import { useNavSelect, type InspectMode, type Nav } from "./nav";
@@ -23,6 +24,7 @@ import { Rotunda as RotundaImpl } from "./Rotunda";
 import { criticalPending } from "./pending";
 
 const Rotunda = memo(RotundaImpl);
+const Entrance = memo(EntranceImpl);
 import { Wing, type FloorHandlers } from "./Wing";
 
 const SPOTS = 6;
@@ -36,6 +38,30 @@ const FX = import.meta.env.DEV && typeof window !== "undefined" ? new URLSearchP
 /** the sharpest the canvas renders: the screen's own density, up to 1.5 */
 const MAX_DPR = typeof window === "undefined" ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, 1), 1.5);
 const fx = (name: string) => RICH && (FX === null || FX.split(",").includes(name));
+
+type Spot = { p: [number, number, number]; t: [number, number, number]; angle: number; distance: number; intensity: number };
+const spot = (p: Spot["p"], t: Spot["t"], angle = 0.42, distance = 10, intensity = 70): Spot => ({ p, t, angle, distance, intensity });
+
+/** At the entrance the pool lights the building instead: floodlights on the facade, then the hall's walls, desk and map. */
+const ENTRANCE_SPOTS: Record<EntrancePart, Spot[]> = {
+  outside: [
+    spot([0, 0.3, 29], [0, 8.9, 25], 0.36, 16, 190),
+    spot([-6.1, 0.3, 27.6], [-6.1, 6.5, 22.6], 0.42, 13, 130),
+    spot([6.1, 0.3, 27.6], [6.1, 6.5, 22.6], 0.42, 13, 130),
+    spot([-3.15, 0.3, 27.4], [-3.15, 5, 24.3], 0.32, 12, 90),
+    spot([3.15, 0.3, 27.4], [3.15, 5, 24.3], 0.32, 12, 90),
+    spot([0, 7.9, 23.8], [0, 0, 23.2], 0.6, 10, 60),
+  ],
+  foyer: [
+    spot([0, 6.8, 20.2], [0, 0, 16.5], 0.6, 12, 90),
+    spot([3.9, 6.8, 19.6], [4.3, 1, 17.4], 0.4, 10, 70),
+    spot([-3.4, 6.8, 19.4], [-4.1, 1.7, 17], 0.36, 10, 70),
+    spot([-1.2, 6.8, 16], [-3.4, 3.5, 14.8], 0.5, 10, 80),
+    spot([1.2, 6.8, 16], [3.4, 3.5, 14.8], 0.5, 10, 80),
+    spot([0, 6.8, 14.2], [0, 5, 11.4], 0.45, 10, 60),
+  ],
+};
+const ENTRANCE_LIGHT = new THREE.Color("#f3f5fb");
 
 /**
  * A fixed pool of real spotlights, moved every frame onto the bays nearest the visitor (those of
@@ -80,11 +106,25 @@ function SpotPool({ plan, nav }: { plan: MuseumPlan; nav: Nav }) {
 
   useFrame(() => {
     const zone = nav.get().zone;
-    const here = zone.kind === "wing" ? zone.wing : -1;
+    const here = zone.kind === "wing" ? zone.wing : zone.kind === "entrance" ? (zone.part === "foyer" ? -2 : -3) : -1;
     // GS-3D-02: the nearest bays only change when the visitor moves; standing still, the lights stay put
     if (here === last.here && camera.position.distanceToSquared(last.pos) < MOVED_SQ) return;
     last.here = here;
     last.pos.copy(camera.position);
+    if (zone.kind === "entrance") {
+      const spots = ENTRANCE_SPOTS[zone.part];
+      lights.forEach((l, i) => {
+        const s = spots[i];
+        l.intensity = s ? s.intensity : 0;
+        if (!s) return;
+        l.position.set(...s.p);
+        l.target.position.set(...s.t);
+        l.angle = s.angle;
+        l.distance = s.distance;
+        l.color.copy(ENTRANCE_LIGHT);
+      });
+      return;
+    }
     for (const x of points) x.d = x.p.target.distanceTo(camera.position) + (x.b.wing === here ? 0 : 6);
     // greenskill-ok GS-3D-02: gated: only while loading, when the visitor moves, or twice a second
     points.sort((a, b) => a.d - b.d);
@@ -97,6 +137,8 @@ function SpotPool({ plan, nav }: { plan: MuseumPlan; nav: Nav }) {
       }
       l.position.copy(s.p.light);
       l.target.position.copy(s.p.target);
+      l.angle = 0.42;
+      l.distance = 10;
       const c = colors.get(s.b);
       if (c) l.color.copy(c);
       l.intensity = 70;
@@ -157,7 +199,9 @@ const Wings = memo(function Wings({ plan, onFloor, register }: { plan: MuseumPla
  * Draws only what can be seen. In a wing: that wing and its bays (the rotunda behind stays, it is
  * always in view through the doorway). In the rotunda: the wings whose doorway, or its reflection in
  * the mirror floor, is on screen, and in those, the bays that can be seen through the doorway from
- * the eye or from its reflection (see three/culling.ts). Nothing that would show is ever hidden.
+ * the eye or from its reflection (see three/culling.ts). At the entrance: the same, seen through the
+ * entrance's doorway first, then the wing's. The entrance and its sky are drawn only while the
+ * entrance's doorway is on screen, or the visitor is in it. Nothing that would show is ever hidden.
  */
 function Culler({ plan, nav, groups }: { plan: MuseumPlan; nav: Nav; groups: Map<string, THREE.Group> }) {
   const camera = useThree((s) => s.camera);
@@ -168,10 +212,11 @@ function Culler({ plan, nav, groups }: { plan: MuseumPlan; nav: Nav; groups: Map
         const mirrored = portal.frame.clone();
         mirrored.min.y = -portal.frame.max.y;
         mirrored.max.y = 0;
-        return { w, portal, mirrored, bays: w.bays.map((b) => ({ id: b.exhibit.id, corners: bayCorners(b) })) };
+        return { w, portal, mirrored, frame: boxCorners(portal.frame), mirror: boxCorners(mirrored), bays: w.bays.map((b) => ({ id: b.exhibit.id, corners: bayCorners(b) })) };
       }),
     [plan],
   );
+  const door = useMemo(() => entrancePortal(), []);
   const tmp = useMemo(() => ({ frustum: new THREE.Frustum(), m: new THREE.Matrix4(), eye: new THREE.Vector3(), low: new THREE.Vector3() }), []);
   useFrame(() => {
     const zone = nav.get().zone;
@@ -179,12 +224,22 @@ function Culler({ plan, nav, groups }: { plan: MuseumPlan; nav: Nav; groups: Map
     tmp.frustum.setFromProjectionMatrix(tmp.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     camera.getWorldPosition(tmp.eye);
     tmp.low.set(tmp.eye.x, -tmp.eye.y, tmp.eye.z);
-    for (const { w, portal, mirrored, bays } of data) {
+    const outside = zone.kind === "entrance";
+    // from the entrance, what lies beyond its doorway (null: everything, the eye is in it)
+    const entEye = outside ? throughPortal(tmp.eye, door) : null;
+    const entLow = outside ? throughPortal(tmp.low, door) : null;
+    const entrance = outside || tmp.frustum.intersectsBox(door.frame);
+    const ent = groups.get("entrance");
+    if (ent) ent.visible = entrance;
+    const sky = groups.get("sky");
+    if (sky) sky.visible = entrance;
+    for (const { w, portal, mirrored, frame, mirror, bays } of data) {
       let on: boolean;
       let eyePlanes: THREE.Plane[] | null = null;
       let lowPlanes: THREE.Plane[] | null = null;
-      if (zone.kind === "rotunda") {
+      if (zone.kind === "rotunda" || outside) {
         on = tmp.frustum.intersectsBox(portal.frame) || tmp.frustum.intersectsBox(mirrored);
+        if (on && outside) on = seenThrough(entEye, frame) || seenThrough(entLow, mirror);
         if (on) {
           eyePlanes = throughPortal(tmp.eye, portal);
           lowPlanes = eyePlanes && throughPortal(tmp.low, portal);
@@ -194,7 +249,7 @@ function Culler({ plan, nav, groups }: { plan: MuseumPlan; nav: Nav; groups: Map
       if (wing) wing.visible = on;
       for (const b of bays) {
         const g = groups.get(`bay:${b.id}`);
-        if (g) g.visible = on && (seenThrough(eyePlanes, b.corners) || seenThrough(lowPlanes, b.corners));
+        if (g) g.visible = on && ((seenThrough(eyePlanes, b.corners) && seenThrough(entEye, b.corners)) || (seenThrough(lowPlanes, b.corners) && seenThrough(entLow, b.corners)));
       }
     }
   });
@@ -228,6 +283,11 @@ const LATE_PER_WALK = 8;
  */
 function Warmup() {
   const { gl, scene, camera } = useThree();
+  // The mirror floors draw the scene into a linear render target, which takes shader variants of
+  // their own, and they run only where they are seen: from the forecourt none does, so without this
+  // the rotunda's mirror compiled about twenty programs on the visitor's first step into it.
+  const mirror = useMemo(() => ({ target: new THREE.WebGLRenderTarget(1, 1), camera: new THREE.PerspectiveCamera() }), []);
+  useEffect(() => () => mirror.target.dispose(), [mirror]);
   const s = useRef({ meshes: 0, changedAt: 0, warmedMeshes: 0, todo: [] as THREE.Object3D[], loaded: -1, frame: 0, late: [] as THREE.Mesh[] });
   useFrame(({ clock }) => {
     const st = s.current;
@@ -281,6 +341,18 @@ function Warmup() {
       });
       // compile() runs synchronously inside compileAsync, before the objects are hidden again
       gl.compileAsync(next, camera, scene).catch(() => {});
+      // ...and once more as a mirror sees it: a linear target, without the details' layer
+      mirror.camera.copy(camera as THREE.PerspectiveCamera);
+      mirror.camera.layers.set(0);
+      const was = gl.getRenderTarget();
+      try {
+        gl.setRenderTarget(mirror.target);
+        gl.compileAsync(next, mirror.camera, scene).catch(() => {});
+      } catch {
+        // best effort: a context that cannot bind the target (tests) compiles these on first sight
+      } finally {
+        gl.setRenderTarget(was);
+      }
       markCompiled(next);
       for (const o of hidden) o.visible = false;
       for (const t of texturesOf(next)) void upload(gl, t);
@@ -430,6 +502,12 @@ export default memo(function GalleryScene({ nav, isVisited, onSelect, debug, chi
         <StaticBatch name="batch:rotunda">
           <Rotunda plan={plan} onFloor={onFloor} />
         </StaticBatch>
+        <StaticBatch ref={(g) => register("entrance", g)} name="batch:entrance">
+          <Entrance plan={plan} onFloor={onFloor} />
+        </StaticBatch>
+        <group ref={(g) => register("sky", g)}>
+          <NightSky />
+        </group>
         <Wings plan={plan} onFloor={onFloor} register={register} />
         <Bays plan={plan} nav={nav} isVisited={isVisited} onSelect={onSelect} register={register} />
       </Suspense>

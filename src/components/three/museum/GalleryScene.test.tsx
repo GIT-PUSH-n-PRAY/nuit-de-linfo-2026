@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { exhibits } from "../../../lib/exhibits";
 import { rooms } from "../../../lib/rooms";
-import { museumPlan, wingEntrance } from "../../../three/museumPlan";
+import { ENTRANCE, ENTRANCE_SPAWN, fromWing, museumPlan, ROTUNDA_POSE, wingEntrance } from "../../../three/museumPlan";
 import type { FloorHandlers } from "./Wing";
 import GalleryScene from "./GalleryScene";
 import { createNav, type Nav } from "./nav";
@@ -73,6 +73,7 @@ vi.mock("./Rotunda", async () => {
     },
   };
 });
+vi.mock("./Entrance", () => ({ Entrance: () => <mesh name="entrance" />, NightSky: () => <mesh name="sky" /> }));
 vi.mock("./Navigator", () => ({ Navigator: () => null, InspectRig: () => null, Reticle: () => null }));
 vi.mock("./preload", () => ({ ENV_FILE: "/env.hdr", preloadMuseum: vi.fn() }));
 vi.mock("./gpu", () => ({ texturesOf: () => [new THREE.Texture()], upload: vi.fn(async () => {}), uploadSome: vi.fn() }));
@@ -96,8 +97,8 @@ afterEach(async () => {
   delete (window as { __museum?: unknown }).__museum;
 });
 
-async function renderGallery() {
-  const nav: Nav = createNav(PLAN);
+async function renderGallery(start = ROTUNDA_POSE) {
+  const nav: Nav = createNav(PLAN, start);
   const onSelect = vi.fn();
   view = await ReactThreeTestRenderer.create(<GalleryScene nav={nav} isVisited={(id) => id === PLAN.bays[0]!.exhibit.id} onSelect={onSelect} />);
   await act(() => new Promise((r) => setTimeout(r, 0)));
@@ -187,6 +188,34 @@ describe("GalleryScene", () => {
     const shown = PLAN.bays.filter((b) => named(b.exhibit.id).parent!.visible);
     expect(shown.length).toBeGreaterThan(0);
     expect(shown.length).toBeLessThan(PLAN.bays.length);
+  });
+
+  it("opens on the forecourt: the entrance and its night sky drawn, the facade floodlit, only what shows through its doorways", async () => {
+    const { nav, state, lights, named, frames } = await renderGallery(ENTRANCE_SPAWN);
+    expect(nav.get().zone).toEqual({ kind: "entrance", part: "outside" });
+    state.camera.position.set(ENTRANCE_SPAWN.x, 1.65, ENTRANCE_SPAWN.z);
+    state.camera.lookAt(0, 1.65, 0);
+    await frames();
+    expect(named("entrance").parent!.visible).toBe(true);
+    expect(named("sky").parent!.visible).toBe(true);
+    // the pool lights the building, from the forecourt
+    expect(lights.every((l) => l.intensity > 0 && l.position.z > ENTRANCE.facadeZ)).toBe(true);
+    // straight through both doorways: Climat & Énergie shows, the two wings flanking the entrance do not
+    const wings = new Set(PLAN.bays.filter((b) => named(b.exhibit.id).parent!.visible).map((b) => b.wing));
+    expect(wings.has(0)).toBe(true);
+    expect(wings.has(2) || wings.has(3)).toBe(false);
+  });
+
+  it("hides the entrance and its sky from a wing that does not look back at its doorway", async () => {
+    const { nav, state, named, frames } = await renderGallery();
+    const e = wingEntrance(PLAN.wings[1]!);
+    act(() => nav.teleport(e));
+    const ahead = fromWing(PLAN.wings[1]!, 0, -20, 1.65);
+    state.camera.position.set(e.x, 1.65, e.z);
+    state.camera.lookAt(ahead);
+    await frames();
+    expect(named("entrance").parent!.visible).toBe(false);
+    expect(named("sky").parent!.visible).toBe(false);
   });
 
   it("shows the walking reticle on walkable floor, and walks there on a click", async () => {

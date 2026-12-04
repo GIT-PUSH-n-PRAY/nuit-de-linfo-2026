@@ -76,6 +76,7 @@ for (const s of STATES) {
 test('every Tab stop on the casino shows a visible focus indicator', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'keyboard sweep runs on desktop')
   await page.goto('/casino?vue=2d')
+  await page.getByRole('heading', { level: 1 }).first().waitFor() // tabbing before the page renders sees no stop
   const seen = new Set<string>()
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press('Tab')

@@ -10,7 +10,7 @@ export function DefiNavSlot(): ReactNode {
         to="/casino"
         viewTransition
         className={({ isActive }) =>
-          `block whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
+          `block whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition-colors ${
             isActive ? "bg-ink/10 text-ink shadow-[inset_0_0_0_1px_var(--color-line)]" : "text-gold hover:text-ink"
           }`
         }
