@@ -7,7 +7,8 @@ import type GalleryScene from "../components/three/museum/GalleryScene";
 import type Timeline3D from "../components/three/Timeline3D";
 import { a11yStore } from "../context/a11yStore";
 import { exhibits, getExhibit } from "../lib/exhibits";
-import { SPAWN, wingEntrance } from "../three/museumPlan";
+import { GUIDE_STATION, SPAWN, wingEntrance } from "../three/museumPlan";
+import type { Guide } from "../features/guide/store";
 import { renderRoute } from "../test/render";
 
 const scene = vi.hoisted(() => ({
@@ -242,15 +243,16 @@ async function openGallery(url = "/hall-3d") {
   await settle();
   const nav = scene.museum.nav;
   const drawer = screen.getByRole("navigation", { name: "Œuvres exposées" });
-  // the fold toggle, then MNÉMO's table (the rotunda's station), then the exhibits
-  const pieces = () => within(drawer).getAllByRole("button").slice(2);
+  // the fold toggle, then MNÉMO's table and the guided tour (the rotunda's stations), then the exhibits
+  const pieces = () => within(drawer).getAllByRole("button").slice(3);
   const table = () => within(drawer).getAllByRole("button")[1]!;
+  const tour = () => within(drawer).getAllByRole("button")[2]!;
   /** the list starts folded: unfold it */
   const openList = () => fireEvent.click(within(drawer).getByRole("button", { name: `Toutes les œuvres (${exhibits.length})` }));
   const titlePanel = screen.getByRole("heading", { level: 1 }).closest<HTMLElement>(".glass")!;
   const stage = museum.closest<HTMLElement>(".fixed")!;
   const live = () => document.querySelector<HTMLElement>("p.sr-only[aria-live=polite]")!.textContent;
-  return { ...view, museum, nav, drawer, pieces, table, openList, titlePanel, stage, live };
+  return { ...view, museum, nav, drawer, pieces, table, tour, openList, titlePanel, stage, live };
 }
 
 const enzyme = getExhibit("enzyme-plastique-2018")!; // has a model with hotspots
@@ -347,8 +349,38 @@ describe("museum", () => {
     expect(nav.get().focus).toBe("mnemo");
   });
 
+  it("starts the guided tour from the kiosk or the list; moving pauses it, Échap ends it", async () => {
+    const { user, nav, tour, openList, live, titlePanel } = await openGallery();
+    const guide = () => (window as unknown as { __guide: Guide }).__guide;
+    act(() => scene.museum.onSelect(GUIDE_STATION.id, "model"));
+    expect(guide().get().status).toBe("loading");
+    expect(await screen.findByText("Nova, votre guide, arrive…")).toBeInTheDocument();
+    expect(titlePanel).not.toBeVisible();
+    expect(live()).toContain("Visite guidée en cours");
+    fireEvent.keyDown(document.body, { key: "Escape", code: "Escape" });
+    expect(guide().get().status).toBe("off");
+    expect(titlePanel).toBeVisible();
+
+    openList();
+    expect(tour()).toHaveTextContent("Visite guidée");
+    await user.click(tour());
+    act(() => guide().ready()); // Nova is there (the 3D scene is not drawn in these tests)
+    expect(await screen.findByRole("region", { name: "Visite guidée" })).toHaveTextContent("étape 1 / ");
+    // the visitor walks: the tour waits for them
+    fireEvent.keyDown(window, { key: "w", code: "KeyW" });
+    expect(guide().get().status).toBe("paused");
+    fireEvent.keyUp(window, { key: "w", code: "KeyW" });
+    // the kiosk again: the tour resumes
+    act(() => scene.museum.onSelect(GUIDE_STATION.id, "model"));
+    expect(guide().get().status).toBe("running");
+    expect(nav.get().focus).toBeNull();
+    fireEvent.keyDown(document.body, { key: "Escape", code: "Escape" });
+    expect(guide().get().status).toBe("leaving");
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Visite guidée" })).not.toBeInTheDocument());
+  });
+
   it("moves through the list with the arrow keys, without walking", async () => {
-    const { nav, pieces, table, openList } = await openGallery();
+    const { nav, pieces, table, tour, openList } = await openGallery();
     openList();
     const list = pieces();
     act(() => list[0]!.focus());
@@ -356,6 +388,8 @@ describe("museum", () => {
     expect(list[1]).toHaveFocus();
     fireEvent.keyDown(list[1]!, { key: "ArrowUp", code: "ArrowUp" });
     fireEvent.keyDown(list[0]!, { key: "ArrowUp", code: "ArrowUp" });
+    expect(tour()).toHaveFocus();
+    fireEvent.keyDown(tour(), { key: "ArrowUp", code: "ArrowUp" });
     expect(table()).toHaveFocus();
     fireEvent.keyDown(table(), { key: "ArrowUp", code: "ArrowUp" });
     expect(list.at(-1)).toHaveFocus();
