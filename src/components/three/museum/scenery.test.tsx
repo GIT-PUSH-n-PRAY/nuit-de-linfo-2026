@@ -11,6 +11,7 @@ import { rooms } from "../../../lib/rooms";
 import { museumPlan } from "../../../three/museumPlan";
 import { Prepared, Ready } from "./Prepared";
 import { Props } from "./Props";
+import { Entrance, NightSky } from "./Entrance";
 import { Rotunda } from "./Rotunda";
 import { Wing, type FloorHandlers } from "./Wing";
 
@@ -27,7 +28,7 @@ vi.mock("@react-three/drei", async () => {
     },
     { preload: () => {} },
   );
-  return { useGLTF, Text: () => null, MeshReflectorMaterial: () => null };
+  return { useGLTF, Text: () => null, Stars: () => null, MeshReflectorMaterial: () => null };
 });
 
 /** A 2D canvas context that accepts every drawing call (jsdom has none). */
@@ -126,6 +127,31 @@ describe("Prepared", () => {
 });
 
 describe("museum architecture", () => {
+  it("builds the entrance: forecourt furniture, the hall's desk, map and plants, a night sky; and frees what it made", async () => {
+    const v = await renderScene(
+      <>
+        <Entrance plan={PLAN} onFloor={onFloor} />
+        <NightSky />
+      </>,
+    );
+    for (const name of ["street_lamp_01", "planter_box_01", "modular_street_seating", "potted_plant_04", "painted_wooden_bench", "modern_ceiling_lamp_01"])
+      expect(models.urls.some((u) => u.includes(name)), name).toBe(true);
+    // the floors take the visitor's clicks
+    const floors = v.scene.findAll((n) => n.instance instanceof THREE.Mesh && n.props.onClick === onFloor.onClick);
+    expect(floors).toHaveLength(2);
+    // the sky: one shader dome, drawn first, behind everything
+    const sky = v.scene.findAll((n) => n.instance instanceof THREE.Mesh && n.instance.material instanceof THREE.ShaderMaterial);
+    expect(sky).toHaveLength(1);
+    expect((sky[0]!.instance as THREE.Mesh).renderOrder).toBe(-1);
+    const map = v.scene.findAll((n) => n.instance instanceof THREE.Mesh && (n.instance.material as THREE.MeshStandardMaterial).map instanceof THREE.CanvasTexture);
+    expect(map).toHaveLength(1);
+    const texture = ((map[0]!.instance as THREE.Mesh).material as THREE.MeshStandardMaterial).map!;
+    const dispose = vi.spyOn(texture, "dispose");
+    await v.unmount();
+    view = null;
+    expect(dispose).toHaveBeenCalled();
+  });
+
   it("builds the rotunda: oculus light, and a vase between doorways except where a station stands", async () => {
     const v = await renderScene(<Rotunda plan={PLAN} onFloor={onFloor} />);
     const lights = v.scene.findAll((n) => n.instance instanceof THREE.SpotLight);
@@ -136,7 +162,8 @@ describe("museum architecture", () => {
 
     const stationless = await ReactThreeTestRenderer.create(<Rotunda plan={{ ...PLAN, stations: [] }} onFloor={onFloor} />);
     await settle();
-    expect(models.urls.filter((u) => u.includes("brass_vase")).length - vases.length).toBe(PLAN.wings.length);
+    // a vase in every gap but the one the entrance's doorway opens in
+    expect(models.urls.filter((u) => u.includes("brass_vase")).length - vases.length).toBe(PLAN.wings.length - 1);
     const oculus = lights[0]!.instance as THREE.SpotLight;
     const dispose = vi.spyOn(oculus, "dispose");
     await stationless.unmount();

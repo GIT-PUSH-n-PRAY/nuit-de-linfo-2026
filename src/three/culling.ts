@@ -4,7 +4,7 @@
 // what is skipped is hidden behind the rotunda's wall. From the rotunda this draws one or two rooms
 // instead of five, and a few bays instead of twenty.
 import * as THREE from "three";
-import { DOOR_H, DOOR_W, FRONT, VITRINE_R, VITRINE_Z, type BayPlan, type WingPlan } from "./museumPlan";
+import { DOOR_H, DOOR_W, ENTRANCE, FRONT, ROTUNDA_R, VITRINE_R, VITRINE_Z, type BayPlan, type WingPlan } from "./museumPlan";
 
 /** the doorway seen from the rotunda: the opening, its jambs, architraves and the carved lintel */
 const FRAME = { halfW: 4.5, top: DOOR_H + 2.2, front: 0.9, back: -FRONT - 0.1 };
@@ -15,7 +15,6 @@ const BAY_BOX = { x: [-2.3, 2.35], y: [0, 5.4], z: [0, VITRINE_Z + VITRINE_R + 0
 /** closer to the doorway than this, the camera sees through it at every angle */
 const NEAR_DOOR = 0.6;
 
-const local = (w: WingPlan, x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix4(w.matrix);
 
 export interface Portal {
   /** the doorway and its frame, in world space */
@@ -29,15 +28,38 @@ export interface Portal {
 }
 
 export function portalOf(w: WingPlan): Portal {
+  return doorPortal(w.matrix, DOOR_W / 2, DOOR_H, FRAME);
+}
+
+/**
+ * A doorway as a portal, in the frame `matrix` (a wing's: x across, the opening at z = 0, -z the side
+ * it leads into): half the opening's width, its height, and the box round its frame.
+ */
+export function doorPortal(matrix: THREE.Matrix4, half: number, height: number, box: typeof FRAME): Portal {
+  const at = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix4(matrix);
   const frame = new THREE.Box3();
-  for (const x of [-FRAME.halfW, FRAME.halfW])
-    for (const y of [0, FRAME.top]) for (const z of [FRAME.front, FRAME.back]) frame.expandByPoint(local(w, x, y, z));
-  const h = DOOR_W / 2;
-  const opening: Portal["opening"] = [local(w, -h, 0, 0), local(w, h, 0, 0), local(w, h, DOOR_H, 0), local(w, -h, DOOR_H, 0)];
-  const inside = local(w, 0, DOOR_H / 2, -6);
+  for (const x of [-box.halfW, box.halfW]) for (const y of [0, box.top]) for (const z of [box.front, box.back]) frame.expandByPoint(at(x, y, z));
+  const opening: Portal["opening"] = [at(-half, 0, 0), at(half, 0, 0), at(half, height, 0), at(-half, height, 0)];
+  const inside = at(0, height / 2, -6);
   const plane = new THREE.Plane().setFromCoplanarPoints(opening[0], opening[1], opening[2]);
   if (plane.distanceToPoint(inside) < 0) plane.negate();
   return { frame, opening, inside, plane };
+}
+
+/**
+ * The entrance's doorway into the rotunda, seen from the entrance: what of the rotunda and its wings
+ * shows through it (its frame faces the hall, the rotunda is its inside).
+ */
+export function entrancePortal(): Portal {
+  const matrix = new THREE.Matrix4().makeTranslation(0, 0, ROTUNDA_R);
+  return doorPortal(matrix, ENTRANCE.neckHalf, ENTRANCE.neckH, { halfW: 2.4, top: ENTRANCE.neckH + 1.8, front: 1.2, back: -0.6 });
+}
+
+/** The eight corners of a box. */
+export function boxCorners(b: THREE.Box3): THREE.Vector3[] {
+  const out: THREE.Vector3[] = [];
+  for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) out.push(new THREE.Vector3(x, y, z));
+  return out;
 }
 
 /** The eight world-space corners of the box around a bay (see BAY_BOX). */

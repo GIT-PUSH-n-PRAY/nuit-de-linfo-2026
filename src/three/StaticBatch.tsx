@@ -30,7 +30,19 @@ export function StaticBatch({ children, name, ref }: { children: ReactNode; name
     const dt = st.since;
     st.since = 0;
     const g = root.current;
-    if (!g || !g.visible) return; // hidden by the culler: nothing to gain now, look again later
+    if (!g) return;
+    // A group the culler hides is batched too, as if shown: its merged meshes then exist while the
+    // museum loads and the warm-up compiles them, instead of being made (and compiled) on first sight.
+    const hidden = !g.visible;
+    g.visible = true;
+    try {
+      settle(g, dt);
+    } finally {
+      if (hidden) g.visible = false;
+    }
+  });
+  function settle(g: THREE.Group, dt: number) {
+    const st = s.current;
     st.batch?.check();
     const n = shownMeshes(g);
     if (n !== st.count) {
@@ -44,7 +56,7 @@ export function StaticBatch({ children, name, ref }: { children: ReactNode; name
     st.batch = batchStatic(g);
     st.batchedCount = shownMeshes(g);
     st.count = st.batchedCount;
-  });
+  }
   return (
     <group ref={root} name={name}>
       {children}
