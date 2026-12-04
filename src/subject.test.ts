@@ -56,7 +56,7 @@ describe("« visites guidées, salles thématiques, collections insolites, expos
   });
 
   it("has a permanent collection and an ephemeral exhibition", () => {
-    for (const path of ['"salles"', '"hall-3d"', '"frise"', '"visites"', '"expo-temporaire"']) expect(routes).toContain(`path: ${path}`);
+    for (const path of ['"salles"', '"portail"', '"frise"', '"visites"', '"expo-temporaire"']) expect(routes).toContain(`path: ${path}`);
   });
 });
 

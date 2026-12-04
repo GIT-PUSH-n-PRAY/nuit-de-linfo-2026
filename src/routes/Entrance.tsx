@@ -41,7 +41,7 @@ export function Entrance() {
             <Link to="/visites" viewTransition className="btn-ghost">
               Visite guidée
             </Link>
-            <Link to="/hall-3d" viewTransition className="btn-ghost">
+            <Link to="/" viewTransition className="btn-ghost">
               Hall 3D
             </Link>
           </div>
