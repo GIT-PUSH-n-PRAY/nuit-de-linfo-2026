@@ -8,9 +8,9 @@ import { chromium } from "@playwright/test";
 
 const label = process.argv[2] ?? "run";
 const base = process.argv[3] ?? "http://localhost:4173";
-const PAGES = ["/", "/salles", "/frise", "/hall-3d?probe"];
+const PAGES = ["/portail", "/salles", "/frise", "/?probe"];
 // let lazy chunks, models and textures arrive, and shaders compile: 3D pages need longer
-const settleMs = (path) => (path === "/" || path === "/salles" ? 8000 : 25000);
+const settleMs = (path) => (path === "/portail" || path === "/salles" ? 8000 : 25000);
 const IDLE_MS = 10000; // then measure 10 s of a visitor who just looks
 
 const browser = await chromium.launch({

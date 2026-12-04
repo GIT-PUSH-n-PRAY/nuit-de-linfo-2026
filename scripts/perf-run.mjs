@@ -86,7 +86,7 @@ async function measure(key) {
     page.on("pageerror", (e) => errors.push(e.message));
 
     const t0 = Date.now();
-    await page.goto(`${BASE}/hall-3d?probe${AUTO ? "" : `&tier=${p.tier}`}`, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    await page.goto(`${BASE}/?probe${AUTO ? "" : `&tier=${p.tier}`}`, { waitUntil: "domcontentloaded", timeout: 120_000 });
     // ready = the probe is there and the scene has stopped growing (models, textures, warm-up compiles)
     await page.waitForFunction(() => !!window.__museum, null, { timeout: 120_000, polling: 200 });
     await page.evaluate(
