@@ -136,16 +136,32 @@ function Game({ link, onBack, onVisit }: MnemoPanelProps) {
       className="mnemo-root mnemo-panel glass rise pointer-events-auto flex max-h-full min-h-0 flex-col overflow-hidden rounded-2xl"
       data-theme={prefs.tapis ? "tapis" : undefined}
     >
-      <header className="border-b border-line p-4">
-        <p className="hud-label">Rotonde · La Table du Temps</p>
+      <header className="relative border-b border-line p-4">
+        <button
+          type="button"
+          className="absolute right-3 top-3 grid size-10 place-items-center rounded-full border border-line text-ink transition-colors hover:border-accent hover:bg-ink/10"
+          aria-label="Quitter le casino"
+          title="Quitter le casino (Échap)"
+          onClick={onBack}
+        >
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M2 2l10 10M12 2L2 12" />
+          </svg>
+        </button>
+        <p className="hud-label pr-12">Rotonde · La Table du Temps</p>
         <h2
           id="mnemo-panel-titre"
           ref={title}
           tabIndex={-1}
-          className="mt-1 font-display text-2xl font-semibold leading-tight"
+          className="mt-1 pr-12 font-display text-2xl font-semibold leading-tight"
         >
           MNÉMO, le croupier du temps
         </h2>
+        {/* no Échap key on a touch screen: only the ✕ there */}
+        <p className="mt-1 text-sm text-muted pointer-coarse:hidden">
+          Appuyez sur <kbd className="rounded border border-line px-1 font-mono text-xs text-ink">Échap</kbd> ou sur ✕ pour quitter le casino.
+        </p>
+        <p className="mt-1 hidden text-sm text-muted pointer-coarse:block">Touchez ✕ pour quitter le casino.</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <p
             className="mr-auto flex items-center gap-2 font-mono text-sm"
@@ -164,14 +180,6 @@ function Game({ link, onBack, onVisit }: MnemoPanelProps) {
             onClick={toggleSound}
           >
             <IconSound on={prefs.sound} />
-          </button>
-          <button
-            type="button"
-            className="btn-ghost h-9 px-3 text-sm"
-            onClick={onBack}
-          >
-            Revenir{" "}
-            <kbd className="ml-1 font-mono text-xs text-muted">Échap</kbd>
           </button>
         </div>
       </header>

@@ -23,7 +23,7 @@ describe("MnemoPanel", () => {
     expect(title).toHaveFocus();
     expect(title.closest("section")).toHaveClass("glass", "mnemo-root");
     expect(screen.getByTitle("Jetons de mémoire")).toHaveTextContent(/\d+ jetons/);
-    await user.click(screen.getByRole("button", { name: /Revenir/ }));
+    await user.click(screen.getByRole("button", { name: "Quitter le casino" }));
     expect(onBack).toHaveBeenCalledOnce();
   });
 
