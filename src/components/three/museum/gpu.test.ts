@@ -56,6 +56,19 @@ describe("GPU upload queue", () => {
   });
 });
 
+describe("GPU upload queue, asked again and again", () => {
+  it("queues a texture once however often it is asked for, and spends no slot on one already sent", async () => {
+    const { gl, onGpu, initTexture } = fakeRenderer();
+    const [a, b, c] = [texture(), texture(), texture()];
+    // the warm-up asks for the same textures every time the scene settles
+    const asks = [a, b, a, b, a, c].map((t) => upload(gl, t));
+    onGpu.add(b); // sent meanwhile by three itself (drawn once)
+    uploadSome(gl, 2);
+    await Promise.all(asks);
+    expect(initTexture.mock.calls.map(([t]) => t)).toEqual([a, c]);
+  });
+});
+
 describe("texturesOf", () => {
   it("collects every texture of every material under an object, once", () => {
     const map = texture();

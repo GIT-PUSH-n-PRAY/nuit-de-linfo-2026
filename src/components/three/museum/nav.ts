@@ -6,7 +6,9 @@ import * as THREE from "three";
 import {
   bayView,
   isWalkable,
+  ENTRANCE_SPAWN,
   route,
+  ROTUNDA_POSE,
   SPAWN,
   walkTowards,
   wingEntrance,
@@ -52,7 +54,10 @@ export interface Nav {
   /** be there at once (changing room from the site's menu) */
   teleport: (pose: Pose) => void;
   goWing: (index: number) => void;
+  /** the rotunda */
   goHome: () => void;
+  /** back out to the forecourt, facing the facade */
+  goEntrance: () => void;
   approach: (id: string) => void;
   inspect: (id: string, mode: InspectMode) => void;
   back: () => void;
@@ -122,7 +127,11 @@ export function createNav(plan: MuseumPlan, start: Pose = SPAWN): Nav {
     },
     goHome: () => {
       nav.set({ focus: null, inspect: null });
-      nav.goTo(SPAWN.x, SPAWN.z, { yaw: SPAWN.yaw, pitch: SPAWN.pitch });
+      nav.goTo(ROTUNDA_POSE.x, ROTUNDA_POSE.z, { yaw: ROTUNDA_POSE.yaw, pitch: ROTUNDA_POSE.pitch });
+    },
+    goEntrance: () => {
+      nav.set({ focus: null, inspect: null });
+      nav.goTo(ENTRANCE_SPAWN.x, ENTRANCE_SPAWN.z, { yaw: ENTRANCE_SPAWN.yaw, pitch: ENTRANCE_SPAWN.pitch });
     },
     approach: (id) => {
       const b = plan.bays.find((x) => x.exhibit.id === id);

@@ -51,6 +51,10 @@ const ERA_NAME = { archives: "Archives, 2006 → 2026", future: "Souvenirs du fu
 
 function zoneName(z: Zone) {
   if (z.kind === "rotunda") return { title: "La rotonde", sub: "Cinq salles, une par thème. Suivez une ligne de couleur." };
+  if (z.kind === "entrance")
+    return z.part === "outside"
+      ? { title: "Le parvis", sub: "Entrez : la visite commence au hall d'accueil." }
+      : { title: "Le hall d'accueil", sub: "Tout droit, la rotonde et ses cinq salles." };
   const w = PLAN.wings[z.wing];
   return { title: getRoom(w?.room)?.name ?? "", sub: ERA_NAME[z.era] };
 }
@@ -104,6 +108,7 @@ const SHORTCUTS: [string, string][] = [
   ["Maj", "marcher plus vite"],
   ["1 à 5", "aller dans une salle"],
   ["0 ou Origine", "revenir à la rotonde"],
+  ["Fin", "ressortir sur le parvis, devant l'entrée"],
   ["Entrée", "inspecter l'œuvre devant vous"],
   ["Échap", "revenir en arrière"],
   ["En inspection : ← → ↑ ↓, + −", "tourner l'objet, zoomer"],
@@ -474,6 +479,11 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
         e.preventDefault();
         return;
       }
+      if (e.key === "End") {
+        nav.goEntrance();
+        e.preventDefault();
+        return;
+      }
       const k = KEYS[e.code];
       if (!k || (inList && e.key.startsWith("Arrow"))) return;
       nav.keys.add(k);
@@ -560,11 +570,16 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
       {/* where am I: top left */}
       <div data-hud hidden={playing} className="pointer-events-none absolute left-3 top-20 w-[min(24rem,calc(100vw-1.5rem))] sm:left-6 sm:top-24" style={style}>
         <div className="glass pointer-events-auto rounded-2xl p-4" data-era={snap.zone.kind === "wing" ? snap.zone.era : undefined}>
-          <p className="hud-label">{snap.zone.kind === "rotunda" ? "Musée du Futur" : `Salle ${(wing?.index ?? 0) + 1} sur 5 · ${restored}/${wing?.bays.length} souvenirs restaurés`}</p>
+          <p className="hud-label">{snap.zone.kind !== "wing" ? "Musée du Futur" : `Salle ${(wing?.index ?? 0) + 1} sur 5 · ${restored}/${wing?.bays.length} souvenirs restaurés`}</p>
           <h1 className="mt-1 text-3xl font-semibold leading-tight sm:text-4xl">{zone.title}</h1>
           <p className="mt-1 text-sm text-muted">{zone.sub}</p>
           <nav aria-label="Aller dans une salle" className="mt-3">
             <ul className="flex flex-wrap gap-1.5">
+              <li>
+                <button type="button" onClick={() => nav.goEntrance()} aria-current={snap.zone.kind === "entrance" ? "location" : undefined} className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-semibold hover:border-ink aria-[current=location]:bg-ink/10">
+                  <kbd className="font-mono text-xs text-muted">Fin</kbd> Entrée
+                </button>
+              </li>
               <li>
                 <button type="button" onClick={() => nav.goHome()} aria-current={snap.zone.kind === "rotunda" ? "location" : undefined} className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-semibold hover:border-ink aria-[current=location]:bg-ink/10">
                   <kbd className="font-mono text-xs text-muted">0</kbd> Rotonde

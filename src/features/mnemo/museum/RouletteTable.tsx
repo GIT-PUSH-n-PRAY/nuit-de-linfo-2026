@@ -368,7 +368,7 @@ export function RouletteTable({ station, link, active, open, onHover, onSelect }
   })
 
   return (
-    <group position={[station.x, 0, station.z]}>
+    <group position={[station.x, 0, station.z]} rotation={[0, station.ry ?? 0, 0]}>
       <group {...events}>
         <Suspense fallback={null}>
           <OakTable onTop={onTop} />

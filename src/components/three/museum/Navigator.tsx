@@ -20,7 +20,10 @@ const TURN = 1.9; // rad/s
 /** scratch colour for the fog goal, reused every frame (no allocation in the frame loop) */
 const GOAL_FOG = new THREE.Color();
 
-const zoneKey = (z: Zone) => (z.kind === "rotunda" ? "rotunda" : `${z.wing}-${z.era}`);
+const zoneKey = (z: Zone) => (z.kind === "rotunda" ? "rotunda" : z.kind === "entrance" ? `entrance-${z.part}` : `${z.wing}-${z.era}`);
+
+/** the night's blue haze on the forecourt (the rotunda's own is a warm dark, wrong out of doors) */
+const NIGHT_FOG = "#141c2c";
 
 export function Navigator({ nav, debug }: { nav: Nav; debug?: React.RefObject<HTMLElement | null> }) {
   const { camera, scene } = useThree();
@@ -109,7 +112,7 @@ export function Navigator({ nav, debug }: { nav: Nav; debug?: React.RefObject<HT
     const zone = zoneAt(nav.plan, p.x, p.z);
     if (zoneKey(zone) !== zoneKey(snap.zone)) nav.set({ zone });
     const room = zone.kind === "wing" ? nav.plan.wings[zone.wing]?.room : undefined;
-    const goal = room && zone.kind === "wing" ? THEMES[room][zone.era].fog : ROTUNDA.fog;
+    const goal = room && zone.kind === "wing" ? THEMES[room][zone.era].fog : zone.kind === "entrance" && zone.part === "outside" ? NIGHT_FOG : ROTUNDA.fog;
     fog.lerp(GOAL_FOG.set(goal), reduced ? 1 : 1 - Math.exp(-dt * 2));
     if (scene.fog) (scene.fog as THREE.FogExp2).color.copy(fog);
     if (scene.background instanceof THREE.Color) scene.background.copy(fog);

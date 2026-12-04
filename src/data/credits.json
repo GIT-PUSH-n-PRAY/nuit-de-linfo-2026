@@ -678,5 +678,45 @@
     "url": "https://polyhaven.com/a/vintage_oil_lamp",
     "file": "/models/decor/lampe_huile.glb",
     "usedFor": "MNÉMO, la Table du Temps (rotonde)"
+  },
+  {
+    "kind": "model",
+    "title": "Street Lamp 01",
+    "author": "Josh Dean",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/street_lamp_01",
+    "file": "/models/decor/street_lamp_01.glb",
+    "usedFor": "Entrée : lampadaire du parvis"
+  },
+  {
+    "kind": "model",
+    "title": "Planter Box 01",
+    "author": "James Ray Cock",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/planter_box_01",
+    "file": "/models/decor/planter_box_01.glb",
+    "usedFor": "Entrée : jardinières du parvis"
+  },
+  {
+    "kind": "model",
+    "title": "Modular Street Seating",
+    "author": "Stuart Attenborrow",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/modular_street_seating",
+    "file": "/models/decor/modular_street_seating.glb",
+    "usedFor": "Entrée : banc du parvis"
+  },
+  {
+    "kind": "model",
+    "title": "Potted Plant 04",
+    "author": "James Ray Cock",
+    "source": "Poly Haven",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/potted_plant_04",
+    "file": "/models/decor/potted_plant_04.glb",
+    "usedFor": "Entrée : plantes du hall d'accueil"
   }
 ]

@@ -7,7 +7,7 @@ import type GalleryScene from "../components/three/museum/GalleryScene";
 import type Timeline3D from "../components/three/Timeline3D";
 import { a11yStore } from "../context/a11yStore";
 import { exhibits, getExhibit } from "../lib/exhibits";
-import { SPAWN, wingEntrance } from "../three/museumPlan";
+import { ROTUNDA_POSE, SPAWN, wingEntrance } from "../three/museumPlan";
 import { renderRoute } from "../test/render";
 
 const scene = vi.hoisted(() => ({
@@ -256,11 +256,16 @@ async function openGallery(url = "/hall-3d") {
 const enzyme = getExhibit("enzyme-plastique-2018")!; // has a model with hotspots
 
 describe("museum", () => {
-  it("opens in the rotunda, one bay per exhibit, and names the room you walk into", async () => {
+  it("opens on the forecourt, one bay per exhibit, and names the place you walk into", async () => {
     const { nav, titlePanel } = await openGallery();
-    expect(screen.getByRole("heading", { level: 1, name: "La rotonde" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Le parvis" })).toBeInTheDocument();
     expect(nav.plan.bays).toHaveLength(exhibits.length);
     expect(nav.pose).toMatchObject({ x: SPAWN.x, z: SPAWN.z });
+
+    act(() => nav.set({ zone: { kind: "entrance", part: "foyer" } }));
+    expect(screen.getByRole("heading", { level: 1, name: "Le hall d'accueil" })).toBeInTheDocument();
+    act(() => nav.set({ zone: { kind: "rotunda" } }));
+    expect(screen.getByRole("heading", { level: 1, name: "La rotonde" })).toBeInTheDocument();
 
     act(() => nav.set({ zone: { kind: "wing", wing: 0, era: "future" } }));
     expect(screen.getByRole("heading", { level: 1, name: "Climat & Énergie" })).toBeInTheDocument();
@@ -268,13 +273,15 @@ describe("museum", () => {
     expect(titlePanel).toHaveAttribute("data-era", "future");
   });
 
-  it("walks to a room from its button, and back to the rotunda", async () => {
+  it("walks to a room from its button, back to the rotunda, and out to the entrance", async () => {
     const { user, nav } = await openGallery();
     const rooms = screen.getByRole("navigation", { name: "Aller dans une salle" });
     await user.click(within(rooms).getByRole("button", { name: "3 Espace, Espace & Océans" }));
     const goal = wingEntrance(nav.plan.wings[2]!);
     expect(nav.path.at(-1)).toMatchObject({ x: goal.x, z: goal.z });
     await user.click(within(rooms).getByRole("button", { name: /Rotonde/ }));
+    expect(nav.path.at(-1)).toMatchObject({ x: ROTUNDA_POSE.x, z: ROTUNDA_POSE.z });
+    await user.click(within(rooms).getByRole("button", { name: /Entrée/ }));
     expect(nav.path.at(-1)).toMatchObject({ x: SPAWN.x, z: SPAWN.z });
   });
 
@@ -291,6 +298,8 @@ describe("museum", () => {
     const goal = wingEntrance(nav.plan.wings[3]!);
     expect(nav.path.at(-1)).toMatchObject({ x: goal.x, z: goal.z });
     fireEvent.keyDown(window, { key: "Home", code: "Home" });
+    expect(nav.path.at(-1)).toMatchObject({ x: ROTUNDA_POSE.x, z: ROTUNDA_POSE.z });
+    fireEvent.keyDown(window, { key: "End", code: "End" });
     expect(nav.path.at(-1)).toMatchObject({ x: SPAWN.x, z: SPAWN.z });
 
     const input = document.createElement("input");
