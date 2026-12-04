@@ -3,6 +3,20 @@
 **Projet national :** Le Musée du Futur (2006–2046)  
 **Thème :** Qualité des données, contrôle de cohérence, Agent Inspecteur IA outillé (Groq) et traçabilité des décisions.
 
+## En bref (pour le jury)
+
+| | |
+| --- | --- |
+| **Application en ligne** (sans compte) | <https://www.gitpushnpray.eu/data-detective> |
+| **Cas phare, sur la fiche de l'œuvre** | <https://www.gitpushnpray.eu/expo/crispr-2012#data-detective> |
+| **Code source** (dépôt public) | <https://github.com/GIT-PUSH-n-PRAY/nuit-de-linfo-2026> |
+| **Le contrôle dans le code** | `src/features/bgh/` : moteur de contrôle et scénarios (`engine.ts`), registre des décisions (`decisionStore.ts`), interface (`components/`, `pages/`) |
+| **L'Agent Inspecteur IA** | `server/bghAgent.mjs`, servi par la fonction `api/bgh-agent.js` (Groq `openai/gpt-oss-120b` puis `gpt-oss-20b` ; repli déterministe si Groq ne répond pas) |
+| **Le résultat contrôlé** | le Top 3 « Dans la même veine », calculé dans `src/lib/exhibits.ts` |
+| **Tests** | `src/features/bgh/bgh.test.tsx`, `src/features/bgh/bghAgentServer.test.ts` (`npm test`) |
+
+L'humain garde toujours la décision finale : l'Agent propose, explique et chiffre ; c'est le visiteur qui accepte la correction ou laisse l'anomalie à vérifier, avec un motif obligatoire, horodaté dans le registre.
+
 ---
 
 ## 1. Où trouver le contrôle et l'Agent Inspecteur BGH ?
@@ -44,7 +58,7 @@ L'utilisateur dispose ainsi de **4 capacités agentiques** à haute valeur ajout
 
 ## 3. Comment rejouer le cas (en 3 clics) ?
 
-1. Ouvrez `/expo/crispr-2012#data-detective` (ou `/data-detective`).
+1. Ouvrez <https://www.gitpushnpray.eu/expo/crispr-2012#data-detective> (ou <https://www.gitpushnpray.eu/data-detective>).
 2. Testez les scénarios **Doublon de données**, **Donnée manquante**, **Donnée incohérente**, ou cliquez sur **« ⚡ Lancer l'enquête de l'Agent BGH »** / **« 🧪 Générer un cas piège IA »**. Cliquez à tout moment sur **« ↻ Rejouer le cas »** pour revenir à l'état brut initial sans perdre l'historique.
 3. Saisissez un **motif** (ou cliquez sur **« Utiliser ce motif d'audit »** proposé par l'Agent), puis choisissez **« Accepter la correction proposée »** (réordonne les cartes en direct) ou **« Laisser l'anomalie à vérifier »** (conserve le résultat brut avec badge `⚠ Anomalie à vérifier`).
 
