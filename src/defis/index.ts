@@ -1,3 +1,10 @@
+import { createElement, Fragment, type ReactNode } from "react";
+import type { Exhibit } from "../lib/types";
+import { DefiExhibitSlot as CgiExhibitSlot, DefiNavSlot as CgiNavSlot } from "./cgi";
+import { DefiExhibitSlot as BghExhibitSlot, DefiNavSlot as BghNavSlot } from "./bgh";
+import { defiRoutes as cgiRoutes } from "./routes";
+import { bghRoutes } from "./bghRoutes";
+
 /**
  * Partner challenges (défis) plug in here, so nobody needs to edit core pages.
  *
@@ -5,10 +12,21 @@
  * - DefiExhibitSlot  rendered at the bottom of every exhibit page (ExhibitDetail.tsx)
  * - defiRoutes       spread into the router, before the 404 route (router.tsx)
  *
- * Read or trigger memory restoration with `useVisited()` from "../hooks/useVisited".
- * Extra keys you add to exhibit JSON files are kept by the loader (loose schema).
- *
  * Défi CGI, "All in sur l'expérience utilisateur": MNÉMO, le Casino du Temps (src/features/mnemo).
+ * Défi BGH Experts & Conseils — Data Detective : peut-on faire confiance à ce résultat ?
  */
-export { DefiExhibitSlot, DefiNavSlot } from "./cgi";
-export { defiRoutes } from "./routes";
+
+export function DefiNavSlot(): ReactNode {
+  return createElement(Fragment, null, createElement(CgiNavSlot), createElement(BghNavSlot));
+}
+
+export function DefiExhibitSlot({ exhibit }: { exhibit: Exhibit }): ReactNode {
+  return createElement(
+    Fragment,
+    null,
+    createElement(CgiExhibitSlot, { exhibit }),
+    createElement(BghExhibitSlot, { exhibit }),
+  );
+}
+
+export const defiRoutes = [...cgiRoutes, ...bghRoutes];
