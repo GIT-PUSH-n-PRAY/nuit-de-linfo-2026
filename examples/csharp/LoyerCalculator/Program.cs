@@ -47,5 +47,5 @@ Console.WriteLine("|---|---|---|---|");
 Console.WriteLine($"| CSV build time | {msBefore:F1} ms | {msAfter:F2} ms | x{msBefore / msAfter:F0} |");
 Console.WriteLine($"| Memory allocated per CSV | {bytesBefore / 1024.0 / 1024.0:F1} MB | {bytesAfter / 1024.0:F0} KB | x{(double)bytesBefore / bytesAfter:F0} |");
 Console.WriteLine($"| Balance web-service calls (200 tenants) | {slowBefore.Calls} | {slowAfter.Calls} | -{100 - slowAfter.Calls * 100.0 / slowBefore.Calls:F1} % |");
-Console.WriteLine($"| Wall time with 1 ms latency per call (200 tenants) | {netBefore:F0} ms | {netAfter:F0} ms | x{netBefore / netAfter:F0} |");
+Console.WriteLine($"| Wall time, simulated latency per call (Task.Delay 1 ms, ~10 ms on Windows), 200 tenants | {netBefore:F0} ms | {netAfter:F0} ms | x{netBefore / netAfter:F0} |");
 return 0;
