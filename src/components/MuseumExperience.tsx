@@ -248,7 +248,7 @@ function ExhibitPanel({ nav, exhibit, inspecting }: { nav: Nav; exhibit: Exhibit
       </div>
       {inspecting && (
         <p className="mt-2 font-mono text-xs text-muted">
-          {inspecting === "model" ? "Glisser : tourner autour · molette ou pincer : zoom" : "Glisser : déplacer · molette ou pincer : zoom"}
+          {inspecting === "model" ? "Glisser : tourner autour · molette ou pincer : zoom" : "Glisser ou molette arrière : reprendre la visite · molette avant ou pincer : zoom"}
         </p>
       )}
     </div>
