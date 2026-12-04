@@ -1,0 +1,51 @@
+# Deploys every push to main to production on Vercel (https://musee-du-futur.vercel.app).
+# Vercel builds remotely with the project's own env vars (GROQ_API_KEY, MNEMO_SECRET); a failed
+# build leaves the previous deployment live. Needs one repo secret: VERCEL_TOKEN
+# (vercel.com/account/tokens), set with `gh secret set VERCEL_TOKEN`.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "graphify-out/**"
+      - "test-results/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Vercel production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_ORG_ID: team_ixcA7ydALoFe2t1N88EQYULa
+      VERCEL_PROJECT_ID: prj_9DI3cOSWy7MQ6nxH3G2Okf0j4XLk
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Check the token
+        if: ${{ env.VERCEL_TOKEN == '' }}
+        run: |
+          echo "::warning::VERCEL_TOKEN is not set: skipping the deploy (gh secret set VERCEL_TOKEN)."
+          exit 0
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ env.VERCEL_TOKEN != '' }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        with:
+          node-version: 22
+
+      - name: Deploy
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        run: |
+          url=$(npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN")
+          echo "Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
