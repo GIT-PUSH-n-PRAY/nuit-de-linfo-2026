@@ -1,0 +1,2614 @@
+{
+ "tool": "greenskill-analyser/scan.py",
+ "version": "1.3.0",
+ "root": "C:\\Users\\USER\\AppData\\Local\\Temp\\claude\\s\\239794880712\\scratchpad\\oss\\jellyfin-web",
+ "files_scanned": 643,
+ "lines_scanned": 82925,
+ "duration_ms": 2659.3,
+ "accepted": 0,
+ "tokens_source": 713779,
+ "tokens_context": 44011,
+ "tokens_skill": 4244,
+ "findings": [
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "high",
+   "resource": "CPU, network",
+   "file": "src/elements/emby-slider/emby-slider.js",
+   "line": 638,
+   "snippet": "range.interval = setInterval(updateValues.bind(range, true), 100);",
+   "note": "interval 100 ms"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "high",
+   "resource": "CPU, network",
+   "file": "src/scripts/gamepadtokey.js",
+   "line": 376,
+   "snippet": "inputLoopTimer = setInterval(runInputLoop, 20);",
+   "note": "interval 20 ms"
+  },
+  {
+   "id": "GS-JS-02",
+   "title": "DOM query or layout read inside a loop / frame",
+   "severity": "medium",
+   "resource": "CPU (reflow)",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 76,
+   "snippet": "const box = elem.getBoundingClientRect();",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-02",
+   "title": "DOM query or layout read inside a loop / frame",
+   "severity": "medium",
+   "resource": "CPU (reflow)",
+   "file": "src/components/backdrop/backdrop.js",
+   "line": 100,
+   "snippet": "document.querySelectorAll('.backdropImage').forEach(elem => {",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-02",
+   "title": "DOM query or layout read inside a loop / frame",
+   "severity": "medium",
+   "resource": "CPU (reflow)",
+   "file": "src/components/scrollManager.js",
+   "line": 250,
+   "snippet": "const styles = window.getComputedStyle(parent);",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "medium",
+   "resource": "CPU, network",
+   "file": "src/apps/dashboard/routes/backups/index.tsx",
+   "line": 127,
+   "snippet": "const serverCheckInterval = setInterval(() => {",
+   "note": "interval not literal"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "medium",
+   "resource": "CPU, network",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 93,
+   "snippet": "const interval = setInterval(async () => {",
+   "note": "interval not literal"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "medium",
+   "resource": "CPU, network",
+   "file": "src/components/guide/guide.js",
+   "line": 191,
+   "snippet": "autoRefreshInterval = setInterval(function () {",
+   "note": "interval not literal"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "medium",
+   "resource": "CPU, network",
+   "file": "src/components/upnextdialog/upnextdialog.js",
+   "line": 213,
+   "snippet": "if (!instance.showStaticNextText) instance._countdownTextTimeout = setInterval(setNextVideoText.bind(instance), 400);",
+   "note": "interval 400 ms"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "medium",
+   "resource": "CPU, network",
+   "file": "src/elements/emby-itemscontainer/emby-itemscontainer.js",
+   "line": 415,
+   "snippet": "itemsContainer.refreshInterval = setInterval(itemsContainer.notifyRefreshNeeded.bind(itemsContainer), intervalMs);",
+   "note": "interval not literal"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "medium",
+   "resource": "CPU, network",
+   "file": "src/plugins/logoScreensaver/plugin.js",
+   "line": 142,
+   "snippet": "interval = setInterval(animate, 3000);",
+   "note": "interval 3000 ms"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "medium",
+   "resource": "CPU, network",
+   "file": "src/plugins/youtubePlayer/plugin.js",
+   "line": 126,
+   "snippet": "instance.timeUpdateInterval = setInterval(onTimeUpdate.bind(instance), 500);",
+   "note": "interval 500 ms"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "medium",
+   "resource": "CPU, network",
+   "file": "src/scripts/libraryMenu.js",
+   "line": 204,
+   "snippet": "setInterval(function() {",
+   "note": "interval 1000 ms"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "medium",
+   "resource": "CPU, network",
+   "file": "src/scripts/multiDownload.js",
+   "line": 13,
+   "snippet": "const interval = setInterval(function () {",
+   "note": "interval 1000 ms"
+  },
+  {
+   "id": "GS-JS-04",
+   "title": "High-frequency listener without passive / throttle",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "src/apps/dashboard/routes/logs/file.tsx",
+   "line": 83,
+   "snippet": "document.addEventListener('scroll', onScroll);",
+   "note": "scroll"
+  },
+  {
+   "id": "GS-JS-04",
+   "title": "High-frequency listener without passive / throttle",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "src/apps/legacy/controllers/lyrics.js",
+   "line": 250,
+   "snippet": "document.addEventListener('wheel', onWheelOrTouchMove);",
+   "note": "wheel"
+  },
+  {
+   "id": "GS-JS-04",
+   "title": "High-frequency listener without passive / throttle",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "src/apps/legacy/controllers/lyrics.js",
+   "line": 251,
+   "snippet": "document.addEventListener('touchmove', onWheelOrTouchMove);",
+   "note": "touchmove"
+  },
+  {
+   "id": "GS-JS-04",
+   "title": "High-frequency listener without passive / throttle",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "src/apps/legacy/controllers/playback/video/index.js",
+   "line": 1711,
+   "snippet": "document.addEventListener('wheel', onWheel);",
+   "note": "wheel"
+  },
+  {
+   "id": "GS-JS-04",
+   "title": "High-frequency listener without passive / throttle",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "src/components/OffsetAppBar.tsx",
+   "line": 57,
+   "snippet": "window.addEventListener('resize', updateHeight);",
+   "note": "resize"
+  },
+  {
+   "id": "GS-JS-04",
+   "title": "High-frequency listener without passive / throttle",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "src/lib/navdrawer/navdrawer.js",
+   "line": 90,
+   "snippet": "scrollContainer.addEventListener('scroll', disableEvent);",
+   "note": "scroll"
+  },
+  {
+   "id": "GS-JS-04",
+   "title": "High-frequency listener without passive / throttle",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "src/plugins/bookPlayer/plugin.js",
+   "line": 203,
+   "snippet": "iframe.addEventListener('pointermove', (event) => document.dispatchEvent(new PointerEvent(event.type, event)));",
+   "note": "pointermove"
+  },
+  {
+   "id": "GS-JS-04",
+   "title": "High-frequency listener without passive / throttle",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "src/plugins/youtubePlayer/plugin.js",
+   "line": 179,
+   "snippet": "window.addEventListener('resize', resizeListener);",
+   "note": "resize"
+  },
+  {
+   "id": "GS-JS-04",
+   "title": "High-frequency listener without passive / throttle",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "src/plugins/youtubePlayer/plugin.js",
+   "line": 182,
+   "snippet": "window.addEventListener('resize', resizeListener);",
+   "note": "resize"
+  },
+  {
+   "id": "GS-JS-04",
+   "title": "High-frequency listener without passive / throttle",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "src/scripts/screensavermanager.js",
+   "line": 70,
+   "snippet": "window.addEventListener('mousemove', hide, true);",
+   "note": "mousemove"
+  },
+  {
+   "id": "GS-JS-07",
+   "title": "Image without lazy loading or dimensions",
+   "severity": "medium",
+   "resource": "network, CPU (layout)",
+   "file": "src/apps/dashboard/features/devices/components/DeviceNameCell.tsx",
+   "line": 8,
+   "snippet": "<img",
+   "note": "missing loading, width, height"
+  },
+  {
+   "id": "GS-JS-07",
+   "title": "Image without lazy loading or dimensions",
+   "severity": "medium",
+   "resource": "network, CPU (layout)",
+   "file": "src/components/Image.tsx",
+   "line": 41,
+   "snippet": "<img",
+   "note": "missing loading, height"
+  },
+  {
+   "id": "GS-JS-07",
+   "title": "Image without lazy loading or dimensions",
+   "severity": "medium",
+   "resource": "network, CPU (layout)",
+   "file": "src/components/toolbar/ServerButton.tsx",
+   "line": 20,
+   "snippet": "<img",
+   "note": "missing loading, width, height"
+  },
+  {
+   "id": "GS-PY-04",
+   "title": "Membership test on a list inside a loop",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "scripts/source.py",
+   "line": 35,
+   "snippet": "if key in keysus:",
+   "note": ""
+  },
+  {
+   "id": "GS-PY-04",
+   "title": "Membership test on a list inside a loop",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "scripts/source.py",
+   "line": 37,
+   "snippet": "elif key not in missing:",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "low",
+   "resource": "CPU, network",
+   "file": "src/components/backdrop/backdrop.js",
+   "line": 230,
+   "snippet": "rotationInterval = setInterval(onRotationInterval, 10000);",
+   "note": "interval 10000 ms"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "low",
+   "resource": "CPU, network",
+   "file": "src/components/mediainfo/mediainfo.js",
+   "line": 372,
+   "snippet": "const interval = setInterval(() => {",
+   "note": "interval 60000 ms"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "low",
+   "resource": "CPU, network",
+   "file": "src/elements/emby-progressbar/AutoTimeProgressBar.tsx",
+   "line": 48,
+   "snippet": "timerRef.current = setInterval(onAutoTimeProgress, 60000);",
+   "note": "interval 60000 ms"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "low",
+   "resource": "CPU, network",
+   "file": "src/elements/emby-progressbar/emby-progressbar.js",
+   "line": 25,
+   "snippet": "this.timeInterval = setInterval(onAutoTimeProgress.bind(this), 60000);",
+   "note": "interval 60000 ms"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "low",
+   "resource": "CPU, network",
+   "file": "src/scripts/mouseManager.js",
+   "line": 119,
+   "snippet": "mouseInterval = setInterval(onMouseInterval, 5000);",
+   "note": "interval 5000 ms"
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "low",
+   "resource": "CPU, network",
+   "file": "src/scripts/screensavermanager.js",
+   "line": 154,
+   "snippet": "setInterval(onInterval, 5000);",
+   "note": "interval 5000 ms"
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 149,
+   "snippet": "html += '<div class=\"verticalSection\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 150,
+   "snippet": "html += '<div class=\"sectionTitleContainer sectionTitleContainer-cards padded-left\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 151,
+   "snippet": "html += '<a is=\"emby-linkbutton\" href=\"' + appRouter.getRouteUrl(item, {",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 155,
+   "snippet": "html += '<h2 class=\"sectionTitle sectionTitle-cards\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 157,
+   "snippet": "html += '</h2>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 158,
+   "snippet": "html += '<span class=\"material-icons hide chevron_right\" aria-hidden=\"true\"></span>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 159,
+   "snippet": "html += '</a>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 160,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 165,
+   "snippet": "scrollXClass += 'smoothScrollX padded-top-focusscale padded-bottom-focusscale';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 168,
+   "snippet": "html += '<div is=\"emby-itemscontainer\" class=\"itemsContainer ' + scrollXClass + ' lazy padded-left padded-right\" data-id=\"' + item.Id + '\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 170,
+   "snippet": "html += '<div is=\"emby-itemscontainer\" class=\"itemsContainer vertical-wrap lazy padded-left padded-right\" data-id=\"' + item.Id + '\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 173,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/movies/moviegenres.js",
+   "line": 174,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 185,
+   "snippet": "cssClass += ' show-focus';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 188,
+   "snippet": "cssClass += ' show-animation';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 193,
+   "snippet": "html += '<button type=\"button\" class=\"' + cssClass + '\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 194,
+   "snippet": "html += '<div class=\"' + cardBoxCssClass + '\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 195,
+   "snippet": "html += '<div class=\"cardScalable\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 196,
+   "snippet": "html += '<div class=\"cardPadder cardPadder-square\"></div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 197,
+   "snippet": "html += `<div class=\"cardContent\" data-haspw=\"${user.HasPassword}\" data-username=\"${user.Name}\" data-userid=\"${user.Id}\">`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 205,
+   "snippet": "html += '<div class=\"cardImageContainer coveredImage\" style=\"background-image:url(\\'' + imgUrl + \"');\\\"></div>\";",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 207,
+   "snippet": "html += `<div class=\"cardImage flex align-items-center justify-content-center ${getDefaultBackgroundClass()}\">`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 208,
+   "snippet": "html += '<span class=\"material-icons cardImageIcon person\" aria-hidden=\"true\"></span>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 209,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 212,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 213,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 214,
+   "snippet": "html += '<div class=\"cardFooter visualCardBox-cardFooter\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 215,
+   "snippet": "html += '<div class=\"cardText singleCardText cardTextCentered\">' + user.Name + '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 216,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 217,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/session/login/index.js",
+   "line": 218,
+   "snippet": "html += '</button>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 147,
+   "snippet": "html += '<div class=\"verticalSection\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 148,
+   "snippet": "html += '<div class=\"sectionTitleContainer sectionTitleContainer-cards padded-left\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 149,
+   "snippet": "html += '<a is=\"emby-linkbutton\" href=\"' + appRouter.getRouteUrl(item, {",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 153,
+   "snippet": "html += '<h2 class=\"sectionTitle sectionTitle-cards\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 155,
+   "snippet": "html += '</h2>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 156,
+   "snippet": "html += '<span class=\"material-icons hide chevron_right\" aria-hidden=\"true\"></span>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 157,
+   "snippet": "html += '</a>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 158,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 162,
+   "snippet": "scrollXClass += 'smoothScrollX padded-top-focusscale padded-bottom-focusscale';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 164,
+   "snippet": "html += '<div is=\"emby-itemscontainer\" class=\"itemsContainer ' + scrollXClass + ' lazy padded-left padded-right\" data-id=\"' + item.Id + '\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 166,
+   "snippet": "html += '<div is=\"emby-itemscontainer\" class=\"itemsContainer vertical-wrap lazy padded-left padded-right\" data-id=\"' + item.Id + '\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 168,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/legacy/controllers/shows/tvgenres.js",
+   "line": 169,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/wizard/controllers/settings/index.js",
+   "line": 33,
+   "snippet": "html += \"<option value='\" + culture.TwoLetterISOLanguageName + \"'>\" + culture.DisplayName + '</option>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/apps/wizard/controllers/settings/index.js",
+   "line": 45,
+   "snippet": "html += \"<option value='\" + culture.TwoLetterISORegionName + \"'>\" + culture.DisplayName + '</option>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/accessSchedule/accessSchedule.js",
+   "line": 29,
+   "snippet": "html += `<option value=\"${i}\">${getDisplayTime(i)}</option>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 254,
+   "snippet": "html += '<div class=\"actionsheetDivider\"></div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 262,
+   "snippet": "html += '<button' + autoFocus + ' is=\"emby-button\" type=\"button\" class=\"' + menuItemClass + '\" data-id=\"' + optionId + '\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 267,
+   "snippet": "html += `<span class=\"actionsheetMenuItemIcon listItemIcon listItemIcon-transparent material-icons ${itemIcon}\" aria-hidden=\"true\"></span>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 269,
+   "snippet": "html += '<span class=\"actionsheetMenuItemIcon listItemIcon listItemIcon-transparent material-icons check\" aria-hidden=\"true\" style=\"visibility:hidden;\"></span>'",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 272,
+   "snippet": "html += '<div class=\"listItemBody actionsheetListItemBody\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 274,
+   "snippet": "html += '<div class=\"listItemBodyText actionSheetItemText\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 276,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 279,
+   "snippet": "html += `<div class=\"listItemBodyText secondary\">${escapeHtml(item.secondaryText)}</div>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 282,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 285,
+   "snippet": "html += `<div class=\"listItemAside actionSheetItemAsideText\">${escapeHtml(item.asideText)}</div>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/actionSheet/actionSheet.ts",
+   "line": 288,
+   "snippet": "html += '</button>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/cardbuilder/chaptercardbuilder.js",
+   "line": 54,
+   "snippet": "html += '<div class=\"cardColumn\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/cardbuilder/chaptercardbuilder.js",
+   "line": 64,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/dialog/dialog.js",
+   "line": 74,
+   "snippet": "buttonClass += ` button-${item.type}`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/dialog/dialog.js",
+   "line": 82,
+   "snippet": "buttonClass += ' formDialogFooterItem-vertical formDialogFooterItem-nomarginbottom';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/dialog/dialog.js",
+   "line": 85,
+   "snippet": "html += `<button is=\"emby-button\" type=\"button\" class=\"${buttonClass}\" data-id=\"${item.id}\"${autoFocus}>${escapeHtml(item.name)}</button>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/dialog/dialog.js",
+   "line": 88,
+   "snippet": "html += `<div class=\"formDialogFooterItem formDialogFooterItem-autosize fieldDescription\" style=\"margin-top:.25em!important;margin-bottom:1.25em!important;\">${i",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 386,
+   "snippet": "html += '<div class=\"timeslotHeader\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 389,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 526,
+   "snippet": "cssClass += ' programCell-' + accentCssClass;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 530,
+   "snippet": "cssClass += ' programCell-active';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 535,
+   "snippet": "timerAttributes += ' data-timerid=\"' + program.TimerId + '\"';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 538,
+   "snippet": "timerAttributes += ' data-seriestimerid=\"' + program.SeriesTimerId + '\"';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 543,
+   "snippet": "html += '<button' + isAttribute + ' data-action=\"' + clickAction + '\"' + timerAttributes + ' data-channelid=\"' + program.ChannelId + '\" data-id=\"' + program.Id ",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 548,
+   "snippet": "html += '<div class=\"' + guideProgramNameClass + '\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 550,
+   "snippet": "html += '<div class=\"guide-programNameCaret hide\"><span class=\"guideProgramNameCaretIcon material-icons keyboard_arrow_left\" aria-hidden=\"true\"></span></div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 552,
+   "snippet": "html += '<div class=\"guideProgramNameText\">' + escapeHtml(program.Name);",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 567,
+   "snippet": "html += '<div class=\"guideProgramSecondaryInfo\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 570,
+   "snippet": "html += '<span class=\"programSecondaryTitle\">' + escapeHtml(program.EpisodeTitle) + '</span>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 572,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 575,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 579,
+   "snippet": "html += '<div class=\"programIcon guide-programTextIcon guide-programTextIcon-tv\">HD</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 581,
+   "snippet": "html += '<div class=\"programIcon guide-programTextIcon\">HD</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 587,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 590,
+   "snippet": "html += '</button>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 607,
+   "snippet": "cssClass += ' guide-channelHeaderCell-tv';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 618,
+   "snippet": "html += `<button title=\"${escapeHtml(title.join(' '))}\" type=\"button\" class=\"${cssClass}\" data-action=\"${ItemAction.Link}\" data-isfolder=\"${channel.IsFolder}\" d",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 627,
+   "snippet": "html += '<div class=\"guideChannelImage lazy\" data-src=\"' + url + '\"></div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 631,
+   "snippet": "html += '<h3 class=\"guideChannelNumber\">' + channel.ChannelNumber + '</h3>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 635,
+   "snippet": "html += '<div class=\"guideChannelName\">' + escapeHtml(channel.Name) + '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/guide/guide.js",
+   "line": 638,
+   "snippet": "html += '</button>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/homesections/homesections.js",
+   "line": 71,
+   "snippet": "html += '<div class=\"verticalSection section' + i + '\"></div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/itemMediaInfo/itemMediaInfo.js",
+   "line": 85,
+   "snippet": "html += '<div class=\"mediaInfoStream\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/itemMediaInfo/itemMediaInfo.js",
+   "line": 101,
+   "snippet": "html += `\\n<h2 class=\"mediaInfoStreamType\">${displayType}${copyButtonHtml}</h2>\\n`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/itemMediaInfo/itemMediaInfo.js",
+   "line": 217,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/itemidentifier/itemidentifier.js",
+   "line": 231,
+   "snippet": "html += '<div class=\"cardText cardText-first cardTextCentered\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/itemidentifier/itemidentifier.js",
+   "line": 233,
+   "snippet": "html += '<div class=\"cardText cardText-secondary cardTextCentered\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/itemidentifier/itemidentifier.js",
+   "line": 236,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/itemidentifier/itemidentifier.js",
+   "line": 275,
+   "snippet": "html += '<div class=\"inputContainer\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/itemidentifier/itemidentifier.js",
+   "line": 284,
+   "snippet": "html += `<input is=\"emby-input\" class=\"txtLookupId\" data-providerkey=\"${idInfo.Key}\" id=\"${id}\" label=\"${idLabel}\"/>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/itemidentifier/itemidentifier.js",
+   "line": 286,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 172,
+   "snippet": "html += `<button is=\"paper-icon-button-light\" class=\"listItemButton itemAction\" data-action=\"${ItemAction.Custom}\" data-customaction=\"${button.id}\" title=\"${but",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 210,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 214,
+   "snippet": "html += '<h2 class=\"listGroupHeader listGroupHeader-first\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 216,
+   "snippet": "html += '<h2 class=\"listGroupHeader\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 219,
+   "snippet": "html += '</h2>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 221,
+   "snippet": "html += '<div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 230,
+   "snippet": "cssClass += ' listItem-border';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 234,
+   "snippet": "cssClass += ' itemAction listItem-button';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 238,
+   "snippet": "cssClass += ' listItem-focusscale';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 244,
+   "snippet": "cssClass += ' listItem-largeImage';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 258,
+   "snippet": "cssClass += ' listItem-withContentWrapper';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 261,
+   "snippet": "html += `<${outerTagName} class=\"${cssClass}\"${playlistItemId} data-action=\"${action}\" data-isfolder=\"${item.IsFolder}\" data-id=\"${item.Id}\" data-serverid=\"${it",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 264,
+   "snippet": "html += '<div class=\"listItem-content\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 268,
+   "snippet": "html += '<span class=\"listViewDragHandle material-icons listItemIcon listItemIcon-transparent drag_handle\" aria-hidden=\"true\"></span>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 276,
+   "snippet": "imageClass += ' listItemImage-channel';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 280,
+   "snippet": "imageClass += ' listItemImage-large-tv';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 286,
+   "snippet": "imageClass += ' itemAction';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 292,
+   "snippet": "html += '<div data-action=\"' + imageAction + '\" class=\"' + imageClass + ' lazy\" data-src=\"' + imgUrl + '\" item-icon>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 294,
+   "snippet": "html += '<div class=\"' + imageClass + ' cardImageContainer ' + getDefaultBackgroundClass(item.Name) + '\">' + cardBuilder.getDefaultText(item, options);",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 299,
+   "snippet": "html += '<div class=\"mediaSourceIndicator\">' + mediaSourceCount + '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 306,
+   "snippet": "html += `<div class=\"indicators listItemIndicators\">${indicatorsHtml}</div>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 310,
+   "snippet": "html += `<button is=\"paper-icon-button-light\" class=\"listItemImageButton itemAction\" data-action=\"${ItemAction.Resume}\" title=\"${globalize.translate('Play')}\"><",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 320,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 324,
+   "snippet": "html += '<div class=\"listItem-indexnumberleft\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 326,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 371,
+   "snippet": "parentTitle += ' - ';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 404,
+   "snippet": "cssClass += ' itemAction';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 408,
+   "snippet": "cssClass += ' listItemBody-noleftpadding';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 411,
+   "snippet": "html += `<div class=\"${cssClass}\">`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 418,
+   "snippet": "html += `<div class=\"${mediaInfoClass}\">`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 425,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 429,
+   "snippet": "html += '<div class=\"secondary listItem-overview listItemBodyText\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 430,
+   "snippet": "html += `<bdi>${safeOverviewHtml}</bdi>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 431,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 434,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 437,
+   "snippet": "html += '<div class=\"secondary listItemMediaInfo\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 448,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 455,
+   "snippet": "html += '<div class=\"listViewUserDataButtons\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 459,
+   "snippet": "html += `<button is=\"paper-icon-button-light\" class=\"listItemButton itemAction\" data-action=\"${ItemAction.AddToPlaylist}\" title=\"${globalize.translate('AddToPla",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 463,
+   "snippet": "html += `<button is=\"paper-icon-button-light\" class=\"listItemButton itemAction\" data-action=\"${ItemAction.Link}\" title=\"${globalize.translate('ButtonInfo')}\"><s",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 475,
+   "snippet": "html += '<button is=\"emby-playstatebutton\" type=\"button\" class=\"listItemButton paper-icon-button-light\" data-id=\"' + item.Id + '\" data-serverid=\"' + item.Server",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 479,
+   "snippet": "html += '<button is=\"emby-ratingbutton\" type=\"button\" class=\"listItemButton paper-icon-button-light\" data-id=\"' + item.Id + '\" data-serverid=\"' + item.ServerId ",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 484,
+   "snippet": "html += `<button is=\"paper-icon-button-light\" class=\"listItemButton itemAction\" data-action=\"${ItemAction.Menu}\" title=\"${globalize.translate('ButtonMore')}\"><s",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 487,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 490,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 493,
+   "snippet": "html += '<div class=\"listItem-bottomoverview secondary\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 494,
+   "snippet": "html += `<bdi>${safeOverviewHtml}</bdi>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 495,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/listview/listview.js",
+   "line": 499,
+   "snippet": "html += `</${outerTagName}>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 75,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 77,
+   "snippet": "html += '<h2>' + provider + '</h2>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 78,
+   "snippet": "html += '<div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 85,
+   "snippet": "className += ' listItem-focusscale listItem-button';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 88,
+   "snippet": "html += '<' + tagName + ' class=\"' + className + '\" data-lyricsid=\"' + result.Id + '\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 90,
+   "snippet": "html += '<span class=\"listItemIcon material-icons lyrics\" aria-hidden=\"true\"></span>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 92,
+   "snippet": "html += '<div class=\"listItemBody three-line\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 94,
+   "snippet": "html += '<div>' + escapeHtml(metadata.Artist + ' - ' + metadata.Album + ' - ' + metadata.Title) + '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 99,
+   "snippet": "html += '<div class=\"secondary listItemBodyText\" style=\"white-space:pre-line;\">' + globalize.translate('LabelDuration') + ': ' + minutes + ':' + String(seconds)",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 101,
+   "snippet": "html += '<div class=\"secondary listItemBodyText\" style=\"white-space:pre-line;\">' + globalize.translate('LabelIsSynced') + ': ' + escapeHtml(metadata.IsSynced ? ",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 103,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 106,
+   "snippet": "html += '<button type=\"button\" is=\"paper-icon-button-light\" data-lyricsid=\"' + result.Id + '\" class=\"btnPreview listItemButton\"><span class=\"material-icons prev",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 107,
+   "snippet": "html += '<button type=\"button\" is=\"paper-icon-button-light\" data-lyricsid=\"' + result.Id + '\" class=\"btnDownload listItemButton\"><span class=\"material-icons fil",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 109,
+   "snippet": "html += '<div class=\"hide hiddenLyrics\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 110,
+   "snippet": "html += '<h2>' + globalize.translate('Lyrics') + '</h2>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 111,
+   "snippet": "html += '<div>' + lyrics + '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 112,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/lyricseditor/lyricseditor.js",
+   "line": 113,
+   "snippet": "html += '</' + tagName + '>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/playerstats/playerstats.js",
+   "line": 75,
+   "snippet": "categoryHtml += '<div class=\"playerStats-stat\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/playerstats/playerstats.js",
+   "line": 79,
+   "snippet": "categoryHtml += '<div class=\"playerStats-stat-label\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/playerstats/playerstats.js",
+   "line": 81,
+   "snippet": "categoryHtml += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/playerstats/playerstats.js",
+   "line": 83,
+   "snippet": "categoryHtml += '<div class=\"playerStats-stat-value\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/playerstats/playerstats.js",
+   "line": 85,
+   "snippet": "categoryHtml += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/playerstats/playerstats.js",
+   "line": 87,
+   "snippet": "categoryHtml += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/recordingcreator/seriesrecordingeditor.js",
+   "line": 137,
+   "snippet": "html += '<option value=\"' + i + '\">' + text + '</option>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/remotecontrol/remotecontrol.js",
+   "line": 107,
+   "snippet": "artistsSeries += `<a class=\"button-link\" is=\"emby-linkbutton\" href=\"#/details?id=${artist.Id}&serverId=${nowPlayingServerId}\">${escapeHtml(artist.Name)}</a>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/remotecontrol/remotecontrol.js",
+   "line": 109,
+   "snippet": "artistsSeries += ', ';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/remotecontrol/remotecontrol.js",
+   "line": 117,
+   "snippet": "artistsSeries += `<a>${escapeHtml(artist)}</a>`;",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/remotecontrol/remotecontrol.js",
+   "line": 119,
+   "snippet": "artistsSeries += ', ';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/settingshelper.js",
+   "line": 14,
+   "snippet": "html += \"<option value='\" + culture.ThreeLetterISOLanguageName + \"'>\" + culture.DisplayName + '</option>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 173,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 175,
+   "snippet": "html += '<h2>' + provider + '</h2>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 176,
+   "snippet": "html += '<div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 183,
+   "snippet": "className += ' listItem-focusscale listItem-button';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 186,
+   "snippet": "html += '<' + tagName + ' class=\"' + className + '\" data-subid=\"' + result.Id + '\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 188,
+   "snippet": "html += '<span class=\"listItemIcon material-icons closed_caption\" aria-hidden=\"true\"></span>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 193,
+   "snippet": "html += '<div class=\"listItemBody ' + bodyClass + '\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 195,
+   "snippet": "html += '<div>' + escapeHtml(result.Name) + '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 196,
+   "snippet": "html += '<div class=\"secondary listItemBodyText\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 199,
+   "snippet": "html += '<span style=\"margin-right:1em;\">' + globalize.translate('FormatValue', result.Format) + '</span>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 203,
+   "snippet": "html += '<span style=\"margin-right:1em;\">' + globalize.translate('DownloadsValue', result.DownloadCount) + '</span>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 207,
+   "snippet": "html += '<span>' + globalize.translate('Framerate') + ': ' + result.FrameRate + '</span>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 210,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 213,
+   "snippet": "html += '<div class=\"secondary listItemBodyText\" style=\"white-space:pre-line;\">' + escapeHtml(result.Comment) + '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 217,
+   "snippet": "html += '<div class=\"secondary listItemBodyText\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 241,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 244,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 247,
+   "snippet": "html += '<button type=\"button\" is=\"paper-icon-button-light\" data-subid=\"' + result.Id + '\" class=\"btnDownload listItemButton\"><span class=\"material-icons file_d",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/subtitleeditor/subtitleeditor.js",
+   "line": 250,
+   "snippet": "html += '</' + tagName + '>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/schedulesdirect.js",
+   "line": 39,
+   "snippet": "html += '<div class=\"listItem\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/schedulesdirect.js",
+   "line": 43,
+   "snippet": "html += '<label class=\"checkboxContainer listItemCheckboxContainer\"><input type=\"checkbox\" is=\"emby-checkbox\" data-id=\"' + device.Id + '\" class=\"chkTuner\" ' + c",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/schedulesdirect.js",
+   "line": 44,
+   "snippet": "html += '<div class=\"listItemBody two-line\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/schedulesdirect.js",
+   "line": 45,
+   "snippet": "html += '<div class=\"listItemBodyText\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/schedulesdirect.js",
+   "line": 47,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/schedulesdirect.js",
+   "line": 48,
+   "snippet": "html += '<div class=\"listItemBodyText secondary\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/schedulesdirect.js",
+   "line": 50,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/schedulesdirect.js",
+   "line": 51,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/schedulesdirect.js",
+   "line": 52,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/xmltv.js",
+   "line": 36,
+   "snippet": "html += '<div class=\"listItem\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/xmltv.js",
+   "line": 40,
+   "snippet": "html += '<label class=\"listItemCheckboxContainer\"><input type=\"checkbox\" is=\"emby-checkbox\" class=\"chkTuner\" data-id=\"' + device.Id + '\" ' + checkedAttribute + ",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/xmltv.js",
+   "line": 41,
+   "snippet": "html += '<div class=\"listItemBody two-line\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/xmltv.js",
+   "line": 42,
+   "snippet": "html += '<div class=\"listItemBodyText\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/xmltv.js",
+   "line": 44,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/xmltv.js",
+   "line": 45,
+   "snippet": "html += '<div class=\"listItemBodyText secondary\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/xmltv.js",
+   "line": 47,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/xmltv.js",
+   "line": 48,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/components/tvproviders/xmltv.js",
+   "line": 49,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/elements/emby-slider/emby-slider.js",
+   "line": 264,
+   "snippet": "markersHtml += '<span class=\"sliderMarker\" aria-hidden=\"true\"></span>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/scripts/libraryBrowser.js",
+   "line": 140,
+   "snippet": "html += '<label class=\"radio-label-block\"><input type=\"radio\" is=\"emby-radio\" name=\"SortBy\" data-id=\"' + option.id + '\" value=\"' + radioValue + '\" class=\"menuSo",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/scripts/livetvcomponents.js",
+   "line": 63,
+   "snippet": "html += '<div class=\"verticalSection\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/scripts/livetvcomponents.js",
+   "line": 64,
+   "snippet": "html += '<h2 class=\"sectionTitle sectionTitle-cards padded-left\">' + group.name + '</h2>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/scripts/livetvcomponents.js",
+   "line": 70,
+   "snippet": "scrollXClass += ' smoothScrollX';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/scripts/livetvcomponents.js",
+   "line": 72,
+   "snippet": "html += '<div is=\"emby-itemscontainer\" class=\"itemsContainer ' + scrollXClass + ' padded-left padded-right\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/scripts/livetvcomponents.js",
+   "line": 74,
+   "snippet": "html += '<div is=\"emby-itemscontainer\" class=\"itemsContainer vertical-wrap padded-left padded-right\">';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/scripts/livetvcomponents.js",
+   "line": 97,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-06",
+   "title": "String concatenation in a loop",
+   "severity": "low",
+   "resource": "CPU, RAM",
+   "file": "src/scripts/livetvcomponents.js",
+   "line": 100,
+   "snippet": "html += '</div>';",
+   "note": ""
+  },
+  {
+   "id": "GS-PY-05",
+   "title": "Whole file read into memory",
+   "severity": "low",
+   "resource": "RAM",
+   "file": "scripts/remove.py",
+   "line": 21,
+   "snippet": "if '\\n    \\\"' in f.read():",
+   "note": ""
+  },
+  {
+   "id": "GS-PY-05",
+   "title": "Whole file read into memory",
+   "severity": "low",
+   "resource": "RAM",
+   "file": "scripts/source.py",
+   "line": 28,
+   "snippet": "if '\\n    \\\"' in f.read():",
+   "note": ""
+  }
+ ]
+}

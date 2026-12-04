@@ -194,6 +194,7 @@ for (const k of keys) {
   const runs = [];
   for (let i = 0; i < REPEAT; i++) {
     process.stdout.write(`measuring ${k} (${i + 1}/${REPEAT})…\n`);
+    // greenskill-ok GS-JS-11: the runs must not overlap, or they would measure each other
     runs.push(await measure(k));
   }
   // median run by the worst phase's p95 (a shared laptop has background stalls: one run is noise)

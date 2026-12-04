@@ -1,0 +1,15 @@
+# dotnet test examples/csharp/LoyerCalculator.Tests (2026-12-04T05:49:56+01:00)
+Série de tests pour C:\Users\USER\Desktop\master 2\nuit_info\musee\examples\csharp\LoyerCalculator.Tests\bin\Debug\net8.0\LoyerCalculator.Tests.dll (.NETCoreApp,Version=v8.0)
+Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+
+Réussi!  - échec :     0, réussite :     4, ignorée(s) :     0, total :     4, durée : 74 ms - LoyerCalculator.Tests.dll (net8.0)
+
+# dotnet run -c Release --project examples/csharp/LoyerCalculator
+identical output: True
+
+| Measure (2,000 tenants, Release) | Before | After | Gain |
+|---|---|---|---|
+| CSV build time | 22,1 ms | 5,03 ms | x4 |
+| Memory allocated per CSV | 134,4 MB | 901 KB | x153 |
+| Balance web-service calls (200 tenants) | 200 | 1 | -99,5 % |
+| Wall time, simulated latency per call (Task.Delay 1 ms, ~10 ms on Windows), 200 tenants | 2374 ms | 10 ms | x248 |

@@ -109,3 +109,7 @@ Audits the **« Dans la même veine »** recommendation ranking displayed on eve
 ## Stack
 
 Vite, React 19, TypeScript, React Router (data mode, view transitions), Tailwind CSS 4, zod, Fuse.js, React Three Fiber + drei + custom GLSL shaders, vitest. Fonts: Fraunces (archives), Space Grotesk (the future), IBM Plex Mono (dates and labels), Atkinson Hyperlegible Next (body text). 3D assets: Sketchfab (CC-BY), Poly Haven and ambientCG (CC0), credited on /a-propos. Deployed on Vercel (`vercel.json` rewrites deep links).
+
+## License
+
+Code: MIT ([LICENSE](LICENSE)). Third-party 3D assets keep their own licences (Sketchfab CC-BY, Poly Haven and ambientCG CC0), credited on /a-propos.
