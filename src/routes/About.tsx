@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import credits from "../data/credits.json";
 import { useVisited } from "../hooks/useVisited";
 
@@ -38,6 +39,15 @@ export function About() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="sobriete" className="mt-10">
+        <h2 id="sobriete" className="text-2xl font-bold">Un musée sobre</h2>
+        <p className="mt-4">
+          Le code du musée a été audité et allégé avec GreenSkill, notre outil d'éco-conception (défi Salvia Développement) :
+          la 3D ne dessine que ce qui se voit, et le mouvement réduit coupe les animations.{" "}
+          <Link to="/defi-greenskill" className="underline">Voir la méthode et les gains mesurés</Link>.
+        </p>
       </section>
 
       <section aria-labelledby="accessibilite" className="mt-10">

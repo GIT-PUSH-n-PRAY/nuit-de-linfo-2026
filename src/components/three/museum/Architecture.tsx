@@ -21,6 +21,7 @@ function Columns({ zs, archives, accent, wall, trim }: { zs: number[]; archives:
   const geo = useMemo(
     () =>
       archives
+        // greenskill-ok GS-3D-05: museum geometry lives as long as the museum canvas
         ? { body: tiledBox(0.7, HEIGHT, 0.5, 2.5), cap: new THREE.BoxGeometry(0.86, 0.22, 0.62), strip: null }
         : { body: new THREE.BoxGeometry(0.26, HEIGHT, 0.7), cap: null, strip: new THREE.BoxGeometry(0.03, HEIGHT - 1.4, 0.04) },
     [archives],

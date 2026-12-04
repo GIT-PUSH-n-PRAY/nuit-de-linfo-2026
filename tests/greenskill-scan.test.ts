@@ -1,0 +1,69 @@
+// The défi Salvia skill's scanner (.claude/skills/greenskill-analyser/scripts/scan.py) on the demo
+// code in examples/: every "before" file is flagged with the right IDs, every "after" file is clean,
+// and greenskill-ok silences a reviewed line. Skipped when no Python 3 is on the machine.
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const SCAN = ".claude/skills/greenskill-analyser/scripts/scan.py";
+const python = ["python3", "python"].find((p) => spawnSync(p, ["--version"]).status === 0);
+
+interface Finding { id: string; file: string; line: number }
+function scan(path: string): { findings: Finding[]; accepted: number; duration_ms: number } {
+  const dir = mkdtempSync(join(tmpdir(), "gs-"));
+  try {
+    const out = join(dir, "f.json");
+    const r = spawnSync(python!, [SCAN, path, "--out", out], { encoding: "utf8" });
+    expect(r.status, r.stderr).toBe(0);
+    return JSON.parse(readFileSync(out, "utf8"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const ids = (fs: Finding[], file: string) => [...new Set(fs.filter((f) => f.file.endsWith(file)).map((f) => f.id))].sort();
+
+describe.skipIf(!python)("GreenSkill scanner", () => {
+  const { findings } = scan("examples");
+
+  it("flags each waste in the 'before' demos", () => {
+    expect(ids(findings, "RentReport.cs")).toEqual(["GS-CS-01", "GS-CS-03", "GS-CS-04"]);
+    expect(ids(findings, "balances.mjs")).toEqual(["GS-JS-01", "GS-JS-03"]);
+    expect(ids(findings, "quittances.py")).toEqual(["GS-PY-01", "GS-PY-02", "GS-PY-03", "GS-PY-04", "GS-PY-05"]);
+    expect(ids(findings, "quittances.php")).toEqual(["GS-PHP-01", "GS-PHP-02", "GS-PHP-03", "GS-PHP-04", "GS-SQL-01"]);
+    expect(ids(findings, "loyers.sql")).toEqual(["GS-SQL-01", "GS-SQL-02", "GS-SQL-03", "GS-SQL-04"]);
+  });
+
+  it("finds nothing in the fixed versions", () => {
+    for (const f of ["RentReportGreen.cs", "balances.green.mjs", "quittances_green.py", "quittances_green.php", "loyers_green.sql"])
+      expect(ids(findings, f), f).toEqual([]);
+  });
+
+  it("skips a line marked greenskill-ok, for that rule only", () => {
+    const dir = mkdtempSync(join(tmpdir(), "gs-ok-"));
+    try {
+      const src = (mark: string) => `export async function f(ids) {\n  for (const id of ids) {\n    ${mark}\n    await fetch("/x/" + id);\n  }\n}\n`;
+      writeFileSync(join(dir, "a.mjs"), src("// greenskill-ok GS-JS-01: three fixed ids"));
+      writeFileSync(join(dir, "b.mjs"), src("// greenskill-ok GS-JS-06: another rule"));
+      const r = scan(dir);
+      expect(r.accepted).toBe(1);
+      expect(r.findings.map((f) => `${f.file}:${f.id}`)).toEqual(["b.mjs:GS-JS-01"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("stays frugal: the whole museum in a few seconds at most", () => {
+    expect(scan("src").duration_ms).toBeLessThan(5000);
+  });
+});
+
+describe.skipIf(!python)("GreenSkill download", () => {
+  it("public/greenskill-analyser.zip is the current skill (run python scripts/greenskill-zip.py)", () => {
+    const before = readFileSync("public/greenskill-analyser.zip");
+    const r = spawnSync(python!, ["scripts/greenskill-zip.py"], { encoding: "utf8" });
+    expect(r.status, r.stderr).toBe(0);
+    expect(readFileSync("public/greenskill-analyser.zip").equals(before)).toBe(true);
+  });
+});

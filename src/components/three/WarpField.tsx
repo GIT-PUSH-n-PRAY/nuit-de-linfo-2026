@@ -55,6 +55,7 @@ export function WarpField() {
         ends[i * 2 + v] = v;
       }
     }
+    // greenskill-ok GS-3D-05: mounted once in the cosmos canvas
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     g.setAttribute("aEnd", new THREE.BufferAttribute(ends, 1));

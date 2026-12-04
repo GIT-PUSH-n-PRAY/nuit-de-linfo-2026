@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import type { Exhibit } from "../lib/types";
 import { getRoom } from "../lib/rooms";
 import { hasWebGL, useReducedMotion, useView2D } from "../hooks/useReducedMotion";
+import { useOnScreen } from "../hooks/useOnScreen";
 import { ExhibitImage } from "./ExhibitImage";
 
 const HolographicImage3D = lazy(() => import("./three/HolographicImage3D"));
@@ -34,21 +35,25 @@ function Turntable({ exhibit, count }: { exhibit: Exhibit; count: number }) {
   const [touched, setTouched] = useState(false);
   const drag = useRef<{ x: number; start: number } | null>(null);
   const reduced = useReducedMotion();
+  const [view, onScreen] = useOnScreen<HTMLDivElement>();
 
   useEffect(() => {
     for (let i = 0; i < count; i++) new Image().src = frameUrl(exhibit.id, i);
   }, [exhibit.id, count]);
 
   useEffect(() => {
-    if (touched || reduced) return;
+    // GreenSkill GS-JS-03: the turntable turns by itself only while it can be seen
+    if (touched || reduced || !onScreen) return;
+    // greenskill-ok GS-JS-03: a 7 frames/s turntable, stopped when touched, off screen or with reduced motion
     const t = window.setInterval(() => setIndex((i) => (i + 1) % count), 140);
     return () => window.clearInterval(t);
-  }, [touched, reduced, count]);
+  }, [touched, reduced, onScreen, count]);
 
   const go = (i: number) => setIndex(((i % count) + count) % count);
 
   return (
     <div
+      ref={view}
       tabIndex={0}
       role="group"
       aria-roledescription="vue à 360 degrés"
@@ -70,6 +75,7 @@ function Turntable({ exhibit, count }: { exhibit: Exhibit; count: number }) {
       onPointerUp={() => (drag.current = null)}
       className="absolute inset-0 cursor-grab touch-pan-y bg-void active:cursor-grabbing"
     >
+      {/* greenskill-ok GS-JS-07: on screen at once, sized by its container (no shift); lazy loading would delay it */}
       <img src={frameUrl(exhibit.id, index)} alt="" draggable={false} className="h-full w-full object-cover" />
     </div>
   );

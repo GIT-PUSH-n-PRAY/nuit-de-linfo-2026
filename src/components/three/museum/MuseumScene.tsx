@@ -60,6 +60,7 @@ function SpotPool({ stations }: { stations: Station[] }) {
     if (Math.abs(camera.position.z - lastZ.current) < 0.1) return;
     lastZ.current = camera.position.z;
     const z = camera.position.z - 2;
+    // greenskill-ok GS-3D-02: in-place sort, only when the camera has moved 10 cm
     const near = order.sort((a, b) => Math.abs(a.z - z) - Math.abs(b.z - z));
     lights.forEach((l, i) => {
       const s = near[i];
@@ -105,6 +106,7 @@ function Rig({ layout, focus, walk, onWing, onDepth }: RigProps) {
     if (!started.current) {
       // arrival: start a few steps back and dolly in (instantly with reduced motion)
       started.current = true;
+      // greenskill-ok GS-3D-01: runs once, on the first frame (started guard)
       camera.position.copy(goal.position).add(new THREE.Vector3(0, 0.5, reduced ? 0 : 7));
       look.current.copy(goal.target);
     }

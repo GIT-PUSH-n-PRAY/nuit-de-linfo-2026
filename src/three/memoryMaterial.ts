@@ -57,6 +57,7 @@ export function createMemoryMaterial(opts: { tint?: string; transparent?: boolea
     uTime: { value: 0 },
     uOpacity: { value: 1 },
   };
+  // greenskill-ok GS-3D-05: shared materials cached for the app lifetime
   const material = new THREE.ShaderMaterial({
     uniforms: uniforms as unknown as Record<string, THREE.IUniform>,
     vertexShader,

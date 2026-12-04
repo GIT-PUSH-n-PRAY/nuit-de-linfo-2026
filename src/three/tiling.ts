@@ -3,6 +3,7 @@
 import * as THREE from "three";
 
 export function tiledPlane(w: number, h: number, tile: number) {
+  // greenskill-ok GS-3D-05: returns geometries owned by the caller
   const g = new THREE.PlaneGeometry(w, h);
   const uv = g.attributes.uv as THREE.BufferAttribute;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w) / tile, (uv.getY(i) * h) / tile);

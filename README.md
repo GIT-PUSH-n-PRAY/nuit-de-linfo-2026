@@ -90,6 +90,16 @@ The "obscure AI" from the intro runs a roulette of time. The ball picks a year (
 - Vercel env vars: `GROQ_API_KEY` (free key at console.groq.com) and `MNEMO_SECRET` (32+ random characters). Without them, MNÉMO plays from its offline deck.
 - Tests: `npm test` (unit), `npm run e2e` (Playwright, desktop + Pixel 7, axe), `npm run verify` (everything).
 
+### Défi Salvia Développement: GreenSkill (`/defi-greenskill`)
+
+A Claude skill that finds and fixes code that wastes CPU, memory, I/O or network, then measures the gain. It triggers on its own ("réduis la consommation de ce code", "rends cette page plus légère", "optimise les FPS") or with `/greenskill-analyser [path]`.
+
+- Skill: [`.claude/skills/greenskill-analyser/`](.claude/skills/greenskill-analyser/) (its [README](.claude/skills/greenskill-analyser/README.md) is in French, for the jury). Install: copy the folder into `.claude/skills/` (or download `/greenskill-analyser.zip` from the site). The scanner needs Python 3 only.
+- Rules: C#, JS/TS, three.js/react-three-fiber, Python, PHP, SQL, web assets. Reviewed false positives are marked `// greenskill-ok GS-XX-NN: reason` in the code.
+- Audit of this museum, with measured gains: [`GREENSKILL_REPORT.md`](GREENSKILL_REPORT.md).
+- Demo code (property management, before/after, same output): [`examples/`](examples/). Benches: `node examples/js/bench-balances.mjs`, `python examples/python/bench_quittances.py`, `dotnet run -c Release --project examples/csharp/LoyerCalculator`.
+- After changing the skill: `python scripts/greenskill-zip.py` (the test `tests/greenskill-scan.test.ts` checks the zip is current).
+
 ## Stack
 
 Vite, React 19, TypeScript, React Router (data mode, view transitions), Tailwind CSS 4, zod, Fuse.js, React Three Fiber + drei + custom GLSL shaders, vitest. Fonts: Fraunces (archives), Space Grotesk (the future), IBM Plex Mono (dates and labels), Atkinson Hyperlegible Next (body text). 3D assets: Sketchfab (CC-BY), Poly Haven and ambientCG (CC0), credited on /a-propos. Deployed on Vercel (`vercel.json` rewrites deep links).

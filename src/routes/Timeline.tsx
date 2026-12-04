@@ -129,6 +129,7 @@ function SpaceTimeline() {
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     el.addEventListener("pointerdown", onDown);
+    // greenskill-ok GS-JS-04: the handler returns at once unless a drag is in progress
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("keydown", onKey);

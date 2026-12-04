@@ -51,6 +51,7 @@ export function Planet({ colors, radius = 1, glow = 0, spin = false, restored, c
   const sphere = useRef<THREE.Mesh>(null);
   const material = useMemo(
     () =>
+      // greenskill-ok GS-3D-05: lives with the cosmos canvas, freed with its context
       new THREE.ShaderMaterial({
         uniforms: {
           uA: { value: new THREE.Color(colors[0]) },

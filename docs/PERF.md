@@ -46,3 +46,17 @@ screen, the rotunda shown complete at ~5 s.
   and table spotlights folded into the pool (2 lights fewer per pixel), instancing the rotunda drum.
 - GPU tier detection and the full quality ladder from the portfolio (`detect-gpu`, `?tier=`), the
   `?perf` stats overlay, `frameloop="demand"` on the inspector canvases.
+
+## 2026-12-04 · Exhibit page inspector (GreenSkill GS-3D-03), same machine
+
+`/expo/webb-2022`, 1440×900 at DPR 2, WebGL draw calls counted in the page and main-thread CPU
+(`Performance.getMetrics` TaskDuration), 10 s after 12 s of loading, median of 3 runs.
+
+| Scenario | Before draws/s · CPU | After draws/s · CPU |
+| --- | --- | --- |
+| Model on screen | 1438 · 67 ms/s | 1440 · 68 ms/s |
+| Scrolled down to the story | 1440 · 72 ms/s | **180 · 42 ms/s** (the cosmos behind) |
+| Reduced motion | 1237 · 47 ms/s | **0 · 0 ms/s** |
+
+The inspector canvases stop drawing off screen (`useOnScreen` → `frameloop="never"`), and the 3D
+model draws on demand under reduced motion (OrbitControls asks for a frame on each change).
