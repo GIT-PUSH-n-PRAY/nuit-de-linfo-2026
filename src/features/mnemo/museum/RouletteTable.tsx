@@ -11,7 +11,7 @@ import { FONTS } from '../../../design/fonts'
 import { ROTUNDA, type Finish } from '../../../design/themes'
 import { DecorModel } from '../../../components/three/museum/Decor'
 import { blocker, useFinish, useTrim } from '../../../components/three/museum/finishes'
-import { useNav, type InspectMode, type Nav } from '../../../components/three/museum/nav'
+import { useNavSelect, type InspectMode, type Nav } from '../../../components/three/museum/nav'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { MNEMO_STATION, type Station } from '../../../three/museumPlan'
 import { easeOutQuart } from '../core/spin'
@@ -415,17 +415,19 @@ export function RouletteTable({ station, link, active, open, onHover, onSelect }
 
 /** The table as the museum mounts it (lazily, inside GalleryScene's canvas), wired to the visitor's navigation. */
 export default function MnemoStation({ nav, link, onSelect }: { nav: Nav; link: TableLink; onSelect: (id: string, mode: InspectMode) => void }) {
-  const snap = useNav(nav)
   const station = (nav.plan.stations ?? []).find((s) => s.id === MNEMO_STATION.id)
+  const sid = station?.id
+  // only what the table shows: hovering an exhibit elsewhere does not re-render the table
+  const active = useNavSelect(nav, (s) => !!sid && (s.focus === sid || s.hover === sid || s.inspect?.id === sid))
+  const open = useNavSelect(nav, (s) => !!sid && s.inspect?.id === sid)
   const onHover = useMemo(() => (id: string | null) => nav.set({ hover: id }), [nav])
   if (!station) return null
-  const id = station.id
   return (
     <RouletteTable
       station={station}
       link={link}
-      active={snap.focus === id || snap.hover === id || snap.inspect?.id === id}
-      open={snap.inspect?.id === id}
+      active={active}
+      open={open}
       onHover={onHover}
       onSelect={onSelect}
     />

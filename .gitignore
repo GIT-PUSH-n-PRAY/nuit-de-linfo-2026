@@ -21,3 +21,6 @@ greenskill-findings.json
 # .NET build output (GreenSkill C# demo)
 examples/**/bin/
 examples/**/obj/
+
+# local perf probes
+.perf-tmp/

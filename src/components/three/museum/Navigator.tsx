@@ -11,7 +11,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { THEMES, ROTUNDA } from "../../../design/themes";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import { bayPoints, EYE, walkTowards, yawTowards, zoneAt, type Zone } from "../../../three/museumPlan";
-import { angleDelta, forward, useNav, type Nav } from "./nav";
+import { angleDelta, forward, useNavSelect, type Nav } from "./nav";
 
 const WALK = 2.6; // m/s
 const ROUTE = 4.2; // m/s when walking to a clicked point
@@ -25,7 +25,6 @@ const zoneKey = (z: Zone) => (z.kind === "rotunda" ? "rotunda" : `${z.wing}-${z.
 export function Navigator({ nav, debug }: { nav: Nav; debug?: React.RefObject<HTMLElement | null> }) {
   const { camera, scene } = useThree();
   const reduced = useReducedMotion();
-  const snap = useNav(nav);
   const fog = useMemo(() => new THREE.Color(ROTUNDA.fog), []);
   const frame = useRef(0);
 
@@ -35,6 +34,8 @@ export function Navigator({ nav, debug }: { nav: Nav; debug?: React.RefObject<HT
 
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05);
+    // read here, not subscribed: the Navigator never re-renders while the visitor walks
+    const snap = nav.get();
     if (snap.inspect) return; // the InspectRig has the camera
     const t = nav.target;
     const p = nav.pose;
@@ -126,13 +127,12 @@ export function Navigator({ nav, debug }: { nav: Nav; debug?: React.RefObject<HT
 
 /** Flies to the inspected exhibit, then orbit (object) or pan-and-zoom (picture) controls take over. */
 export function InspectRig({ nav }: { nav: Nav }) {
-  const snap = useNav(nav);
+  const inspect = useNavSelect(nav, (s) => s.inspect);
   const { camera } = useThree();
   const reduced = useReducedMotion();
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
   const portrait = useThree((s) => s.size.height > s.size.width);
   const [orbiting, setOrbiting] = useState<string | null>(null);
-  const inspect = snap.inspect;
   const key = inspect ? `${inspect.id}:${inspect.mode}` : null;
   // a new inspection (or none) always starts with the flight, not with the controls
   const [lastKey, setLastKey] = useState(key);
@@ -233,11 +233,10 @@ export function InspectRig({ nav }: { nav: Nav }) {
 /** The ring on the floor where a click would take you. */
 export function Reticle({ nav }: { nav: Nav }) {
   const ring = useRef<THREE.Group>(null);
-  const snap = useNav(nav);
   useFrame((state) => {
     const m = ring.current;
     if (!m) return;
-    const show = nav.reticle.visible && !snap.inspect;
+    const show = nav.reticle.visible && !nav.get().inspect;
     m.visible = show;
     if (!show) return;
     m.position.set(nav.reticle.point.x, 0.02, nav.reticle.point.z);

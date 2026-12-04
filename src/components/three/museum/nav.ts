@@ -151,6 +151,16 @@ export function useNav(nav: Nav): NavSnapshot {
   return useSyncExternalStore(nav.subscribe, nav.get, nav.get);
 }
 
+/**
+ * One value from the snapshot: the component re-renders only when that value changes (a primitive, or
+ * an object kept by reference like `inspect`). The 3D scene uses this, so hovering an exhibit or
+ * crossing into a room re-renders the one bay concerned, not the whole museum.
+ */
+export function useNavSelect<T>(nav: Nav, select: (s: NavSnapshot) => T): T {
+  const get = () => select(nav.get());
+  return useSyncExternalStore(nav.subscribe, get, get);
+}
+
 /** Shortest signed angle from a to b. */
 export function angleDelta(a: number, b: number) {
   let d = (b - a) % (Math.PI * 2);

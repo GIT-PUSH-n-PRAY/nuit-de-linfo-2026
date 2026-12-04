@@ -2,7 +2,8 @@
 // on the lintel), a coffered dome open to the sky through an oculus, a polished marble floor whose
 // coloured lines lead to each doorway, and the museum's bust on its plinth in the middle.
 import { useEffect, useMemo } from "react";
-import { MeshReflectorMaterial, Text } from "@react-three/drei";
+import { Text } from "@react-three/drei";
+import { GatedReflector } from "../../../three/GatedReflector";
 import * as THREE from "three";
 import { FONTS } from "../../../design/fonts";
 import { ROTUNDA, THEMES } from "../../../design/themes";
@@ -183,7 +184,7 @@ function Floor({ onFloor }: { onFloor: FloorHandlers }) {
   return (
     <group>
       <mesh geometry={geo} rotation={[-Math.PI / 2, 0, 0]} {...onFloor}>
-        <MeshReflectorMaterial
+        <GatedReflector
           map={t.map}
           normalMap={t.normalMap}
           roughnessMap={t.roughnessMap}

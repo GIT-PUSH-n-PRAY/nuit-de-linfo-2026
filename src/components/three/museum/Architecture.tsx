@@ -2,7 +2,8 @@
 // columns, baseboards and skylights; walls close both ends so the floor never ends in the void;
 // a gateway marks 2026 between the archives and the observatory.
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { MeshReflectorMaterial, Text } from "@react-three/drei";
+import { Text } from "@react-three/drei";
+import { GatedReflector } from "../../../three/GatedReflector";
 import * as THREE from "three";
 import { DISPLAY_FONT } from "../../../three/memoryMaterial";
 import { getHaloTexture } from "../../../three/halo";
@@ -91,7 +92,7 @@ function WingSegment({ segment, layout, accent }: { segment: Segment; layout: Mu
     <group>
       {/* floor: real parquet / terrazzo maps, with soft reflections */}
       <mesh geometry={geo.floor} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, mid]}>
-        <MeshReflectorMaterial
+        <GatedReflector
           map={m.floor.map}
           normalMap={m.floor.normalMap}
           roughnessMap={m.floor.roughnessMap}
