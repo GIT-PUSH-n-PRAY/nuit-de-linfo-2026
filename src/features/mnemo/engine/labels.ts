@@ -12,6 +12,8 @@ const R_LABEL = 392
 const R_CONE = 312
 const R_HUB = 96
 const TAU = Math.PI * 2
+/** the engraved years: as large as a pocket allows (four figures along its 128 units), so they read from the chair */
+export const LABEL_FONT = '500 34px "IBM Plex Mono"'
 const STEP = TAU / POCKETS
 
 export function drawDisc(canvas: HTMLCanvasElement, t: WheelTheme): void {
@@ -37,7 +39,7 @@ export function drawDisc(canvas: HTMLCanvasElement, t: WheelTheme): void {
   })
 
   // Engraved years.
-  ctx.font = '500 21px "IBM Plex Mono", ui-monospace, monospace'
+  ctx.font = `${LABEL_FONT}, ui-monospace, monospace`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   YEARS.forEach((year, i) => {
