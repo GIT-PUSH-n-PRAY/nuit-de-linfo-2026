@@ -9,6 +9,8 @@ import { Billboard, Text, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { FONTS } from "../../../design/fonts";
 import { THEMES, type EraTokens } from "../../../design/themes";
+import { Prepared } from "./Prepared";
+import { withoutTransmission } from "./quality";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import { getRoom } from "../../../lib/rooms";
 import type { Exhibit } from "../../../lib/types";
@@ -98,6 +100,7 @@ export function HeroModel({ url, exhibit, inspecting, accent, events }: ModelPro
   const reduced = useReducedMotion();
   const { object, scale, offset, size } = useMemo(() => {
     const object = scene.clone(true);
+    withoutTransmission(object);
     const box = new THREE.Box3().setFromObject(object);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
@@ -112,7 +115,9 @@ export function HeroModel({ url, exhibit, inspecting, accent, events }: ModelPro
   return (
     <group ref={spin} {...events}>
       <group position={offset} scale={scale}>
-        <primitive object={object} />
+        <Prepared>
+          <primitive object={object} />
+        </Prepared>
       </group>
       {inspecting &&
         (exhibit.hotspots ?? []).map((h, i) => (
@@ -375,22 +380,24 @@ export function Bay({ bay, faded, active, inspecting, onHover, onSelect }: BayPr
   const modelEvents = useEvents(id, "model", onHover, onSelect);
   return (
     <group matrixAutoUpdate={false} matrix={bay.matrix}>
-      {t.feature && (
-        <Suspense fallback={null}>
-          <FeaturePanel finish={t.feature} />
-        </Suspense>
-      )}
-      <group position={[ART_X, ART_Y, t.feature ? 0.07 : 0.02]}>
-        <Picture bay={bay} faded={faded} active={active} t={t} events={imageEvents} />
-      </group>
-      <WallYear year={bay.exhibit.year} t={t} archives={bay.era === "archives"} />
-      <group position={[LABEL_X, LABEL_Y, 0.09]}>
-        <WallLabel exhibit={bay.exhibit} t={t} />
-      </group>
-      <group position={[ART_X, 0, VITRINE_Z]} userData={{ casts: true }}>
-        <Vitrine bay={bay} t={t} active={active} inspecting={inspecting === "model"} events={modelEvents} />
-      </group>
-      <BayLight bay={bay} t={t} active={active} />
+      <Prepared>
+        {t.feature && (
+          <Suspense fallback={null}>
+            <FeaturePanel finish={t.feature} />
+          </Suspense>
+        )}
+        <group position={[ART_X, ART_Y, t.feature ? 0.07 : 0.02]}>
+          <Picture bay={bay} faded={faded} active={active} t={t} events={imageEvents} />
+        </group>
+        <WallYear year={bay.exhibit.year} t={t} archives={bay.era === "archives"} />
+        <group position={[LABEL_X, LABEL_Y, 0.09]}>
+          <WallLabel exhibit={bay.exhibit} t={t} />
+        </group>
+        <group position={[ART_X, 0, VITRINE_Z]} userData={{ casts: true }}>
+          <Vitrine bay={bay} t={t} active={active} inspecting={inspecting === "model"} events={modelEvents} />
+        </group>
+        <BayLight bay={bay} t={t} active={active} />
+      </Prepared>
     </group>
   );
 }
