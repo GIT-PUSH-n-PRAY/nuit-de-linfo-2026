@@ -5,7 +5,7 @@ import { DETAIL_LAYER, detailCounts, flagDetail, resetDetails, TEXT_RANGE, updat
 afterEach(resetDetails);
 
 const fakeText = (fontSize: number, z: number) => {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({ transparent: true })) as THREE.Mesh & { text: string; fontSize: number };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({ transparent: true })) as unknown as THREE.Mesh & { text: string; fontSize: number };
   m.text = "1999";
   m.fontSize = fontSize;
   m.position.z = z;

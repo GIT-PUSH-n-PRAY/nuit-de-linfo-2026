@@ -38,3 +38,26 @@ export function withoutTransmission(root: THREE.Object3D) {
     m.depthWrite = false;
   });
 }
+
+/** the material version each material was last compiled at (Warmup, Prepared) */
+const compiledAt = new WeakMap<THREE.Material, number>();
+
+/** Notes the materials under `root` as compiled at their current version. */
+export function markCompiled(root: THREE.Object3D) {
+  root.traverse((o) => {
+    const m = (o as THREE.Mesh).material;
+    if (!m) return;
+    for (const x of Array.isArray(m) ? m : [m]) compiledAt.set(x, x.version);
+  });
+}
+
+/**
+ * Whether a material still needs compiling: never compiled here at this version, and the renderer
+ * has no program for it, or one older than its last change (needsUpdate). three only notes the
+ * version when it draws, so without `compiledAt` a material compiled ahead would look stale forever.
+ */
+export function needsCompile(gl: THREE.WebGLRenderer, m: THREE.Material) {
+  if (compiledAt.get(m) === m.version) return false;
+  const p = gl.properties.get(m) as { currentProgram?: unknown; __version?: number };
+  return !p.currentProgram || (p.__version !== undefined && p.__version !== m.version);
+}
