@@ -20,6 +20,7 @@ import { frugalRenderer } from "../../../three/renderer";
 import { StaticBatch } from "../../../three/StaticBatch";
 import { shownMeshes } from "../../../three/batching";
 import { Rotunda as RotundaImpl } from "./Rotunda";
+import { criticalPending } from "./pending";
 
 const Rotunda = memo(RotundaImpl);
 import { Wing, type FloorHandlers } from "./Wing";
@@ -287,8 +288,8 @@ function Warmup() {
 
 /** the rotunda must look the same for this long (models in, rooms compiled) before it is shown */
 const READY_STILL_S = 1.2;
-/** shown anyway after this long: a slow device sees the rest arrive rather than a loading screen */
-const READY_MAX_S = 15;
+/** shown anyway after this long (a file that never arrives), never earlier: no half-built room */
+const READY_MAX_S = 45;
 
 /**
  * Tells the page how loading goes, and when the rotunda is ready to be seen: its drawn meshes
@@ -310,7 +311,7 @@ function LoadSignal({ onLoad }: { onLoad: NonNullable<GallerySceneProps["onLoad"
     s.rotunda ??= scene.getObjectByName("batch:rotunda") ?? null;
     const n = s.rotunda ? shownMeshes(s.rotunda) : 0;
     // the rotunda only: the wings keep loading behind their doorways, revealed once compiled
-    s.still = n === s.count && n > 0 ? s.still + dt : 0;
+    s.still = n === s.count && n > 0 && criticalPending() === 0 ? s.still + dt : 0;
     s.count = n;
     const ready = s.still >= READY_STILL_S || state.clock.elapsedTime > READY_MAX_S;
     if (ready) s.done = true;

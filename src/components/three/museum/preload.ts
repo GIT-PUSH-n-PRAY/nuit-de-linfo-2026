@@ -46,14 +46,24 @@ export function preloadMuseum() {
   // the 3D text fonts and their glyphs, before any label is built: otherwise every label of the
   // museum got its glyphs in the same frame, the moment the font arrived
   for (const font of Object.values(FONTS)) preloadFont({ font, characters: GLYPHS }, () => {});
-  const first = [...[...finishes([THEMES, ROTUNDA]).values()].map(loadFinish), ...exhibits.map((e) => loadTexture(e.image))];
-  // ...then the 3D models, which are most of the bytes: they no longer hold back the rooms
+  // the rotunda first (the room the visit opens in, behind the loading screen): its walls, floor
+  // and dome, then its bust and vases; only then the five wings, whose bytes would otherwise share
+  // the connection with it (on a phone network the rotunda waited ~15 s for them)
+  const rotunda = [...finishes([ROTUNDA]).values()];
+  const rest = [...finishes([THEMES]).values()].filter((f) => !rotunda.some((r) => r.map === f.map));
+  const opening = Promise.allSettled(rotunda.map(loadFinish)).then(() => {
+    useGLTF.preload(DECOR.bust);
+    useGLTF.preload(DECOR.vase);
+  });
+  // ...then what every wing shows, then the 3D models, most of the bytes
   const models = new Set<string>([
     ...Object.values(DECOR),
     ...exhibits.flatMap((e) => (e.model3d ? [e.model3d] : [])),
     ...Object.values(PROPS).flatMap((list) => list.map((p) => p.model)),
   ]);
-  void Promise.allSettled(first).then(() => {
-    for (const url of models) useGLTF.preload(url);
-  });
+  void opening
+    .then(() => Promise.allSettled([...rest.map(loadFinish), ...exhibits.map((e) => loadTexture(e.image))]))
+    .then(() => {
+      for (const url of models) useGLTF.preload(url);
+    });
 }
