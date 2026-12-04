@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createNav } from "../components/three/museum/nav";
 import { exhibits } from "../lib/exhibits";
 import { rooms } from "../lib/rooms";
-import { GUIDE_STATION, isWalkable, MNEMO_STATION, museumPlan, ROTUNDA_POSE, ROTUNDA_R, SPAWN, stationAt, walkTowards, wingAngle, zoneAt } from "./museumPlan";
+import { COFFEE_STATION, GUIDE_STATION, isWalkable, MNEMO_STATION, museumPlan, ROTUNDA_POSE, ROTUNDA_R, SPAWN, stationAt, walkTowards, wingAngle, zoneAt } from "./museumPlan";
 
 const plan = museumPlan(
   rooms.map((r) => r.id),
@@ -78,5 +78,32 @@ describe("the guided tour's kiosk in the rotunda", () => {
     nav.approach(G.id);
     expect(nav.get().focus).toBe(G.id);
     expect(nav.path.at(-1)).toEqual({ x: G.view.x, z: G.view.z });
+  });
+});
+
+describe("the Litha coffee counter in the rotunda", () => {
+  const C = COFFEE_STATION;
+  it("stands in the rotunda, clear of MNÉMO's table, and is part of the plan", () => {
+    expect(plan.stations).toContain(C);
+    expect(zoneAt(plan, C.x, C.z)).toEqual({ kind: "rotunda" });
+    expect(Math.hypot(C.x, C.z) + C.r).toBeLessThan(ROTUNDA_R + 0.5);
+    expect(Math.hypot(C.x - S.x, C.z - S.z)).toBeGreaterThan(C.r + S.r + 2);
+    // on the visitor's left as they come in, across the doorway from MNÉMO's table, clear of the guide
+    expect(C.x).toBeLessThan(-5);
+    expect(Math.hypot(C.x - GUIDE_STATION.x, C.z - GUIDE_STATION.z)).toBeGreaterThan(4);
+  });
+
+  it("cannot be walked through, leaves its viewpoint free, and is approached facing it", () => {
+    expect(isWalkable(plan, C.x, C.z)).toBe(false);
+    expect(isWalkable(plan, C.view.x, C.view.z)).toBe(true);
+    const nav = createNav(plan);
+    nav.approach(C.id);
+    expect(nav.get().focus).toBe(C.id);
+    expect(nav.path.at(-1)).toEqual({ x: C.view.x, z: C.view.z });
+    // facing the counter: the camera's forward points from the viewpoint to it
+    const yaw = nav.arrival?.yaw ?? 0;
+    const f = { x: -Math.sin(yaw), z: -Math.cos(yaw) };
+    const d = Math.hypot(C.x - C.view.x, C.z - C.view.z);
+    expect(f.x * (C.x - C.view.x) + f.z * (C.z - C.view.z)).toBeCloseTo(d, 5);
   });
 });
