@@ -2,6 +2,8 @@
 
 **Nuit de l'Info 2026, 20ᵉ édition.**
 
+🌐 **Application en ligne (Hall 3D) :** [https://musee-du-futur.vercel.app/hall-3d](https://musee-du-futur.vercel.app/hall-3d) · [Accueil](https://musee-du-futur.vercel.app/) · [La Frise](https://musee-du-futur.vercel.app/frise) · [Data Detective (BGH)](https://musee-du-futur.vercel.app/data-detective) · [Casino MNÉMO (CGI)](https://musee-du-futur.vercel.app/casino)
+
 > J'ai tapé n'importe quoi dans le prompt d'une obscure IA, et je me suis retrouvée en 2046.
 > Je suis revenue avec quinze souvenirs. Ils commencent déjà à s'effacer.
 
@@ -99,6 +101,10 @@ A Claude skill that finds and fixes code that wastes CPU, memory, I/O or network
 - Audit of this museum and of four open-source projects (nopCommerce, eShopOnWeb, jellyfin-web, react-three-next), with measured gains and the token cost of each audit: [`GREENSKILL_REPORT.md`](GREENSKILL_REPORT.md). nopCommerce export bench: `dotnet run -c Release --project examples/opensource/NopExportBench`.
 - Demo code (property management, before/after, same output): [`examples/`](examples/). Benches: `node examples/js/bench-balances.mjs`, `python examples/python/bench_quittances.py`, `dotnet run -c Release --project examples/csharp/LoyerCalculator`.
 - After changing the skill: `python scripts/greenskill-zip.py` (the test `tests/greenskill-scan.test.ts` checks the zip is current).
+
+### Défi BGH Experts & Conseils: Data Detective (`/data-detective`)
+
+Audits the **« Dans la même veine »** recommendation ranking displayed on every exhibit page (flagship case: [`/expo/crispr-2012#data-detective`](https://musee-du-futur.vercel.app/expo/crispr-2012#data-detective)). Visitors inspect the exact scoring rule and raw JSON fields, replay duplicate / missing / inconsistent / AI-generated anomalies, compare initial vs. corrected rankings side-by-side, consult the **Groq tool-calling Agent Inspecteur BGH** (`/api/bgh-agent`), and record an auditable decision (*accept correction* or *flag to verify*) with a persistent motif and downloadable audit memo. See [`BGH_DATA_DETECTIVE.md`](BGH_DATA_DETECTIVE.md).
 
 ## Stack
 

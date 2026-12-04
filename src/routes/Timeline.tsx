@@ -43,7 +43,8 @@ function SpaceTimeline() {
 
   const travel = useCallback((y: number) => {
     target.current = clampYear(y);
-    setTargetYear(Math.round(target.current));
+    const rounded = Math.round(target.current);
+    setTargetYear((prev) => (prev === rounded ? prev : rounded));
   }, []);
 
   /** free travel (wheel, drag, slider, decade): the camera looks down the corridor again */
@@ -101,7 +102,9 @@ function SpaceTimeline() {
     const onWheel = (e: WheelEvent) => {
       if ((e.target as Element).closest("[data-hud]")) return;
       e.preventDefault();
-      roam(target.current + (e.deltaY + e.deltaX) * 0.01);
+      const raw = e.deltaY + e.deltaX;
+      const px = e.deltaMode === 1 ? raw * 32 : e.deltaMode === 2 ? raw * 240 : raw;
+      roam(target.current + px * 0.01);
     };
     let lastY: number | null = null;
     const onDown = (e: PointerEvent) => {
@@ -228,7 +231,11 @@ function SpaceTimeline() {
                 {stops.map((s, i) => {
                   const lit = isVisited(s.exhibit.id);
                   return (
-                    <li key={s.exhibit.id} className="absolute top-0 -translate-x-1/2" style={{ left: `${pct(Math.min(LAST_YEAR, s.at))}%` }}>
+                    <li
+                      key={s.exhibit.id}
+                      className={`absolute top-0 -translate-x-1/2 ${i === activeIndex ? "z-20" : "hover:z-20"}`}
+                      style={{ left: `${pct(Math.min(LAST_YEAR, s.at))}%` }}
+                    >
                       <button
                         ref={(el) => {
                           dots.current[i] = el;
