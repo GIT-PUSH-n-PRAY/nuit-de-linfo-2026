@@ -22,7 +22,13 @@ vi.mock("@react-three/drei", async () => {
     },
     { preload: () => {} },
   );
-  return { useGLTF, Text: () => null };
+  const { useEffect } = await import("react");
+  // troika lays a text out, then calls onSync with the mesh: here, as soon as it is mounted
+  function Text({ children, onSync }: { children?: unknown; onSync?: (mesh: { text: string }) => void }) {
+    useEffect(() => onSync?.({ text: String(children) }), [children, onSync]);
+    return null;
+  }
+  return { useGLTF, Text, Billboard: ({ children }: { children?: unknown }) => <group>{children as never}</group> };
 });
 
 const PLAN = museumPlan(
@@ -149,6 +155,29 @@ describe("MNÉMO's roulette table", () => {
     const landed = link.controller.rotation;
     await frames(10);
     expect(link.controller.rotation).toBe(landed); // no idle turn on a landed ball
+  });
+
+  it("raises a plaque with the landed year for the visitor at the table, hidden otherwise", async () => {
+    const { root, link, nav } = await renderTable();
+    const frame = root.findAll((n) => (n.instance as THREE.Mesh).geometry instanceof THREE.PlaneGeometry)[0]!;
+    const plaque = frame.parent!.parent!.instance as THREE.Group;
+    act(() => nav.set({ focus: ID }));
+    await frames(3);
+    expect(plaque.visible).toBe(false); // nothing landed yet
+
+    const spin = link.controller.spin()!;
+    act(() => link.controller.skip());
+    await act(async () => void (await spin));
+    now = 10_000;
+    await frames(1);
+    expect(plaque.visible).toBe(true);
+    now = 11_000;
+    await frames(1);
+    expect(plaque.scale.x).toBeCloseTo(1);
+
+    act(() => nav.set({ focus: null }));
+    await frames(1);
+    expect(plaque.visible).toBe(false); // walked away: the wheel keeps its pocket lit, the plaque goes
   });
 
   it("lands at once when the tab is hidden (animation frames stop there)", async () => {

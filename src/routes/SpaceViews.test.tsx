@@ -234,10 +234,10 @@ describe("chrono corridor", () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* Museum galleries (/hall-3d, /salle/:roomId)                        */
+/* Museum galleries (/, /salle/:roomId)                               */
 /* ------------------------------------------------------------------ */
 
-async function openGallery(url = "/hall-3d") {
+async function openGallery(url = "/") {
   const view = renderRoute(url);
   const museum = await screen.findByTestId("museum-3d", {}, { timeout: 10_000 });
   await settle();

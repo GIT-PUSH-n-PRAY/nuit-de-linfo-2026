@@ -54,6 +54,17 @@ describe.skipIf(!python)("GreenSkill scanner", () => {
     }
   });
 
+  it("ends a one-line frame callback at the end of its line (code without semicolons)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "gs-asi-"));
+    try {
+      const src = ["const Spin = forwardRef((props, ref) => {", "  useFrame((_, d) => (ref.current.rotation.y += d))", "  return <mesh {...props} />", "})", ""];
+      writeFileSync(join(dir, "Spin.jsx"), src.join("\n"));
+      expect(scan(dir).findings).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("stays frugal: the whole museum in a few seconds at most", () => {
     expect(scan("src").duration_ms).toBeLessThan(5000);
   });
