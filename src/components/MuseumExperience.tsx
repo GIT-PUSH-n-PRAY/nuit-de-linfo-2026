@@ -35,6 +35,7 @@ const MNEMO = MNEMO_STATION.id;
 const GuideLayer = lazy(() => import("../features/guide/GuideLayer"));
 const GuideHud = lazy(() => import("../features/guide/GuideHud").then((m) => ({ default: m.GuideHud })));
 const GUIDE = GUIDE_STATION.id;
+const NOVA_HINT_KEY = "musee-futur:nova-hint";
 
 const PLAN = museumPlan(
   rooms.map((r) => r.id),
@@ -442,6 +443,22 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
     if (guide.get().status === "running") guide.pause();
   }, [guide]);
   // called in the click or key press itself: the browser then lets Nova's voice play
+  // "Nova vous attend": suggested in the rotunda until the visitor starts a tour or closes it
+  const [novaHint, setNovaHint] = useState(() => {
+    try {
+      return localStorage.getItem(NOVA_HINT_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  });
+  const dismissNovaHint = useCallback(() => {
+    setNovaHint(false);
+    try {
+      localStorage.setItem(NOVA_HINT_KEY, "1");
+    } catch {
+      // private mode: shown again next visit
+    }
+  }, []);
   const startTour = useCallback(() => {
     const g = guide.get();
     if (g.status === "paused") {
@@ -452,8 +469,9 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
     primeVoice(STOPS[0]?.id ?? "welcome", g.voice);
     nav.keys.clear();
     nav.set({ focus: null, inspect: null, hover: null });
+    dismissNovaHint();
     guide.start();
-  }, [guide, nav]);
+  }, [guide, nav, dismissNovaHint]);
   // ?probe (and development): the tour's store on window.__guide, to drive and measure it
   useEffect(() => {
     if (!import.meta.env.DEV && !window.location.search.includes("probe")) return;
@@ -735,6 +753,25 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
           </div>
         )}
       </div>
+
+      {novaHint && !guideOn && snap.zone.kind === "rotunda" && !snap.focus && !snap.inspect && (
+        <div data-hud className="pointer-events-none absolute inset-x-3 bottom-[9.5rem] flex justify-center sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-24 sm:-translate-x-1/2">
+          <div role="note" aria-label="Visite guidée" className="glass pointer-events-auto flex items-center gap-3 rounded-2xl py-1.5 pl-4 pr-1.5 text-sm sm:rounded-full">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-sky-300 motion-safe:animate-pulse" />
+            <span>
+              <strong className="font-semibold">Nova</strong>, le robot guide, vous attend près de son pupitre.
+            </span>
+            <button type="button" className="btn-primary h-8 shrink-0 px-3 text-sm" onClick={startTour}>
+              Suivre Nova
+            </button>
+            <button type="button" aria-label="Masquer la suggestion" className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-ink/10 hover:text-ink" onClick={dismissNovaHint}>
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                <path d="M2 2l8 8M10 2l-8 8" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
 
       {guideOn && (
         <Suspense fallback={null}>
