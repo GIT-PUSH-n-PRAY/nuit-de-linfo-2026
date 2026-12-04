@@ -71,10 +71,22 @@ describe.skipIf(!python)("GreenSkill scanner", () => {
 });
 
 describe.skipIf(!python)("GreenSkill download", () => {
-  it("public/greenskill-analyser.zip is the current skill (run python scripts/greenskill-zip.py)", () => {
+  it("public/greenskill-analyser.zip is OS-independent and matches the current skill", () => {
     const before = readFileSync("public/greenskill-analyser.zip");
-    const r = spawnSync(python!, ["scripts/greenskill-zip.py"], { encoding: "utf8" });
+    const r = spawnSync(python!, ["scripts/greenskill-zip.py", "--check"], { encoding: "utf8" });
     expect(r.status, r.stderr).toBe(0);
     expect(readFileSync("public/greenskill-analyser.zip").equals(before)).toBe(true);
+  });
+
+  it("rejects a stale or corrupted skill archive in --check mode", () => {
+    const dir = mkdtempSync(join(tmpdir(), "gs-zip-"));
+    try {
+      const bad = join(dir, "stale.zip");
+      writeFileSync(bad, "not-a-valid-zip");
+      const r = spawnSync(python!, ["scripts/greenskill-zip.py", "--check", bad], { encoding: "utf8" });
+      expect(r.status).not.toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
