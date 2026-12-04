@@ -6,6 +6,7 @@
 //   rooms     1–5, 0 rotunda   room buttons     the coloured lines on the rotunda floor
 //   exhibits  Enter inspects   the list         click: walk up to it, click again: inspect
 //   back      Échap            "Revenir"
+//   tour      the kiosk in the rotunda ("Voulez-vous un guide ?"), or the list; Échap leaves it
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "react-router";
 import { THEMES, themeStyle } from "../design/themes";
@@ -15,9 +16,12 @@ import { useVisited } from "../hooks/useVisited";
 import { exhibits } from "../lib/exhibits";
 import { getRoom, rooms } from "../lib/rooms";
 import type { Exhibit, RoomId } from "../lib/types";
-import { MNEMO_STATION, museumPlan, SPAWN, wingEntrance, type Zone } from "../three/museumPlan";
+import { GUIDE_STATION, MNEMO_STATION, museumPlan, SPAWN, wingEntrance, type Zone } from "../three/museumPlan";
 import { createTableLink } from "../features/mnemo/museum/tableLink";
 import { createNav, useNav, type InspectMode, type Nav } from "./three/museum/nav";
+import { createGuide, isGuiding, useGuideSelect, type Guide } from "../features/guide/store";
+import { buildStops } from "../features/guide/tour";
+import { primeVoice } from "../features/guide/player";
 import { RealBadge } from "./RealBadge";
 import { View2DButton } from "./View2DButton";
 
@@ -26,11 +30,17 @@ const GalleryScene = lazy(() => import("./three/museum/GalleryScene"));
 const MnemoStation = lazy(() => import("../features/mnemo/museum/RouletteTable"));
 const MnemoPanel = lazy(() => import("../features/mnemo/museum/MnemoPanel"));
 const MNEMO = MNEMO_STATION.id;
+/* The guided tour: its kiosk and Nova in the canvas, its bar and subtitles over it. Nova and the
+   commentary are only downloaded when a visitor starts the tour. */
+const GuideLayer = lazy(() => import("../features/guide/GuideLayer"));
+const GuideHud = lazy(() => import("../features/guide/GuideHud").then((m) => ({ default: m.GuideHud })));
+const GUIDE = GUIDE_STATION.id;
 
 const PLAN = museumPlan(
   rooms.map((r) => r.id),
   exhibits,
 );
+const STOPS = buildStops(PLAN);
 
 const KEYS: Record<string, string> = {
   ArrowUp: "forward",
@@ -105,7 +115,7 @@ const SHORTCUTS: [string, string][] = [
   ["1 à 5", "aller dans une salle"],
   ["0 ou Origine", "revenir à la rotonde"],
   ["Entrée", "inspecter l'œuvre devant vous"],
-  ["Échap", "revenir en arrière"],
+  ["Échap", "revenir en arrière, quitter la visite guidée"],
   ["En inspection : ← → ↑ ↓, + −", "tourner l'objet, zoomer"],
   ["Souris", "cliquer le sol pour y aller, glisser pour regarder, molette pour avancer"],
   ["?", "afficher cette aide"],
@@ -290,7 +300,7 @@ function MuseumLoading({ percent, ready, reduced }: { percent: number; ready: bo
   );
 }
 
-function Drawer({ nav, open, onToggle, isVisited }: { nav: Nav; open: boolean; onToggle: () => void; isVisited: (id: string) => boolean }) {
+function Drawer({ nav, open, onToggle, isVisited, onGuide }: { nav: Nav; open: boolean; onToggle: () => void; isVisited: (id: string) => boolean; onGuide: () => void }) {
   const snap = useNav(nav);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const order = PLAN.bays;
@@ -301,7 +311,7 @@ function Drawer({ nav, open, onToggle, isVisited }: { nav: Nav; open: boolean; o
     if (!delta) return;
     e.preventDefault();
     e.stopPropagation();
-    const total = order.length + 1; // MNÉMO's table, then the exhibits
+    const total = order.length + 2; // MNÉMO's table, the guided tour, then the exhibits
     buttons.current[(i + delta + total) % total]?.focus();
   };
   return (
@@ -332,6 +342,20 @@ function Drawer({ nav, open, onToggle, isVisited }: { nav: Nav; open: boolean; o
                 <span className="block font-mono text-xs text-muted">MNÉMO, le croupier du temps · jouer</span>
               </span>
             </button>
+            <button
+              ref={(el) => {
+                buttons.current[1] = el;
+              }}
+              type="button"
+              onClick={onGuide}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-ink/5"
+            >
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-sky-300" />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{GUIDE_STATION.title}</span>
+                <span className="block font-mono text-xs text-muted">Nova, le robot guide · commencer</span>
+              </span>
+            </button>
           </li>
           {order.map((b, i) => {
             const e = b.exhibit;
@@ -350,7 +374,7 @@ function Drawer({ nav, open, onToggle, isVisited }: { nav: Nav; open: boolean; o
                 {eraHead && <p className="px-3 pb-1 pt-1 font-mono text-[0.7rem] text-muted">{b.era === "archives" ? "Archives" : "Souvenirs du futur"}</p>}
                 <button
                   ref={(el) => {
-                    buttons.current[i + 1] = el;
+                    buttons.current[i + 2] = el;
                   }}
                   type="button"
                   onClick={() => (snap.focus === e.id ? nav.inspect(e.id, defaultMode(e)) : nav.approach(e.id))}
@@ -405,6 +429,31 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
   // the link reads the ref later, when a spin starts (never during render)
   // eslint-disable-next-line react-hooks/refs
   const [mnemo] = useState(() => createTableLink(() => reducedRef.current));
+  const [guide] = useState<Guide>(() => createGuide(STOPS.length));
+  const guiding = useGuideSelect(guide, isGuiding);
+  const guideOn = useGuideSelect(guide, (s) => s.status !== "off");
+  /** the visitor takes the wheel: the tour waits for them (Reprendre) */
+  const holdTour = useCallback(() => {
+    if (guide.get().status === "running") guide.pause();
+  }, [guide]);
+  // called in the click or key press itself: the browser then lets Nova's voice play
+  const startTour = useCallback(() => {
+    const g = guide.get();
+    if (g.status === "paused") {
+      guide.resume();
+      return;
+    }
+    if (g.status === "running" || g.status === "loading") return;
+    primeVoice(STOPS[0]?.id ?? "welcome", g.voice);
+    nav.keys.clear();
+    nav.set({ focus: null, inspect: null, hover: null });
+    guide.start();
+  }, [guide, nav]);
+  // ?probe (and development): the tour's store on window.__guide, to drive and measure it
+  useEffect(() => {
+    if (!import.meta.env.DEV && !window.location.search.includes("probe")) return;
+    (window as unknown as { __guide?: Guide }).__guide = guide;
+  }, [guide]);
   const visit = useCallback((id: string) => nav.approach(id), [nav]);
   const leave = useCallback(() => nav.back(), [nav]);
   const snap = useNav(nav);
@@ -424,12 +473,17 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
 
   const onSelect = useCallback(
     (id: string, mode: InspectMode) => {
+      if (id === GUIDE) {
+        startTour();
+        return;
+      }
+      holdTour();
       const s = nav.get();
       if (s.inspect?.id === id) return;
       if (s.focus === id) nav.inspect(id, mode);
       else nav.approach(id);
     },
-    [nav],
+    [nav, startTour, holdTour],
   );
 
   // keyboard
@@ -443,6 +497,11 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
         e.preventDefault();
         return;
       }
+      if (e.key === "Escape" && isGuiding(guide.get())) {
+        guide.exit();
+        e.preventDefault();
+        return;
+      }
       if (e.key === "Escape") {
         if (s.inspect || s.focus) {
           nav.back();
@@ -453,6 +512,11 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
       if (s.inspect) return; // the inspect controls have the arrows and + −
       const inList = e.target instanceof Element && !!e.target.closest("[data-keys-local]");
       const onControl = e.target instanceof Element && !!e.target.closest("button, a");
+      if (e.key === "Enter" && !onControl && s.focus === GUIDE) {
+        startTour();
+        e.preventDefault();
+        return;
+      }
       if (e.key === "Enter" && !onControl && s.focus === MNEMO) {
         nav.inspect(MNEMO, "model");
         e.preventDefault();
@@ -464,6 +528,7 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
         e.preventDefault();
         return;
       }
+      if (/^Digit[0-5]$/.test(e.code) || e.key === "Home" || (KEYS[e.code] && !(inList && e.key.startsWith("Arrow")))) holdTour();
       if (/^Digit[1-5]$/.test(e.code)) {
         nav.goWing(Number(e.code.slice(5)) - 1);
         e.preventDefault();
@@ -492,7 +557,7 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
     };
-  }, [nav, help]);
+  }, [nav, help, guide, startTour, holdTour]);
 
   // pointer: drag to look around (grab the view), wheel to walk
   const onPointerDown = (e: ReactPointerEvent) => {
@@ -512,8 +577,10 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
     d.x = e.clientX;
     d.y = e.clientY;
   };
-  const onPointerUp = () => {
+  const onPointerUp = (e: ReactPointerEvent) => {
+    const d = drag.current;
     drag.current = null;
+    if (d && !d.moved && !(e.target as Element).closest("[data-hud], a, button")) holdTour();
   };
 
   // the same element while nothing it needs changes: the HUD re-renders on every hover and zone,
@@ -524,9 +591,10 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
     () => (
       <GalleryScene nav={nav} isVisited={isVisited} onSelect={onSelect} debug={debug} onLoad={onLoad}>
         <MnemoStation nav={nav} link={mnemo} onSelect={onSelect} />
+        <GuideLayer nav={nav} guide={guide} stops={STOPS} onSelect={onSelect} />
       </GalleryScene>
     ),
-    [nav, isVisited, onSelect, mnemo, onLoad],
+    [nav, isVisited, onSelect, mnemo, onLoad, guide],
   );
 
   const zone = zoneName(snap.zone);
@@ -534,6 +602,8 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
   const shown = shownId ? byId.get(shownId) : undefined;
   const hovered = snap.hover && !snap.inspect ? byId.get(snap.hover) : undefined;
   const atTable = shownId === MNEMO;
+  // while Nova leads the way, the tour's bar replaces the exhibit card and the pad
+  const led = useGuideSelect(guide, (g) => g.status === "loading" || g.status === "running");
   const playing = snap.inspect?.id === MNEMO;
   const wing = snap.zone.kind === "wing" ? PLAN.wings[snap.zone.wing] : undefined;
   const style = wing && snap.zone.kind === "wing" ? themeStyle(wing.room, snap.zone.era) : undefined;
@@ -545,9 +615,12 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={() => {
+        drag.current = null;
+      }}
       onWheel={(e) => {
         if (nav.get().inspect || (e.target as Element).closest("[data-hud]")) return;
+        holdTour();
         nav.step(Math.max(-1.5, Math.min(1.5, -e.deltaY * 0.012)));
       }}
     >
@@ -558,7 +631,7 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
       <div ref={debug} data-testid="museum-pose" hidden />
 
       {/* where am I: top left */}
-      <div data-hud hidden={playing} className="pointer-events-none absolute left-3 top-20 w-[min(24rem,calc(100vw-1.5rem))] sm:left-6 sm:top-24" style={style}>
+      <div data-hud hidden={playing || guiding} className="pointer-events-none absolute left-3 top-20 w-[min(24rem,calc(100vw-1.5rem))] sm:left-6 sm:top-24" style={style}>
         <div className="glass pointer-events-auto rounded-2xl p-4" data-era={snap.zone.kind === "wing" ? snap.zone.era : undefined}>
           <p className="hud-label">{snap.zone.kind === "rotunda" ? "Musée du Futur" : `Salle ${(wing?.index ?? 0) + 1} sur 5 · ${restored}/${wing?.bays.length} souvenirs restaurés`}</p>
           <h1 className="mt-1 text-3xl font-semibold leading-tight sm:text-4xl">{zone.title}</h1>
@@ -612,7 +685,7 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
       </div>
 
       {/* the exhibit: bottom left */}
-      {atTable && !playing && (
+      {atTable && !playing && !led && (
         <div data-hud className="pointer-events-none absolute inset-x-3 bottom-24 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[27rem]">
           <StationCard nav={nav} />
         </div>
@@ -626,7 +699,7 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
         </div>
       )}
 
-      {shown && (
+      {shown && !led && (
         <div data-hud className="pointer-events-none absolute inset-x-3 bottom-24 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[27rem]">
           <ExhibitPanel key={shown.id} nav={nav} exhibit={shown} inspecting={snap.inspect?.id === shown.id ? snap.inspect.mode : null} />
         </div>
@@ -634,16 +707,33 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
 
       {/* list, then pad: right column */}
       <div className="pointer-events-none absolute bottom-4 right-3 top-20 z-10 flex w-[min(20rem,calc(100vw-1.5rem))] flex-col items-end gap-3 sm:bottom-6 sm:right-6 sm:top-24">
-        <Drawer nav={nav} open={drawer} onToggle={() => setDrawer((d) => !d)} isVisited={isVisited} />
-        {!snap.inspect && (
+        <Drawer nav={nav} open={drawer} onToggle={() => setDrawer((d) => !d)} isVisited={isVisited}
+          onGuide={() => {
+            // the list would cover Nova on a phone
+            setDrawer(false);
+            startTour();
+          }}
+        />
+        {!snap.inspect && !led && (
           <div className="mt-auto">
             <Pad nav={nav} />
           </div>
         )}
       </div>
 
+      {guideOn && (
+        <Suspense fallback={null}>
+          <GuideHud guide={guide} stops={STOPS} />
+        </Suspense>
+      )}
+
       {/* what a click will do */}
       <div ref={tip} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-10" style={{ transition: reduced ? "none" : undefined }}>
+        {snap.hover === GUIDE && !snap.inspect && (
+          <span className="glass block whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold">
+            {guiding ? "Reprendre la visite" : "Commencer la visite guidée"} · <span lang="en">Start the guided tour</span>
+          </span>
+        )}
         {snap.hover === MNEMO && !snap.inspect && (
           <span className="glass block whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold">
             {snap.focus === MNEMO ? "Jouer" : "Approcher"} · MNÉMO, le croupier du temps
@@ -657,7 +747,7 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {playing ? `${MNEMO_STATION.title} : MNÉMO vous attend. Échap pour revenir.` : atTable && snap.focus === MNEMO ? `Devant : ${MNEMO_STATION.title}. Entrée pour jouer.` : snap.inspect && shown ? `Inspection : ${shown.title}. Échap pour revenir.` : snap.focus && shown ? `Devant : ${shown.title}, ${shown.year}. Entrée pour inspecter.` : `${zone.title}. ${zone.sub}`}
+        {guiding ? "Visite guidée en cours avec Nova, le robot guide. Échap pour quitter." : playing ? `${MNEMO_STATION.title} : MNÉMO vous attend. Échap pour revenir.` : atTable && snap.focus === MNEMO ? `Devant : ${MNEMO_STATION.title}. Entrée pour jouer.` : snap.inspect && shown ? `Inspection : ${shown.title}. Échap pour revenir.` : snap.focus && shown ? `Devant : ${shown.title}, ${shown.year}. Entrée pour inspecter.` : `${zone.title}. ${zone.sub}`}
       </p>
 
       <Help open={help} onClose={() => setHelp(false)} />

@@ -678,5 +678,25 @@
     "url": "https://polyhaven.com/a/vintage_oil_lamp",
     "file": "/models/decor/lampe_huile.glb",
     "usedFor": "MNÉMO, la Table du Temps (rotonde)"
+  },
+  {
+    "kind": "model",
+    "title": "RobotExpressive",
+    "author": "Tomás Laulhé (modifié par Don McCurdy)",
+    "source": "Exemples three.js",
+    "license": "CC0",
+    "url": "https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/RobotExpressive",
+    "file": "/models/guide/robot.glb",
+    "usedFor": "Nova, le robot de la visite guidée"
+  },
+  {
+    "kind": "audio",
+    "title": "Kokoro 82M (voix ff_siwis et af_heart)",
+    "author": "hexgrad",
+    "source": "Kokoro TTS, via kokoro-onnx",
+    "license": "Apache 2.0",
+    "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+    "file": "/audio/guide/*",
+    "usedFor": "La voix de Nova, en français et en anglais"
   }
 ]

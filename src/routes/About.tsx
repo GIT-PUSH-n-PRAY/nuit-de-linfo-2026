@@ -6,6 +6,7 @@ const KINDS = [
   { kind: "model", label: "Modèles 3D" },
   { kind: "texture", label: "Matériaux PBR" },
   { kind: "hdri", label: "Lumière (HDRI)" },
+  { kind: "audio", label: "Voix" },
 ] as const;
 
 // TODO(team): replace with your real names and roles
