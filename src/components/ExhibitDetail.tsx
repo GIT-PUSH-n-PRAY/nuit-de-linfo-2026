@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { Exhibit } from "../lib/types";
 import { getRoom, rooms } from "../lib/rooms";
-import { relatedExhibits } from "../lib/exhibits";
 import { useVisited } from "../hooks/useVisited";
 import { DefiExhibitSlot } from "../defis";
+import { RelatedTrustBadge } from "../features/bgh/components/DataDetectivePanel";
+import { useAuditedRecommendations } from "../features/bgh/decisionStore";
 import { AudioGuide } from "./AudioGuide";
 import { ExhibitCard3D } from "./ExhibitCard3D";
 import { ExhibitInspector3D } from "./ExhibitInspector3D";
@@ -27,6 +28,7 @@ export function ExhibitDetail({ exhibit, context, showRelated = true, audioFirst
   const [wasFaded] = useState(() => !isVisited(exhibit.id));
   const room = getRoom(exhibit.room);
   const roomIndex = room ? rooms.indexOf(room) : -1;
+  const { items: relatedItems, displayedCandidates } = useAuditedRecommendations(exhibit);
 
   useEffect(() => {
     markVisited(exhibit.id);
@@ -104,10 +106,17 @@ export function ExhibitDetail({ exhibit, context, showRelated = true, audioFirst
 
       {showRelated && (
         <section aria-labelledby="voir-aussi" className="mx-auto max-w-7xl pb-10">
-          <h2 id="voir-aussi" className="text-3xl font-bold">Dans la même veine</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="voir-aussi" className="text-3xl font-bold">Dans la même veine</h2>
+            <RelatedTrustBadge exhibit={exhibit} />
+          </div>
           <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {relatedExhibits(exhibit).map((e) => (
-              <li key={e.id}>
+            {relatedItems.map((e, index) => (
+              <li key={e.id} className="space-y-2">
+                <div className="flex items-center justify-between px-1 font-mono text-xs text-muted">
+                  <span>Rang #{index + 1}</span>
+                  <span>{displayedCandidates[index]?.score.toFixed(2).replace(".", ",")} pts</span>
+                </div>
                 <ExhibitCard3D exhibit={e} headingLevel={3} />
               </li>
             ))}
