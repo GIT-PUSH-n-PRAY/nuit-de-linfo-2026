@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 2666 nodes · 6875 edges · 152 communities (123 shown, 29 thin omitted)
+- 2743 nodes · 7009 edges · 154 communities (123 shown, 31 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 94 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f3bd7666`
+- Built from commit: `aeefcdd6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -96,6 +96,7 @@
 - Community 80
 - Community 81
 - Community 82
+- Community 83
 - Community 84
 - Community 85
 - Community 86
@@ -159,299 +160,301 @@
 - Community 145
 - Community 146
 - Community 147
+- Community 148
+- Community 149
 
 ## God Nodes (most connected - your core abstractions)
 1. `l()` - 116 edges
-2. `react` - 87 edges
+2. `react` - 89 edges
 3. `D()` - 85 edges
 4. `list()` - 78 edges
 5. `check()` - 60 edges
 6. `create()` - 59 edges
 7. `retrieve()` - 58 edges
-8. `vitest` - 53 edges
-9. `delete()` - 43 edges
-10. `react-router` - 42 edges
+8. `vitest` - 55 edges
+9. `three` - 49 edges
+10. `delete()` - 43 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `rm()` --indirect_call--> `at()`  [INFERRED]
-  api/mnemo.js → src/features/mnemo/core/at.ts
 - `arc()` --indirect_call--> `R()`  [INFERRED]
   src/components/three/museum/Rotunda.tsx → api/mnemo.js
+- `configurePreviewServer()` --calls--> `createViteBghMiddleware()`  [EXTRACTED]
+  vite.config.ts → server/bghAgent.mjs
+- `configureServer()` --calls--> `createViteBghMiddleware()`  [EXTRACTED]
+  vite.config.ts → server/bghAgent.mjs
 - `close()` --calls--> `normalize()`  [EXTRACTED]
   tests/mnemo/ballPath.test.ts → src/features/mnemo/core/spin.ts
 - `handleMnemo()` --calls--> `at()`  [EXTRACTED]
   server/mnemo.ts → src/features/mnemo/core/at.ts
-- `from()` --indirect_call--> `roundReducer()`  [INFERRED]
-  tests/mnemo/round.test.ts → src/features/mnemo/game/round.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (152 total, 29 thin omitted)
+## Communities (154 total, 31 thin omitted)
 
 ### Community 1 - "Community 1"
-Cohesion: 0.06
-Nodes (67): Architecture(), Columns(), EndWall(), Gateway(), WingSegment(), bevelledFrame(), Picture(), Artwork() (+59 more)
+Cohesion: 0.05
+Nodes (77): Architecture(), Columns(), EndWall(), Gateway(), WingSegment(), bevelledFrame(), Picture(), Artwork() (+69 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.06
-Nodes (64): AgentServerOptions, DefiExhibitSlot(), DefiNavSlot(), askAgentInspector(), generateAgentAuditMemo(), generateAgentStressCase(), investigateWithAgent(), postAgent() (+56 more)
+Cohesion: 0.07
+Nodes (50): cryptoInt(), easeOutQuart(), landingRotation(), normalize(), pocketAtPointer(), pocketCenterAngle(), POINTER_COMPACT, POINTER_DESKTOP (+42 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.05
-Nodes (50): zod@^4.6.7, zod, cap(), createGroqAI(), FAKE_SCHEMA, MnemoAI, Opts, TEXT_SCHEMA (+42 more)
+Nodes (49): zod@^4.6.7, zod, cap(), createGroqAI(), FAKE_SCHEMA, MnemoAI, Opts, TEXT_SCHEMA (+41 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.06
-Nodes (60): @react-three/test-renderer, hold, PLAN, renderGallery(), View, createNav(), forward(), Leg (+52 more)
+Cohesion: 0.07
+Nodes (61): @react-three/test-renderer, angleDelta(), createNav(), forward(), Leg, Nav, NavSnapshot, GOAL_FOG (+53 more)
 
 ### Community 5 - "Community 5"
 Cohesion: 0.08
-Nodes (43): at(), cryptoInt(), collect(), defaults(), FLOOR_CHIPS, HINT_COST, loadWallet(), markJackpot() (+35 more)
+Nodes (46): at(), collect(), defaults(), FLOOR_CHIPS, loadWallet(), markJackpot(), PAYOUT, saveWallet() (+38 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.08
-Nodes (23): landingRotation(), pocketAtPointer(), pocketCenterAngle(), POINTER_DESKTOP, randomIndex(), SPIN_MS, spinDurationMs(), Options (+15 more)
+Cohesion: 0.07
+Nodes (49): AgentServerOptions, askAgentInspector(), generateAgentAuditMemo(), generateAgentStressCase(), investigateWithAgent(), postAgent(), AgentInspectorBox(), handleAskSubmit() (+41 more)
 
 ### Community 7 - "Community 7"
 Cohesion: 0.05
-Nodes (51): author, description, devDependencies, axe-core@^4.14.1, cross-env@^10.1.0, esbuild@^0.28.2, eslint@^10.16.0, @gltf-transform/cli@^4.5.1 (+43 more)
+Nodes (57): _0(), $A(), _addChatCompletion(), _addMessage(), _addRun(), bA(), Bu(), cj() (+49 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.10
-Nodes (45): DecorModel(), blocker, FinishMaps, FinishOptions, loaded, loadFinish(), prepare(), decode (+37 more)
+Nodes (33): CARNET_PATH, CASINO_BASE, exhibitHref(), JACKPOT_PATH, Linkable, MUSEUM_HOME, MUSEUM_ROOMS, Exhibit (+25 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.11
-Nodes (33): CARNET_PATH, CASINO_BASE, exhibitHref(), exhibitLinkLabel(), JACKPOT_PATH, Linkable, MUSEUM_HOME, MUSEUM_ROOMS (+25 more)
+Cohesion: 0.05
+Nodes (52): author, description, devDependencies, axe-core@^4.14.1, cross-env@^10.1.0, esbuild@^0.28.2, eslint@^10.16.0, @gltf-transform/cli@^4.5.1 (+44 more)
 
 ### Community 10 - "Community 10"
 Cohesion: 0.07
 Nodes (11): Finding, main(), Report, Scanner, snippet(), visit_AugAssign(), visit_Call(), visit_Compare() (+3 more)
 
 ### Community 11 - "Community 11"
+Cohesion: 0.08
+Nodes (32): three, Props, at, DETAIL_LAYER, detailCounts(), faders, flagDetail(), INVISIBLE (+24 more)
+
+### Community 12 - "Community 12"
+Cohesion: 0.05
+Nodes (47): a0(), B$(), c0(), Ch(), Cu(), cz(), decode(), dz() (+39 more)
+
+### Community 13 - "Community 13"
 Cohesion: 0.09
 Nodes (9): Salvia.Loyers, FakeBalanceService, Calls, IBalanceService, Sample, Tenant, RentReport, RentReportGreen (+1 more)
 
-### Community 12 - "Community 12"
-Cohesion: 0.10
-Nodes (32): ChronoJump(), frames, Constellation(), CORE, POSITIONS, setCursor(), CosmosCanvas(), Nebula() (+24 more)
-
-### Community 13 - "Community 13"
-Cohesion: 0.06
-Nodes (44): a0(), B$(), c0(), Ch(), decode(), dk(), DU(), ey() (+36 more)
-
 ### Community 14 - "Community 14"
 Cohesion: 0.06
-Nodes (43): adminAPIKeyAuth(), authHeaders(), bearerAuth(), buildBody(), buildHeaders(), buildRequest(), buildURL(), _buildWebSocketHeaders() (+35 more)
+Nodes (45): adminAPIKeyAuth(), authHeaders(), bearerAuth(), buildBody(), buildHeaders(), buildRequest(), buildURL(), _buildWebSocketHeaders() (+37 more)
 
 ### Community 15 - "Community 15"
+Cohesion: 0.06
+Nodes (44): authorizePlannedRequest(), Cg(), constructor(), dx(), e0(), Eh(), el(), eO() (+36 more)
+
+### Community 16 - "Community 16"
 Cohesion: 0.05
 Nodes (42): aborted(), beginRequestNetwork(), beginRequestPlanning(), beginRequestPreparation(), call(), canHandle(), currentChatCompletionSnapshot(), currentEvent() (+34 more)
 
-### Community 16 - "Community 16"
-Cohesion: 0.11
-Nodes (40): ac(), af(), append(), AT(), _c(), Ca(), content(), dc() (+32 more)
-
 ### Community 17 - "Community 17"
-Cohesion: 0.12
-Nodes (28): byId, getExhibit(), modules, parseExhibits(), relatedExhibits(), valid, exhibitsInRoom(), roomJump() (+20 more)
+Cohesion: 0.09
+Nodes (33): allowIp(), ASK_SCHEMA, auditStoryVsMetadata(), buildFallbackAsk(), buildFallbackInvestigation(), buildFallbackMemo(), buildFallbackStressCase(), computeScenarioMath() (+25 more)
 
 ### Community 18 - "Community 18"
-Cohesion: 0.11
-Nodes (33): easeOutQuart(), normalize(), POINTER_COMPACT, JACKPOT_YEAR, POCKETS, BALL_RADIUS, ballAt(), BOWL_IN (+25 more)
+Cohesion: 0.09
+Nodes (33): glow(), RAIL_Y, FLAT, FloorBand(), FloorYears(), Node(), Piece, pieces() (+25 more)
 
 ### Community 19 - "Community 19"
-Cohesion: 0.09
-Nodes (38): AN(), bg(), BO(), cN(), Dn(), el(), EN(), er() (+30 more)
+Cohesion: 0.11
+Nodes (38): ac(), af(), AT(), _c(), Ca(), cD(), content(), delete() (+30 more)
 
 ### Community 20 - "Community 20"
-Cohesion: 0.06
-Nodes (36): _6(), Ar(), AU(), b6(), bl(), bR(), cidrv6(), d6() (+28 more)
+Cohesion: 0.09
+Nodes (31): @react-three/drei, Bays, BaySlot, Culler(), fx(), Register, Rotunda, SpotPool() (+23 more)
 
 ### Community 21 - "Community 21"
+Cohesion: 0.08
+Nodes (26): Props, Props, Props, ModelProps, ModelProps, DefiExhibitSlot(), DefiNavSlot(), bghRoutes (+18 more)
+
+### Community 22 - "Community 22"
+Cohesion: 0.12
+Nodes (29): FeaturePanel(), DecorModel(), useTrim(), useWallFinish(), Wings, Ready(), Props(), PropStand() (+21 more)
+
+### Community 23 - "Community 23"
 Cohesion: 0.06
 Nodes (36): base64url(), check(), date(), duration(), endsWith(), gte(), includes(), int() (+28 more)
 
-### Community 22 - "Community 22"
-Cohesion: 0.11
-Nodes (21): react-router, bghRoutes, DefiExhibitSlot(), DefiNavSlot(), defiRoutes, defiRoutes, useRouteFocus(), COVERED_STAGES (+13 more)
-
-### Community 23 - "Community 23"
-Cohesion: 0.10
-Nodes (31): glow(), RAIL_Y, FLAT, FloorBand(), FloorYears(), Node(), Piece, pieces() (+23 more)
-
 ### Community 24 - "Community 24"
-Cohesion: 0.07
-Nodes (33): aE(), bm(), bN(), cidrv4(), ck(), createCharacter(), createVariation(), ct() (+25 more)
+Cohesion: 0.09
+Nodes (19): KONAMI, konamiDetector(), FADE_MS, IDLE_GRACE_MS, MEMORY_FLOOR, memoryLevel(), memoryWords(), Avatar (+11 more)
 
 ### Community 25 - "Community 25"
 Cohesion: 0.12
-Nodes (21): three, Props, Warmup(), pending, Renderer, texturesOf(), upload(), uploaded() (+13 more)
+Nodes (25): ExhibitInspector3D(), frameUrl(), HINTS, HolographicImage3D, LABELS, Mode, ModelInspector, Turntable() (+17 more)
 
 ### Community 26 - "Community 26"
-Cohesion: 0.11
-Nodes (32): _addChatCompletion(), _addMessage(), _addRun(), cj(), _connected(), _createAssistantStream(), _createChatCompletion(), _createOrRetrieveResponse() (+24 more)
+Cohesion: 0.06
+Nodes (33): _6(), Ar(), AU(), b6(), bl(), bR(), d6(), D() (+25 more)
 
 ### Community 27 - "Community 27"
-Cohesion: 0.07
-Nodes (31): _0(), $A(), asResponse(), bA(), Bu(), catch(), cuid2(), Fg() (+23 more)
+Cohesion: 0.14
+Nodes (21): byId, exhibits, getExhibit(), modules, parseExhibits(), relatedExhibits(), valid, fuse (+13 more)
 
 ### Community 28 - "Community 28"
-Cohesion: 0.09
-Nodes (31): calculateDefaultRetryTimeoutMillis(), cz(), dz(), ev(), fromSSEResponse(), u(), getAPIList(), hz() (+23 more)
+Cohesion: 0.11
+Nodes (32): AN(), bg(), BO(), cN(), Dn(), EN(), er(), FO() (+24 more)
 
 ### Community 29 - "Community 29"
-Cohesion: 0.14
-Nodes (18): DecodingText(), ExhibitCard3D(), ExhibitDetail(), RealBadge(), Props, VideoPlayer(), DefiExhibitSlot(), eraOf() (+10 more)
+Cohesion: 0.12
+Nodes (28): blocker, FinishMaps, FinishOptions, loaded, loadFinish(), prepare(), decode, renderWithMaps() (+20 more)
 
 ### Community 30 - "Community 30"
-Cohesion: 0.12
-Nodes (26): allowIp(), ASK_SCHEMA, auditStoryVsMetadata(), buildFallbackAsk(), buildFallbackInvestigation(), buildFallbackMemo(), buildFallbackStressCase(), computeScenarioMath() (+18 more)
-
-### Community 31 - "Community 31"
 Cohesion: 0.07
 Nodes (30): dependencies, @fontsource/fraunces@^5.3.0, @fontsource/ibm-plex-mono@^5.3.0, @fontsource/space-grotesk@^5.3.0, @fontsource-variable/atkinson-hyperlegible-next@^5.3.0, @fontsource-variable/fraunces@^5.3.0, @fontsource-variable/space-grotesk@^5.3.0, fuse.js@^7.5.0 (+22 more)
 
+### Community 31 - "Community 31"
+Cohesion: 0.14
+Nodes (16): @testing-library/react, vitest, orbiting, InspectorProps, model, withModel, openPage(), openSettings() (+8 more)
+
 ### Community 32 - "Community 32"
-Cohesion: 0.11
-Nodes (23): Props, Props, Props, frameUrl(), HINTS, HolographicImage3D, LABELS, Mode (+15 more)
+Cohesion: 0.14
+Nodes (18): DecodingText(), ExhibitCard3D(), ExhibitDetail(), ExhibitPanel(), RealBadge(), Props, VideoPlayer(), DefiExhibitSlot() (+10 more)
 
 ### Community 33 - "Community 33"
-Cohesion: 0.16
-Nodes (25): @react-three/drei, @react-three/fiber, Bays(), DevProbe(), fx(), GalleryScene(), Register, SpotPool() (+17 more)
+Cohesion: 0.14
+Nodes (18): react-router, ChronoJump(), useRouteFocus(), COVERED_STAGES, DEFAULT_NEBULA, useStage(), root, openMuseum() (+10 more)
 
 ### Community 34 - "Community 34"
-Cohesion: 0.09
-Nodes (27): AA(), Cf(), dD(), Df(), DO(), getNextPage(), getPaginatedItems(), hasNextPage() (+19 more)
-
-### Community 35 - "Community 35"
 Cohesion: 0.08
 Nodes (27): Bj(), _D(), EC(), Fj(), Hj(), hU(), iT(), jC() (+19 more)
 
-### Community 36 - "Community 36"
+### Community 35 - "Community 35"
 Cohesion: 0.07
 Nodes (26): concurrency, cancel-in-progress, group, BEFORE, jobs, test, name, on (+18 more)
 
-### Community 37 - "Community 37"
+### Community 36 - "Community 36"
 Cohesion: 0.13
-Nodes (19): byId, defaultMode(), Drawer(), ERA_NAME, ExhibitPanel(), GalleryScene, Help(), KEYS (+11 more)
+Nodes (15): savePrefs(), PrefsContext, UpdatePrefs, usePrefsState(), HostContext, MnemoHost, STANDALONE, Carnet (+7 more)
+
+### Community 37 - "Community 37"
+Cohesion: 0.14
+Nodes (18): react, A11yToolbar(), SIZES, Toggle, AudioGuide(), FloatingHud(), linkClass(), Logo() (+10 more)
 
 ### Community 38 - "Community 38"
 Cohesion: 0.13
-Nodes (16): KONAMI, konamiDetector(), FADE_MS, IDLE_GRACE_MS, MEMORY_FLOOR, memoryLevel(), memoryWords(), Avatar (+8 more)
+Nodes (19): byId, defaultMode(), Drawer(), ERA_NAME, GalleryScene, Help(), KEYS, MnemoPanel (+11 more)
 
 ### Community 39 - "Community 39"
-Cohesion: 0.13
-Nodes (21): react, Bay(), BayLight(), BayProps, eraName(), FeaturePanel(), HeroModel(), useEvents() (+13 more)
+Cohesion: 0.16
+Nodes (18): JumpLink(), useWarpLink(), exhibitsInRoom(), roomJump(), rooms, roomYear(), mediaPath, Room (+10 more)
 
 ### Community 40 - "Community 40"
-Cohesion: 0.09
-Nodes (11): ROUTES, State, STATES, expectLandedYear(), status(), @axe-core/playwright@^4.14.1, @playwright/test@^1.65.2, @axe-core/playwright (+3 more)
+Cohesion: 0.13
+Nodes (24): dk(), DU(), ey(), fk(), FU(), getNextPage(), getPaginatedItems(), hasNextPage() (+16 more)
 
 ### Community 41 - "Community 41"
+Cohesion: 0.14
+Nodes (17): exhibitLinkLabel(), HINT_COST, CardBack(), CatalogueCard(), keptLine(), plural(), Props, SLOTS (+9 more)
+
+### Community 42 - "Community 42"
+Cohesion: 0.14
+Nodes (16): createSvgWheelView(), setBall(), setRotor(), easeInOut(), Els, BALL_POCKET_R, BALL_TRACK_R, f() (+8 more)
+
+### Community 43 - "Community 43"
+Cohesion: 0.19
+Nodes (18): ExhibitImage(), roomStyle(), roomVar(), View2DButton(), useInView(), getRoom(), clampYear(), eraOf() (+10 more)
+
+### Community 44 - "Community 44"
+Cohesion: 0.10
+Nodes (23): cancel(), compact(), complete(), create(), ef(), Gg(), JT(), Lf() (+15 more)
+
+### Community 45 - "Community 45"
 Cohesion: 0.09
 Nodes (22): concurrency, cancel-in-progress, group, jobs, update, name, on, push (+14 more)
 
-### Community 42 - "Community 42"
-Cohesion: 0.18
-Nodes (15): Prefs, savePrefs(), PrefsContext, UpdatePrefs, usePrefsState(), WalletContext, HostContext, MnemoHost (+7 more)
-
-### Community 43 - "Community 43"
-Cohesion: 0.21
-Nodes (18): ExhibitImage(), Timeline3DProps, useInView(), clampYear(), eraOf(), FIRST_YEAR, LAST_YEAR, PRESENT (+10 more)
-
-### Community 44 - "Community 44"
-Cohesion: 0.15
-Nodes (15): CardBack(), CatalogueCard(), keptLine(), plural(), Props, SLOTS, STAKES, Table() (+7 more)
-
-### Community 45 - "Community 45"
-Cohesion: 0.12
-Nodes (9): credits, entry, i, info, [uid, output, budget = "2", usedFor = ""], work, budget, [input, output, budget = "2"] (+1 more)
-
 ### Community 46 - "Community 46"
-Cohesion: 0.17
-Nodes (14): A11yToolbar(), SIZES, Toggle, FloatingHud(), linkClass(), Logo(), NAV, Celebration() (+6 more)
+Cohesion: 0.19
+Nodes (18): @react-three/fiber, Constellation(), CORE, POSITIONS, setCursor(), CosmosCanvas(), Nebula(), Parallax() (+10 more)
 
 ### Community 47 - "Community 47"
-Cohesion: 0.10
-Nodes (21): scripts, build, build:api, coverage, dev, e2e, e2e:live, gen:audio (+13 more)
+Cohesion: 0.09
+Nodes (22): scripts, build, build:api, coverage, dev, e2e, e2e:live, gen:audio (+14 more)
 
 ### Community 48 - "Community 48"
+Cohesion: 0.19
+Nodes (14): frames, CosmosState, cosmosStore, listeners, PAST_COLOR, PRESENT_YEAR, state, TimeDirection (+6 more)
+
+### Community 49 - "Community 49"
+Cohesion: 0.10
+Nodes (9): expectLandedYear(), status(), card(), mockApi(), slow3D, @playwright/test@^1.65.2, @playwright/test, PAGES (+1 more)
+
+### Community 50 - "Community 50"
+Cohesion: 0.18
+Nodes (16): LoadSignal(), AnyMaterial, Batch, batchStatic(), unchanged(), excluded(), hex(), MAPS (+8 more)
+
+### Community 51 - "Community 51"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowImportingTsExtensions, isolatedModules, jsx, lib, module, moduleDetection, moduleResolution (+12 more)
 
-### Community 49 - "Community 49"
-Cohesion: 0.24
-Nodes (15): roomStyle(), roomVar(), Component(), MuseumExperience, wantsTable(), hasWebGL(), subscribe(), useView2D() (+7 more)
+### Community 52 - "Community 52"
+Cohesion: 0.15
+Nodes (19): AA(), Cf(), dc(), dD(), Df(), DO(), fc(), lv() (+11 more)
 
-### Community 50 - "Community 50"
-Cohesion: 0.11
-Nodes (19): bI(), cc(), create(), JT(), Lf(), Mf(), mI(), nD() (+11 more)
-
-### Community 51 - "Community 51"
+### Community 53 - "Community 53"
 Cohesion: 0.20
 Nodes (13): load(), Memory, MEMORY_MAX, useMemories(), VisitedApi, VisitedContext, knownIds, load() (+5 more)
 
-### Community 52 - "Community 52"
+### Community 54 - "Community 54"
+Cohesion: 0.14
+Nodes (18): aE(), bN(), ct(), D0(), iE(), jm(), jv(), Ke() (+10 more)
+
+### Community 55 - "Community 55"
 Cohesion: 0.11
 Nodes (17): jobs, tps-challenge, name, on, push, workflow_dispatch, permissions, contents (+9 more)
 
-### Community 53 - "Community 53"
-Cohesion: 0.17
-Nodes (15): Culler(), BAY_BOX, bayCorners(), FRAME, local(), Portal, portalOf(), seenThrough() (+7 more)
+### Community 56 - "Community 56"
+Cohesion: 0.16
+Nodes (11): exhibit, FakeUtterance, renderFallback(), synth, renderCard(), renderTurntable(), renderJump(), makeExhibit() (+3 more)
 
-### Community 54 - "Community 54"
+### Community 57 - "Community 57"
 Cohesion: 0.11
 Nodes (17): compilerOptions, erasableSyntaxOnly, lib, module, moduleDetection, moduleResolution, noEmit, noUnusedLocals (+9 more)
 
-### Community 55 - "Community 55"
-Cohesion: 0.29
-Nodes (7): @testing-library/react, vitest, JumpButton(), JumpLink(), openExpo(), renderRoute(), media
+### Community 58 - "Community 58"
+Cohesion: 0.12
+Nodes (15): args, AUTO, BASE, CPU, JSON_OUT, measure(), PHASES, PROFILES (+7 more)
 
-### Community 56 - "Community 56"
+### Community 59 - "Community 59"
 Cohesion: 0.15
 Nodes (15): B0(), fetchWithTimeout(), H0(), hh(), iA(), iz(), J0(), K0() (+7 more)
 
-### Community 57 - "Community 57"
+### Community 60 - "Community 60"
 Cohesion: 0.14
 Nodes (15): C4(), D4(), E4(), h4(), i6(), m4(), N4(), n6() (+7 more)
 
-### Community 58 - "Community 58"
+### Community 61 - "Community 61"
+Cohesion: 0.13
+Nodes (5): ROUTES, State, STATES, @axe-core/playwright@^4.14.1, @axe-core/playwright
+
+### Community 62 - "Community 62"
 Cohesion: 0.19
 Nodes (9): exhibits, only, ids, OBJECTS, only, generate(), inlinePart(), KEY (+1 more)
 
-### Community 59 - "Community 59"
+### Community 63 - "Community 63"
+Cohesion: 0.22
+Nodes (14): Bay(), BayLight(), BayProps, eraName(), HeroModel(), useEvents(), Vitrine(), WallLabel() (+6 more)
+
+### Community 64 - "Community 64"
 Cohesion: 0.16
 Nodes (14): bE(), cv(), Dw(), Fw(), iv(), nm(), nv(), Nw() (+6 more)
 
-### Community 60 - "Community 60"
-Cohesion: 0.19
-Nodes (13): adoptRequestHeaders(), assertRequest(), authorizePlannedRequest(), bindRequest(), Eh(), eO(), fetch(), gd() (+5 more)
-
-### Community 61 - "Community 61"
-Cohesion: 0.26
-Nodes (11): BALL_POCKET_R, BALL_TRACK_R, f(), polar(), Props, RAYS, sectorPath(), SECTORS (+3 more)
-
-### Community 62 - "Community 62"
-Cohesion: 0.22
-Nodes (7): ExhibitInspector3D(), orbiting, renderTurntable(), InspectorProps, model, withModel, makeExhibit()
-
-### Community 63 - "Community 63"
-Cohesion: 0.23
-Nodes (4): Ctx, Cue, rattleTimes(), Sound
-
-### Community 64 - "Community 64"
-Cohesion: 0.17
-Nodes (12): bv(), createAndPoll(), GI(), gO(), nk(), ok(), poll(), rk() (+4 more)
-
 ### Community 65 - "Community 65"
-Cohesion: 0.18
-Nodes (12): cancel(), compact(), complete(), Gg(), $i(), listFiles(), pause(), resume() (+4 more)
+Cohesion: 0.17
+Nodes (3): budget, [input, output, budget = "2"], only
 
 ### Community 66 - "Community 66"
-Cohesion: 0.24
-Nodes (8): AudioGuide(), exhibit, FakeUtterance, renderFallback(), synth, frenchVoice(), SpeechStatus, useSpeech()
+Cohesion: 0.17
+Nodes (12): bv(), createAndPoll(), GI(), gO(), nk(), ok(), poll(), rk() (+4 more)
 
 ### Community 67 - "Community 67"
 Cohesion: 0.20
@@ -462,20 +465,20 @@ Cohesion: 0.24
 Nodes (11): aj(), eg(), ej(), ij(), nj(), oj(), rj(), sj() (+3 more)
 
 ### Community 69 - "Community 69"
+Cohesion: 0.20
+Nodes (11): attach(), Dl(), eq(), J$(), jp(), o(), qb(), rq() (+3 more)
+
+### Community 70 - "Community 70"
+Cohesion: 0.25
+Nodes (11): cx(), Ih(), d(), ox(), py(), vv(), vz(), x() (+3 more)
+
+### Community 71 - "Community 71"
 Cohesion: 0.18
 Nodes (11): done(), finalChatCompletion(), finalContent(), finalFunctionToolCall(), finalFunctionToolCallResult(), finalMessage(), finalMessages(), finalResponse() (+3 more)
 
-### Community 70 - "Community 70"
+### Community 72 - "Community 72"
 Cohesion: 0.18
 Nodes (10): @eslint/js@^10.0.1, eslint-plugin-react-hooks@^7.1.1, eslint-plugin-react-refresh@^0.5.8, globals@^17.15.0, typescript-eslint@^8.74.0, @eslint/js, eslint-plugin-react-hooks, eslint-plugin-react-refresh (+2 more)
-
-### Community 71 - "Community 71"
-Cohesion: 0.24
-Nodes (7): axe-core, renderCard(), setup(), setup(), createTableLink(), renderJump(), renderInApp()
-
-### Community 72 - "Community 72"
-Cohesion: 0.22
-Nodes (7): createViteBghMiddleware(), resolveGroqApiKey(), LOOKUP, offline, unreachable, configurePreviewServer(), configureServer()
 
 ### Community 73 - "Community 73"
 Cohesion: 0.49
@@ -491,155 +494,155 @@ Nodes (6): credits, files, [id, dir, prefix, sizeArg = "512", usedFor = ""], map
 
 ### Community 76 - "Community 76"
 Cohesion: 0.31
-Nodes (7): openPage(), openSettings(), A11Y_DEFAULTS, a11yStore, applyA11ySettings(), listeners, state
-
-### Community 77 - "Community 77"
-Cohesion: 0.31
 Nodes (9): a6(), co(), Jb(), l6(), my(), O4(), o6(), s6() (+1 more)
 
-### Community 78 - "Community 78"
-Cohesion: 0.25
-Nodes (9): attach(), Dl(), eq(), jp(), o(), qb(), rq(), tq() (+1 more)
-
-### Community 79 - "Community 79"
+### Community 77 - "Community 77"
 Cohesion: 0.25
 Nodes (9): b4(), c6(), Ge(), Hb(), j4(), r6(), U4(), u6() (+1 more)
 
-### Community 80 - "Community 80"
-Cohesion: 0.22
-Nodes (9): e0(), Ez(), getToken(), jz(), refreshToken(), remainingTimeout(), t0(), Tz() (+1 more)
+### Community 78 - "Community 78"
+Cohesion: 0.25
+Nodes (9): De(), kA(), LO(), sD(), r(), s(), xA(), yN() (+1 more)
 
-### Community 81 - "Community 81"
+### Community 79 - "Community 79"
 Cohesion: 0.22
 Nodes (6): credits, entry, i, [id, output, budget = "2", usedFor = ""], UA, work
 
-### Community 82 - "Community 82"
+### Community 80 - "Community 80"
 Cohesion: 0.25
-Nodes (8): cx(), Ih(), lx(), Nh(), ox(), vv(), vz(), wz()
+Nodes (6): credits, entry, i, info, [uid, output, budget = "2", usedFor = ""], work
 
-### Community 84 - "Community 84"
+### Community 81 - "Community 81"
 Cohesion: 0.29
 Nodes (7): accept(), downloadRecording(), fork(), ha(), hangup(), refer(), reject()
 
-### Community 85 - "Community 85"
+### Community 82 - "Community 82"
+Cohesion: 0.29
+Nodes (7): asResponse(), catch(), finally(), Gx(), parse(), then(), withResponse()
+
+### Community 83 - "Community 83"
 Cohesion: 0.29
 Nodes (7): base64(), email(), gT(), im(), positive(), wm(), xr()
 
-### Community 86 - "Community 86"
+### Community 84 - "Community 84"
+Cohesion: 0.29
+Nodes (7): ck(), createCharacter(), downloadContent(), extend(), getCharacter(), remix(), wr()
+
+### Community 85 - "Community 85"
 Cohesion: 0.33
 Nodes (7): Cp(), Dp(), Ep(), JL(), Np(), Pl(), zp()
 
-### Community 87 - "Community 87"
-Cohesion: 0.29
-Nodes (7): J$(), kA(), LO(), tee(), vd(), xA(), yN()
-
-### Community 88 - "Community 88"
+### Community 86 - "Community 86"
 Cohesion: 0.38
 Nodes (5): card(), Mock, mockApi(), spin(), spinAndSkip()
 
-### Community 89 - "Community 89"
+### Community 87 - "Community 87"
 Cohesion: 0.38
 Nodes (5): net8.0, Microsoft.NET.Sdk, Microsoft.NET.Test.Sdk (17.11.1), xunit (2.9.2), xunit.runner.visualstudio (2.8.2)
 
-### Community 90 - "Community 90"
-Cohesion: 0.29
-Nodes (3): openGallery(), openTimeline(), settle()
+### Community 88 - "Community 88"
+Cohesion: 0.43
+Nodes (5): A11Y_DEFAULTS, a11yStore, applyA11ySettings(), listeners, state
 
-### Community 91 - "Community 91"
+### Community 89 - "Community 89"
 Cohesion: 0.33
 Nodes (6): cR(), lR(), pv(), ql(), sv(), url()
 
-### Community 92 - "Community 92"
+### Community 90 - "Community 90"
 Cohesion: 0.33
 Nodes (6): e6(), K4(), L4(), ot(), q4(), x4()
 
-### Community 93 - "Community 93"
-Cohesion: 0.53
-Nodes (6): d(), py(), x(), f(), s(), u()
+### Community 91 - "Community 91"
+Cohesion: 0.33
+Nodes (6): Hk(), qa(), sS(), tS(), Xk(), yt()
 
-### Community 96 - "Community 96"
+### Community 94 - "Community 94"
 Cohesion: 0.40
 Nodes (5): continuation(), releaseRequestBody(), releaseRequestCredentials(), retireRequestBody(), runRequest()
 
-### Community 97 - "Community 97"
-Cohesion: 0.50
-Nodes (5): De(), sD(), r(), s(), yP()
-
-### Community 98 - "Community 98"
+### Community 95 - "Community 95"
 Cohesion: 0.40
 Nodes (5): e164(), guid(), iR(), om(), xm()
 
-### Community 99 - "Community 99"
-Cohesion: 0.40
-Nodes (5): get(), methodRequest(), patch(), post(), put()
-
-### Community 100 - "Community 100"
+### Community 96 - "Community 96"
 Cohesion: 0.40
 Nodes (5): guard(), Hp(), p4(), tm(), yS()
 
-### Community 101 - "Community 101"
-Cohesion: 0.40
-Nodes (5): Hk(), qa(), sS(), Xk(), yt()
-
-### Community 102 - "Community 102"
-Cohesion: 0.50
-Nodes (3): card(), mockApi(), slow3D
-
-### Community 104 - "Community 104"
+### Community 98 - "Community 98"
 Cohesion: 0.80
 Nodes (4): hasClass(), subscribe(), useReducedMotion(), useView2D()
 
-### Community 105 - "Community 105"
+### Community 99 - "Community 99"
 Cohesion: 0.67
 Nodes (4): activate(), deactivate(), hi(), Og()
 
-### Community 106 - "Community 106"
+### Community 100 - "Community 100"
 Cohesion: 0.50
 Nodes (4): av(), dR(), emoji(), lm()
 
-### Community 107 - "Community 107"
+### Community 101 - "Community 101"
+Cohesion: 0.50
+Nodes (4): cc(), kI(), uc(), validate()
+
+### Community 102 - "Community 102"
 Cohesion: 0.50
 Nodes (4): cm(), dv(), uR(), uuidv7()
 
-### Community 108 - "Community 108"
+### Community 103 - "Community 103"
 Cohesion: 0.50
-Nodes (4): Cu(), request(), responsePromise(), _thenUnwrap()
+Nodes (4): createVariation(), edit(), generate(), Lg()
 
-### Community 109 - "Community 109"
+### Community 104 - "Community 104"
 Cohesion: 0.50
 Nodes (4): dm(), fR(), hv(), nanoid()
 
-### Community 110 - "Community 110"
+### Community 105 - "Community 105"
 Cohesion: 0.50
 Nodes (4): dT(), listRateLimits(), updateRateLimit(), VA()
 
-### Community 111 - "Community 111"
+### Community 106 - "Community 106"
 Cohesion: 0.50
 Nodes (4): E_(), lS(), Rp(), SL()
 
-### Community 112 - "Community 112"
+### Community 107 - "Community 107"
 Cohesion: 0.67
 Nodes (4): $g(), jo(), vj(), wj()
 
-### Community 113 - "Community 113"
+### Community 108 - "Community 108"
+Cohesion: 0.67
+Nodes (4): $i(), pause(), resume(), Wi()
+
+### Community 109 - "Community 109"
 Cohesion: 0.50
 Nodes (4): KL(), Pp(), "~standard"(), yl()
 
-### Community 114 - "Community 114"
+### Community 110 - "Community 110"
+Cohesion: 0.50
+Nodes (4): nullish(), optional(), pE(), yo()
+
+### Community 111 - "Community 111"
 Cohesion: 0.50
 Nodes (4): or(), sm(), uuid(), Yb()
 
-### Community 115 - "Community 115"
+### Community 113 - "Community 113"
+Cohesion: 0.67
+Nodes (3): adoptRequestHeaders(), assertRequest(), bindRequest()
+
+### Community 114 - "Community 114"
 Cohesion: 0.67
 Nodes (3): am(), sR(), uuidv4()
 
-### Community 116 - "Community 116"
+### Community 115 - "Community 115"
 Cohesion: 0.67
 Nodes (3): bf(), finalResult(), LI()
 
-### Community 117 - "Community 117"
+### Community 116 - "Community 116"
 Cohesion: 1.00
 Nodes (3): checkAction(), error(), finish()
+
+### Community 117 - "Community 117"
+Cohesion: 0.67
+Nodes (3): cidrv6(), R(), vm()
 
 ### Community 118 - "Community 118"
 Cohesion: 0.67
@@ -650,56 +653,56 @@ Cohesion: 1.00
 Nodes (3): f4(), rm(), Vb()
 
 ### Community 120 - "Community 120"
-Cohesion: 1.00
-Nodes (3): fromReadableStream(), o(), s()
-
-### Community 121 - "Community 121"
 Cohesion: 0.67
 Nodes (3): G4(), Ga(), Qk()
 
-### Community 122 - "Community 122"
+### Community 121 - "Community 121"
 Cohesion: 0.67
 Nodes (3): gm(), ksuid(), yR()
 
-### Community 123 - "Community 123"
+### Community 122 - "Community 122"
 Cohesion: 0.67
 Nodes (3): gR(), hm(), xid()
 
-### Community 124 - "Community 124"
+### Community 123 - "Community 123"
 Cohesion: 0.67
 Nodes (3): hR(), mm(), ulid()
 
-### Community 125 - "Community 125"
+### Community 124 - "Community 124"
 Cohesion: 0.67
 Nodes (3): ipv4(), _R(), ym()
 
-### Community 126 - "Community 126"
+### Community 125 - "Community 125"
 Cohesion: 0.67
 Nodes (3): isNullable(), isOptional(), safeParse()
 
-### Community 127 - "Community 127"
+### Community 126 - "Community 126"
 Cohesion: 0.67
 Nodes (3): Jy(), Vy(), xy()
 
+### Community 127 - "Community 127"
+Cohesion: 0.67
+Nodes (3): lx(), Nh(), wz()
+
 ## Knowledge Gaps
 - **4 isolated node(s):** `Calls`, `Microsoft.NET.Test.Sdk (17.11.1)`, `xunit (2.9.2)`, `xunit.runner.visualstudio (2.8.2)`
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 656 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 694 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `at()` connect `Community 5` to `Community 3`, `Community 6`, `Community 9`, `Community 42`, `Community 119`?**
-  _High betweenness centrality (0.241) - this node is a cross-community bridge._
+- **Why does `arc()` connect `Community 29` to `Community 117`?**
+  _High betweenness centrality (0.257) - this node is a cross-community bridge._
 - **What connects `Calls`, `Microsoft.NET.Test.Sdk (17.11.1)`, `xunit (2.9.2)` to the rest of the system?**
   _4 weakly-connected nodes found - possible missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.012422360248447204 - nodes in this community are weakly interconnected._
-- **Why does `rm()` connect `Community 119` to `Community 0`, `Community 57`, `Community 67`, `Community 5`?**
-  _High betweenness centrality (0.239) - this node is a cross-community bridge._
+- **Why does `R()` connect `Community 117` to `Community 0`, `Community 26`, `Community 29`, `Community 69`?**
+  _High betweenness centrality (0.257) - this node is a cross-community bridge._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.060828680575962385 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `Community 39` to `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 9`, `Community 12`, `Community 18`, `Community 22`, `Community 23`, `Community 25`, `Community 29`, `Community 31`, `Community 32`, `Community 33`, `Community 37`, `Community 38`, `Community 42`, `Community 43`, `Community 44`, `Community 46`, `Community 49`, `Community 51`, `Community 55`, `Community 61`, `Community 62`, `Community 66`, `Community 104`?**
-  _High betweenness centrality (0.127) - this node is a cross-community bridge._
+  _Cohesion score 0.05154639175257732 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `Community 37` to `Community 1`, `Community 2`, `Community 3`, `Community 4`, `Community 5`, `Community 6`, `Community 8`, `Community 9`, `Community 11`, `Community 18`, `Community 20`, `Community 21`, `Community 22`, `Community 24`, `Community 25`, `Community 27`, `Community 29`, `Community 30`, `Community 31`, `Community 32`, `Community 33`, `Community 36`, `Community 38`, `Community 39`, `Community 41`, `Community 42`, `Community 43`, `Community 46`, `Community 48`, `Community 50`, `Community 53`, `Community 63`, `Community 98`?**
+  _High betweenness centrality (0.190) - this node is a cross-community bridge._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.055246913580246915 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06561859193438141 - nodes in this community are weakly interconnected._
