@@ -1,0 +1,5 @@
+# python examples/python/bench_quittances.py (2026-12-04T05:50:58+01:00)
+identical output: True
+before: 300 HTTP calls, 300 SQL queries
+after: 1 HTTP calls, 1 SQL queries
+| receipts, 300 tenants, 1 ms per round trip | 959.84 ms | 6.32 ms | x151.8 |

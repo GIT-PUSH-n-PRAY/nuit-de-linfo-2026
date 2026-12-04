@@ -1,0 +1,145 @@
+GreenSkill scan v1.3.0: 197 files, 19838 lines in 1172.6 ms -> 59 candidates (28 accepted with greenskill-ok)
+  GS-3D-03  x2   Render loop never idles (no frameloop control)
+  GS-3D-04  x2   No adaptive quality / high pixel ratio
+  GS-AS-01  x21  Large static file
+  GS-AS-04  x1   Large JS chunk
+  GS-CS-01  x7   String concatenation in a loop
+  GS-CS-03  x1   new HttpClient per call
+  GS-CS-04  x1   Materialising or counting just to test emptiness
+  GS-CS-05  x3   Database query inside a loop (N+1)
+  GS-CS-11  x1   Awaited call per item inside a loop (one round trip per item)
+  GS-JS-01  x1   Network call inside a loop
+  GS-JS-03  x1   setInterval polling / timer-driven work
+  GS-PHP-01 x2   Database query inside a loop (N+1)
+  GS-PHP-02 x1   HTTP / web-service call inside a loop
+  GS-PHP-03 x1   Function call in a for-loop condition
+  GS-PHP-04 x1   Linear search (in_array) inside a loop
+  GS-PY-01  x1   String concatenation in a loop
+  GS-PY-02  x1   HTTP call inside a loop
+  GS-PY-03  x1   Database query inside a loop (N+1)
+  GS-PY-04  x1   Membership test on a list inside a loop
+  GS-PY-05  x1   Whole file read into memory
+  GS-SQL-01 x2   SELECT * (reads and sends every column)
+  GS-SQL-02 x2   Filter that cannot use an index (leading %, function on a column)
+  GS-SQL-03 x3   Filter or join on a column with no index
+  GS-SQL-04 x1   ORDER BY RAND(): sorts the whole table
+[high  ] GS-CS-01 examples/csharp/LoyerCalculator/RentReport.cs:16
+          csv += t.Id + ";" + t.Name + ";" + t.Lot + ";" + t.Rent + ";" + t.Charges + ";" + balance + "\n";
+[high  ] GS-CS-01 examples/opensource/NopExportBench/Program.cs:30
+          categoryNames += Name("Catégorie", await db.Lookup("cat", id)); // GetCategoryByIdAsync
+[high  ] GS-CS-01 examples/opensource/NopExportBench/Program.cs:31
+          categoryNames += ";";
+[high  ] GS-CS-01 examples/opensource/NopExportBench/Program.cs:36
+          manufacturerNames += Name("Fabricant", await db.Lookup("man", id));
+[high  ] GS-CS-01 examples/opensource/NopExportBench/Program.cs:37
+          manufacturerNames += ";";
+[high  ] GS-CS-01 examples/opensource/NopExportBench/Program.cs:42
+          tagNames += Name("Tag", await db.Lookup("tag", id));
+[high  ] GS-CS-01 examples/opensource/NopExportBench/Program.cs:43
+          tagNames += ";";
+[high  ] GS-CS-03 examples/csharp/LoyerCalculator/RentReport.cs:31
+          using var http = new HttpClient();
+[high  ] GS-CS-05 examples/opensource/NopExportBench/Program.cs:28
+          foreach (var id in await db.Query(() => links[p].cats))            // GetProductCategoriesByProductIdAsync
+[high  ] GS-CS-05 examples/opensource/NopExportBench/Program.cs:34
+          foreach (var id in await db.Query(() => links[p].mans))
+[high  ] GS-CS-05 examples/opensource/NopExportBench/Program.cs:40
+          foreach (var id in await db.Query(() => links[p].tags))
+[high  ] GS-CS-11 examples/csharp/LoyerCalculator/RentReport.cs:15  [per-item call GetBalanceAsync]
+          var balance = await service.GetBalanceAsync(t.Id);
+[high  ] GS-JS-01 examples/js/balances.mjs:8
+          const res = await fetch(`${baseUrl}/balance/${t.id}`);
+[high  ] GS-PHP-01 examples/php/quittances.php:13
+          $stmt = $db->prepare('SELECT iban FROM comptes WHERE locataire_id = ?');  // GS-PHP-01
+[high  ] GS-PHP-01 examples/php/quittances.php:14
+          $stmt->execute([$l['id']]);
+[high  ] GS-PHP-02 examples/php/quittances.php:16
+          $solde = json_decode(file_get_contents($apiUrl . '/solde/' . $l['id']), true);  // GS-PHP-02
+[high  ] GS-PY-01 examples/python/quittances.py:14
+          out += f"{t['name']};{t['rent']};{balance};{iban};{flag}\n"                  # GS-PY-01
+[high  ] GS-PY-02 examples/python/quittances.py:10
+          balance = requests.get(f"{base_url}/balance/{t['id']}").json()["balance"]   # GS-PY-02
+[high  ] GS-PY-03 examples/python/quittances.py:11
+          cursor.execute("SELECT iban FROM accounts WHERE tenant_id = %s", (t["id"],))  # GS-PY-03
+[medium] GS-3D-03 src/components/three/museum/GalleryScene.tsx:405  [no frameloop prop: renders continuously]
+          <Canvas
+[medium] GS-3D-03 src/components/three/museum/MuseumScene.tsx:183  [no frameloop prop: renders continuously]
+          <Canvas
+[medium] GS-3D-04 src/components/three/HolographicImage3D.tsx:161  [max dpr 2]
+          <Canvas frameloop={onScreen ? "always" : "never"} camera={{ position: [0, 0, 3.05], fov: 38 }} dpr={[1, 2]} gl={{ antialias: true }} aria-hidden="true">
+[medium] GS-3D-04 src/components/three/ModelInspector.tsx:115  [max dpr 2]
+          <Canvas frameloop={frameloop} camera={{ position: [1.75, 0.85, 2.05], fov: 40 }} dpr={[1, 2]} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
+[medium] GS-AS-01 public/audio/accord-de-paris-2015.mp3
+          accord-de-paris-2015.mp3: 0.52 MB
+[medium] GS-AS-01 public/audio/be-my-eyes-2015.mp3
+          be-my-eyes-2015.mp3: 0.52 MB
+[medium] GS-AS-01 public/audio/chaussette-2032.mp3
+          chaussette-2032.mp3: 0.53 MB
+[medium] GS-AS-01 public/audio/enzyme-plastique-2018.mp3
+          enzyme-plastique-2018.mp3: 0.51 MB
+[medium] GS-AS-01 public/audio/fin-du-paludisme-2040.mp3
+          fin-du-paludisme-2040.mp3: 0.51 MB
+[medium] GS-AS-01 public/audio/ingenuity-2021.mp3
+          ingenuity-2021.mp3: 0.50 MB
+[medium] GS-AS-01 public/audio/langue-des-signes-2029.mp3
+          langue-des-signes-2029.mp3: 0.50 MB
+[medium] GS-AS-01 public/audio/maison-champignon-2043.mp3
+          maison-champignon-2043.mp3: 0.53 MB
+[medium] GS-AS-01 public/audio/solar-impulse-2010.mp3
+          solar-impulse-2010.mp3: 0.50 MB
+[medium] GS-AS-01 public/audio/vaccins-arnm-2020.mp3
+          vaccins-arnm-2020.mp3: 0.50 MB
+[medium] GS-AS-01 public/audio/velo-libre-service-2007.mp3
+          velo-libre-service-2007.mp3: 0.56 MB
+[medium] GS-AS-01 public/hdr/museum.hdr
+          museum.hdr: 1.58 MB
+[medium] GS-AS-01 public/hdr/studio.hdr
+          studio.hdr: 1.44 MB
+[medium] GS-AS-01 public/models/decor/potted_plant_02.glb
+          potted_plant_02.glb: 0.60 MB
+[medium] GS-AS-01 public/models/exhibits/fin-du-paludisme-2040.glb
+          fin-du-paludisme-2040.glb: 0.85 MB
+[medium] GS-AS-01 public/models/exhibits/grande-muraille-verte-2007.glb
+          grande-muraille-verte-2007.glb: 1.38 MB
+[medium] GS-AS-01 public/models/exhibits/langue-des-signes-2029.glb
+          langue-des-signes-2029.glb: 0.92 MB
+[medium] GS-AS-01 public/models/exhibits/rosetta-philae-2014.glb
+          rosetta-philae-2014.glb: 1.24 MB
+[medium] GS-AS-01 public/models/exhibits/velo-libre-service-2007.glb
+          velo-libre-service-2007.glb: 0.49 MB
+[medium] GS-AS-01 public/models/exhibits/webb-2022.glb
+          webb-2022.glb: 0.90 MB
+[medium] GS-AS-01 public/models/props/vintage_radio_transceiver.glb
+          vintage_radio_transceiver.glb: 0.62 MB
+[medium] GS-AS-04 dist/assets/events-e51d7528.esm-BKGLYLK2.js
+          events-e51d7528.esm-BKGLYLK2.js: 526 KB
+[medium] GS-CS-04 examples/csharp/LoyerCalculator/RentReport.cs:24
+          if (late.Count() > 0)
+[medium] GS-JS-03 examples/js/balances.mjs:17  [interval 500 ms]
+          return setInterval(async () => onChange(await (await fetch(`${baseUrl}/balances`)).json()), 500);
+[medium] GS-PHP-04 examples/php/quittances.php:17
+          $retard = in_array($l['lot'], LOTS_EN_RETARD) ? 'RETARD' : '';    // GS-PHP-04
+[medium] GS-PY-04 examples/python/quittances.py:13
+          flag = "RETARD" if t["lot"] in LATE_LOTS else ""                             # GS-PY-04
+[medium] GS-SQL-01 examples/php/quittances.php:9
+          $locataires = $db->query("SELECT * FROM locataires WHERE immeuble_id = $immeubleId")->fetchAll();
+[medium] GS-SQL-01 examples/sql/loyers.sql:27
+          SELECT * FROM locataires WHERE immeuble_id = 12;
+[medium] GS-SQL-02 examples/sql/loyers.sql:36
+          SELECT id, nom FROM locataires WHERE LOWER(nom) LIKE '%dupont%';
+[medium] GS-SQL-02 examples/sql/loyers.sql:39
+          SELECT id, nom FROM locataires WHERE YEAR(entree_le) = 2025;
+[medium] GS-SQL-04 examples/sql/loyers.sql:42
+          SELECT id, email FROM locataires ORDER BY RAND() LIMIT 1;
+[low   ] GS-PHP-03 examples/php/quittances.php:11
+          for ($i = 0; $i < count($locataires); $i++) {                        // GS-PHP-03
+[low   ] GS-PY-05 examples/python/quittances.py:20
+          return len(f.readlines())                                                     # GS-PY-05
+[low   ] GS-SQL-03 examples/sql/loyers.sql:27  [no index starts with 'immeuble_id' in this file's schema]
+          SELECT * FROM locataires WHERE immeuble_id = 12;
+[low   ] GS-SQL-03 examples/sql/loyers.sql:31  [no index starts with 'locataire_id' in this file's schema]
+          JOIN paiements p ON p.locataire_id = l.id
+[low   ] GS-SQL-03 examples/sql/loyers.sql:32  [no index starts with 'paye_le' in this file's schema]
+          WHERE p.paye_le >= DATE '2026-11-01'
+Token estimate: the skill reads ~15,755 tokens (instructions 9,277 + context 6,478) instead of ~200,716 to read every file (7.5 %)
+-> C:/Users/USER/Desktop/master 2/nuit_info/musee/evidence/greenskill/scans/musee.json

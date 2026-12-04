@@ -17,7 +17,7 @@ Find resource waste, confirm it, fix it with the smallest diff, prove the gain. 
    ```
    (If `CLAUDE_SKILL_DIR` is not set, the script is at `.claude/skills/greenskill-analyser/scripts/scan.py`.)
    Do **not** read the whole repository first. Read only the files and lines the scan reports.
-   The scan ends with a token estimate: what reading the candidates' context will cost, against reading every file. On a large project (hundreds of candidates), start with `--severity high` and keep the rest for a later pass.
+   The scan ends with a token estimate: what reading the candidates' context will cost, against reading every file. On a large project (hundreds of candidates), start with `--severity high` and keep the rest for a later pass; the scan then lists the files with the most high-severity candidates: start with those that run often (exports, imports, API handlers, scheduled jobs).
 3. **Confirm in context.** For each finding, read about 30 lines around it and classify it as **CONFIRMED**, **FALSE POSITIVE** or **NEEDS MEASURE**. Use the pattern sheet for its ID:
    - `GS-CS-*` → [references/patterns-csharp.md](references/patterns-csharp.md)
    - `GS-JS-*` and `GS-3D-*` → [references/patterns-js.md](references/patterns-js.md)
@@ -32,7 +32,7 @@ Find resource waste, confirm it, fix it with the smallest diff, prove the gain. 
    For a FALSE POSITIVE you checked, offer to add `// greenskill-ok GS-XX-NN: reason` (or `#` in Python/PHP, `--` in SQL, `{/* */}` in JSX) on the line above: the next scans skip it and count it as accepted, so the audit only shows what is new.
 7. **Apply and test.** Apply the approved fixes, then run the project's tests, typecheck and lint. If a test breaks, fix or revert that change.
 8. **Measure** before and after where you can, following [references/measuring.md](references/measuring.md): micro-benchmark, allocations, request count, bundle size, FPS and draw calls, Lighthouse or EcoIndex. Ready-to-copy harnesses for C#, JavaScript and Python are in [scripts/bench_template/](scripts/bench_template/).
-9. **Report.** Write `GREENSKILL_REPORT.md` from [templates/report.md](templates/report.md), including the cost of the audit in tokens (the scan's estimate, plus what you wrote) against the measured gain, and whether the fix pays back.
+9. **Report.** Write `GREENSKILL_REPORT.md` from [templates/report.md](templates/report.md), including the cost of the audit in tokens against the measured gain, and whether the fix pays back. The scan's estimate counts only what you read; give the measured total when you can (`/cost` in the session, or `usage` and `total_cost_usd` from `claude -p --output-format json`), which also counts the instructions and the conversation re-sent at each turn.
 
 ## Rules
 

@@ -19,7 +19,7 @@ import time
 import warnings
 from dataclasses import asdict, dataclass, field
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 SKIP_DIRS = {
     "node_modules", ".git", ".svn", "bin", "obj", "coverage", "test-results", "playwright-report",
@@ -73,7 +73,10 @@ RULES = {
     "GS-CS-04": ("Materialising or counting just to test emptiness", "medium", "CPU, RAM"),
     "GS-CS-05": ("Database query inside a loop (N+1)", "high", "DB I/O, network"),
     "GS-CS-06": ("Disposable created without using", "medium", "RAM, handles"),
-    "GS-CS-07": ("Regex constructed inside a loop", "medium", "CPU"),
+    "GS-CS-07": ("Regex constructed inside a loop, or compiled again on every call", "medium", "CPU"),
+    "GS-CS-08": ("Sync over async: .Result / .Wait() blocks a thread for the whole I/O", "medium", "threads, RAM"),
+    "GS-CS-11": ("Awaited call per item inside a loop (one round trip per item)", "high", "network, DB I/O"),
+    "GS-CS-12": ("Whole table loaded before filtering (ToList/AsEnumerable, then Where/First/Count)", "high", "DB I/O, RAM"),
     "GS-JS-01": ("Network call inside a loop", "high", "network"),
     "GS-JS-02": ("DOM query or layout read inside a loop / frame", "medium", "CPU (reflow)"),
     "GS-JS-03": ("setInterval polling / timer-driven work", "medium", "CPU, network"),
@@ -82,6 +85,7 @@ RULES = {
     "GS-JS-06": ("String concatenation in a loop", "low", "CPU, RAM"),
     "GS-JS-07": ("Image without lazy loading or dimensions", "medium", "network, CPU (layout)"),
     "GS-JS-08": ("JSON round-trip deep copy", "low", "CPU, RAM"),
+    "GS-JS-11": ("Awaited call per item inside a loop (one round trip per item)", "medium", "network, I/O"),
     "GS-3D-01": ("Allocation inside the frame loop", "high", "CPU, RAM (GC), FPS"),
     "GS-3D-02": ("Scene traversal or sort every frame", "high", "CPU, FPS"),
     "GS-3D-03": ("Render loop never idles (no frameloop control)", "medium", "GPU, CPU, battery"),
@@ -141,8 +145,9 @@ class Scanner:
         name = os.path.basename(path)
         if re.search(r"\.(test|spec)\.\w+$", name) or name.startswith("test_") or name.endswith("_test.py"):
             return True
-        parts = set(self.rel(path).split("/")[:-1])
-        return bool(parts & TEST_DIRS)
+        parts = {p.lower() for p in self.rel(path).split("/")[:-1]}
+        # .NET puts tests in "Tests" folders and "*.Tests" projects (Nop.Tests, LoyerCalculator.Tests)
+        return bool(parts & TEST_DIRS) or any(p.endswith((".tests", ".test", ".unittests", ".integrationtests")) for p in parts)
 
     @staticmethod
     def is_generated(path: str, text: str) -> bool:
@@ -304,6 +309,25 @@ class Scanner:
     LOOP_HDR = re.compile(r"\b(for|foreach|while)\s*\(|\bdo\s*$|\.(forEach|ForEach)\s*\(|Parallel\.For(Each)?\s*\(")
     ITER_HDR = re.compile(r"\.(map|flatMap|filter|reduce|some|every|find|findIndex|Select|SelectMany|Where|Aggregate)\s*\(")
     FRAME_HDR = re.compile(r"\buseFrame\s*\(|\.setAnimationLoop\s*\(|\bonBeforeRender\s*=")
+    # the names a loop binds: what a per-item call passes on (GS-CS-11, GS-JS-11)
+    LOOP_VARS = (
+        re.compile(r"\bforeach\s*\(\s*(?:var|[\w.<>\[\]?,]+)\s+(\w+)\s+in\b"),  # C#: foreach (var x in ...)
+        re.compile(r"\bforeach\s*\(\s*(?:var\s*)?\(([^()]*)\)\s+in\b"),  # C#: foreach (var (a, b) in ...)
+        re.compile(r"\bfor\s*(?:await\s*)?\(\s*(?:const|let|var)\s+(\w+|\{[^}]*\}|\[[^\]]*\])\s+(?:of|in)\b"),  # JS: for...of / in
+        re.compile(r"\bfor\s*\(\s*(?:var|let|const|int|long|uint|short|byte)\s+(\w+)\s*="),  # for (int i = 0; ...)
+        re.compile(r"\.(?:forEach|ForEach|map|flatMap|Select|SelectMany)\s*\(\s*(?:async\s*)?(?:\(([^()]*)\)|(\w+))\s*=>"),
+        re.compile(r"Parallel\.ForEach(?:Async)?\s*\([^,]*,\s*(?:async\s*)?(?:\(([^()]*)\)|(\w+))\s*=>"),
+    )
+    NOT_NAMES = {"var", "const", "let", "int", "long", "string", "async", "await", "ref", "out", "in", "of", "_"}
+
+    def loop_vars(self, h: str) -> frozenset:
+        names = set()
+        for rx in self.LOOP_VARS:
+            for m in rx.finditer(h):
+                for g in m.groups():
+                    if g:
+                        names.update(w for w in re.findall(r"[A-Za-z_$][\w$]*", g) if w not in self.NOT_NAMES)
+        return frozenset(names)
 
     def scan_brace(self, path: str, ext: str, text: str):
         cs = ext == ".cs"
@@ -312,21 +336,33 @@ class Scanner:
         lines = text.split("\n")
         stack: list[str] = []  # block kinds: loop | iter | frame | block
         saved: list = []  # per open block: the header to resume after it (inline patterns), else None
+        loops: list = []  # per open block: (loop id, names it binds) for a loop or an iteration callback, else None
         header = []
         paren = 0
-        ctx = []  # per line: (in_loop, in_iter, in_frame)
+        ctx = []  # per line: (in_loop, in_iter, in_frame, loop names in scope, innermost loop id)
         carry_loop = False
+        carry_vars: tuple = (None, frozenset())
         for ln, s in enumerate(skel):
             paren_start = paren
             in_loop_line = carry_loop or "loop" in stack
             in_iter_line = "iter" in stack
             in_frame_line = "frame" in stack
+            open_loops = [x for x in loops if x]
+            line_vars = frozenset().union(*(x[1] for x in open_loops)) | carry_vars[1]
+            line_loop = carry_vars[0] if carry_vars[1] else (open_loops[-1][0] if open_loops else None)
             carry_loop = False
+            carry_vars = (None, frozenset())
+            opened_here: list = []  # loops opened on this line: a one-line body sees their names
             # a brace-less loop header governs its own line and the next one
             if self.LOOP_HDR.search(s) and "{" not in s:
                 in_loop_line = True
                 if not s.rstrip().endswith(";"):
                     carry_loop = True
+                    carry_vars = (("line", ln), self.loop_vars(s))
+                else:  # the whole loop on one line: its body sees the names it binds
+                    hv = self.loop_vars(s)
+                    if hv:
+                        line_vars, line_loop = line_vars | hv, ("line", ln)
             for ch in s:
                 if ch == "(":
                     paren += 1
@@ -343,6 +379,10 @@ class Scanner:
                         kind = "frame" if self.FRAME_HDR.search(h) else "loop" if self.LOOP_HDR.search(h) else "iter" if self.ITER_HDR.search(h) else "block"
                         saved.append(None)
                     stack.append(kind)
+                    lv = self.loop_vars(h) if kind == "loop" else frozenset()  # not map/Select: usually concurrent
+                    loops.append((("block", ln, len(stack)), lv) if lv else None)
+                    if lv:
+                        opened_here.append(loops[-1])
                     header = []
                     in_loop_line = in_loop_line or kind == "loop"
                     in_iter_line = in_iter_line or kind == "iter"
@@ -350,6 +390,7 @@ class Scanner:
                 elif ch == "}":
                     if stack:
                         stack.pop()
+                        loops.pop()
                         prev = saved.pop()
                         header = prev + ["{}"] if prev is not None else []
                     else:
@@ -365,7 +406,10 @@ class Scanner:
                 header = []
             if len(header) > 2000:
                 header = header[-2000:]
-            ctx.append((in_loop_line, in_iter_line, in_frame_line))
+            if opened_here:
+                line_vars = line_vars.union(*(x[1] for x in opened_here))
+                line_loop = opened_here[-1][0]
+            ctx.append((in_loop_line, in_iter_line, in_frame_line, line_vars, line_loop))
         if cs:
             self.rules_cs(path, code, lines, ctx)
         elif php:
@@ -447,10 +491,12 @@ class Scanner:
         for c in code:
             for m in re.finditer(r"\b(?:string|String)\s+(\w+)\s*=|\bvar\s+(\w+)\s*=\s*\$?@?\"", c):
                 str_vars.add(m.group(1) or m.group(2))
+        per_item: dict = {}  # GS-CS-11: loop id -> [first line, its text, the per-item calls]
         for i, c in enumerate(code):
-            in_loop, in_iter, _ = ctx[i]
+            in_loop, in_iter, _, lvars, lid = ctx[i]
             ln = i + 1
             raw = lines[i] if i < len(lines) else c
+            io_hit = False
             if in_loop:
                 m = re.search(r"\b(\w+)\s*\+=\s*(.*)", c)
                 if m and (m.group(1) in str_vars or '"' in m.group(2)):
@@ -461,12 +507,44 @@ class Scanner:
                         self.add("GS-CS-01", path, ln, raw)
                 if re.search(r"\.(Get|Post|Put|Patch|Delete|Send)Async\s*\(|\.(GetFromJson|PostAsJson|PutAsJson|GetString|GetByteArray|GetStream)Async\s*\(|\bDownload(String|Data)(TaskAsync)?\s*\(|WebRequest\.Create\s*\(|\bclient\.Execute(Async)?\s*\(", c):
                     self.add("GS-CS-02", path, ln, raw)
+                    io_hit = True
                 if re.search(r"\.(Find|FindAsync|FirstOrDefault|FirstOrDefaultAsync|SingleOrDefault|SingleOrDefaultAsync|ToListAsync|CountAsync|AnyAsync|ExecuteReader|ExecuteReaderAsync|ExecuteScalar|ExecuteScalarAsync|ExecuteNonQuery|ExecuteNonQueryAsync|Query|QueryAsync|QueryFirst\w*)\s*\(", c) and re.search(r"\b(_?db|_?context|_?ctx|\w*Context|\w*Repository|_?repo|cmd|command|_?conn(ection)?)\b", c, re.I):
                     self.add("GS-CS-05", path, ln, raw)
+                    io_hit = True
                 if re.search(r"\bnew\s+(SqlCommand|NpgsqlCommand|MySqlCommand)\s*\(", c):
                     self.add("GS-CS-05", path, ln, raw)
+                    io_hit = True
                 if re.search(r"\bnew\s+Regex\s*\(|\bRegex\.(IsMatch|Match|Matches|Replace|Split)\s*\(\s*\w+\s*,\s*\w+[^\"]*$", c):
                     self.add("GS-CS-07", path, ln, raw)
+            elif re.search(r"\b(?:var|Regex)\s+\w+\s*=\s*new\s+Regex\s*\(", c) \
+                    and "RegexOptions.Compiled" in c + " " + (code[i + 1] if i + 1 < len(code) else "") \
+                    and not re.search(r"\b(static|readonly|const|private|public|protected|internal)\b", c):
+                # a compiled regex built on every call: .NET generates and JIT-compiles IL each time (nopCommerce's Tokenizer)
+                self.add("GS-CS-07", path, ln, raw, note="RegexOptions.Compiled rebuilt on every call", severity="high")
+            # sync over async: the thread blocks for the whole I/O (nopCommerce's thumbnails, under a mutex)
+            if re.search(r"\w+Async\s*\([^;]*?\)\s*\.\s*(Result\b|Wait\s*\(\s*\)|GetAwaiter\s*\(\s*\)\s*\.\s*GetResult\s*\()", c):
+                self.add("GS-CS-08", path, ln, raw)
+            # an awaited call that passes on the loop's item: one round trip per item, whatever the service
+            # hides behind it (a web service, a database). Salvia's example n°2, and nopCommerce's export N+1
+            if lvars and lid is not None and not io_hit and "await" in c:
+                alt = "|".join(map(re.escape, sorted(lvars)))
+                names = re.compile(r"\b(" + alt + r")\b")
+                by_id = re.compile(r"\b(" + alt + r")\??\.\w*Id\b|\b(" + alt + r")Id\b")
+                for m in re.finditer(r"\bawait\s+[^;]*?\b(\w+Async)\s*(?:<[^>()]*>)?\s*\(", c):
+                    if self.CS_NOT_IO.match(m.group(1)) or not names.search(c, m.end()):
+                        continue
+                    entry = per_item.setdefault(lid, [ln, raw, [], False])
+                    if m.group(1) not in entry[2]:
+                        entry[2].append(m.group(1))
+                    # one entity fetched per item by its id: the textbook N+1 (high); other per-item calls: medium
+                    entry[3] = entry[3] or bool(re.search(r"By\w*Id\w*Async$", m.group(1)) or by_id.search(c, m.end()))
+                    break
+            # EF Core / LINQ: the whole table comes into memory, then the filter runs in C#
+            window = c + " " + (code[i + 1].strip() if i + 1 < len(code) else "")
+            if re.search(r"\.(ToList|ToArray|AsEnumerable|ToListAsync|ToArrayAsync)\(\)\)?\s*\.\s*(Where|First|FirstOrDefault|Single|SingleOrDefault|Last|LastOrDefault|Any|Count|Sum|Max|Min|OrderBy|OrderByDescending|Skip|Take)\s*\(", window) \
+                    and re.search(r"\b(_?db|_?context|_?ctx|\w*Context|\w*Repository|_?repo)\b|\.Table\b|\bSet<|\bDbSet\b", " ".join(code[max(0, i - 2):i + 1]), re.I) \
+                    and re.search(r"\.(ToList|ToArray|AsEnumerable|ToListAsync|ToArrayAsync)\(\)", c):
+                self.add("GS-CS-12", path, ln, raw)
             if re.search(r"\bnew\s+HttpClient\s*\(", c) and not re.search(r"\bstatic\b|\breadonly\b|AddSingleton|=>\s*new\s+HttpClient", c):
                 self.add("GS-CS-03", path, ln, raw, severity="high" if in_loop else None)
             if re.search(r"\.ToList\(\)\s*\.\s*(Count|Any)\b|\.ToArray\(\)\s*\.\s*(Length|Any)\b|\.Count\(\)\s*(>|!=)\s*0|\.Count\(\)\s*==\s*0|\.Count\(\)\s*>=\s*1", c):
@@ -474,14 +552,40 @@ class Scanner:
             m = re.search(r"\bnew\s+(SqlConnection|NpgsqlConnection|MySqlConnection|FileStream|StreamReader|StreamWriter|BinaryReader|BinaryWriter|MemoryStream|Process|HttpResponseMessage|Bitmap)\s*\(", c)
             if m and not re.search(r"\busing\b|\breturn\b|=>", c):
                 self.add("GS-CS-06", path, ln, raw, severity="high" if in_loop else None)
+        self.emit_per_item("GS-CS-11", path, per_item)
+
+    def emit_per_item(self, rid: str, path: str, per_item: dict):
+        """One candidate per loop, on its first per-item call: the fix (load every item at once) is per loop."""
+        for first, raw, calls, *by_id in per_item.values():
+            more = f" + {len(calls) - 1} more: {', '.join(calls[1:4])}" if len(calls) > 1 else ""
+            sev = ("high" if by_id[0] else "medium") if by_id else None
+            self.add(rid, path, first, raw, note=f"per-item call {calls[0]}{more}", severity=sev)
+
+    # awaited calls that are no round trip to batch: buffered writers, logs, timers, reads of distinct files
+    CS_NOT_IO = re.compile(r"^(Write\w*|Flush\w*|Log\w*|CopyTo\w*|Delay|Yield|WaitAsync|WhenAll|WhenAny|Read(Line|ToEnd|Block|All\w*)?Async|DisposeAsync|MoveNextAsync)$")
+
+    # awaited calls that are not I/O: timers, test steps, dynamic imports
+    JS_NOT_IO = re.compile(r"^(sleep|delay|wait\w*|setTimeout|tick|nextTick|act|expect|import|Promise|Promise\.\w+|requestAnimationFrame|page\.\w+|locator\.\w+|\w+\.(click|fill|press|type|hover|waitFor\w*))$")
 
     def rules_js(self, path, code, lines, ctx, text):
+        per_item: dict = {}  # GS-JS-11: loop id -> [first line, its text, the per-item calls]
         for i, c in enumerate(code):
-            in_loop, in_iter, in_frame = ctx[i]
+            in_loop, in_iter, in_frame, lvars, lid = ctx[i]
             ln = i + 1
             raw = lines[i] if i < len(lines) else c
+            io_hit = False
             if in_loop and re.search(r"\bfetch\s*\(|\baxios(\.\w+)?\s*\(|\$\.(ajax|get|post)\s*\(|\bawait\s+\w*(api|client|http)\w*\.(get|post|put|patch|delete|request)\s*\(", c, re.I):
                 self.add("GS-JS-01", path, ln, raw)
+                io_hit = True
+            if lvars and lid is not None and not io_hit and "await" in c:
+                names = re.compile(r"(?<![\w$.])(" + "|".join(map(re.escape, sorted(lvars))) + r")\b")
+                for m in re.finditer(r"\bawait\s+(?:new\s+)?([\w$]+(?:\??\.[\w$]+)*)\s*\(", c):
+                    callee = m.group(1).replace("?.", ".")
+                    if not self.JS_NOT_IO.match(callee) and names.search(c, m.end()):
+                        entry = per_item.setdefault(lid, [ln, raw, []])
+                        if callee not in entry[2]:
+                            entry[2].append(callee)
+                        break
             if (in_loop or in_frame) and re.search(r"document\.(querySelector(All)?|getElementById|getElementsBy\w+)\s*\(|\.(offset(Height|Width|Top|Left)|client(Height|Width)|scroll(Height|Width))\b|getBoundingClientRect\s*\(|getComputedStyle\s*\(", c):
                 self.add("GS-JS-02", path, ln, raw, severity="high" if in_frame else None)
             if re.search(r"\bsetInterval\s*\(", c):
@@ -514,6 +618,7 @@ class Scanner:
                     self.add("GS-3D-01", path, ln, raw, severity="medium", note="array/object allocation")
                 if re.search(r"\.traverse(Visible)?\s*\(|\.getObjectBy(Name|Property|Id)\s*\(|\.sort\s*\(", c):
                     self.add("GS-3D-02", path, ln, raw)
+        self.emit_per_item("GS-JS-11", path, per_item)
         # canvases
         for m in re.finditer(r"<Canvas\b", text):
             ln = text.count("\n", 0, m.start()) + 1
@@ -714,6 +819,8 @@ def main(argv=None):
     ap.add_argument("--include-tests", action="store_true")
     ap.add_argument("--severity", choices=["high", "medium", "low"], default="low",
                     help="lowest severity to report (high: a first pass on a large project)")
+    ap.add_argument("--fail-on", choices=["high", "medium", "low"],
+                    help="CI: exit with code 1 when a candidate of this severity or worse is found")
     args = ap.parse_args(argv)
     if not os.path.exists(args.path):
         print(f"path not found: {args.path}", file=sys.stderr)
@@ -730,6 +837,16 @@ def main(argv=None):
     print(f"GreenSkill scan v{VERSION}: {rep.files_scanned} files, {rep.lines_scanned} lines in {rep.duration_ms} ms -> {len(rep.findings)} candidates{accepted}")
     for rid in sorted(counts):
         print(f"  {rid:9} x{counts[rid]:<3} {RULES[rid][0]}")
+    if len(rep.findings) > args.max_print:  # a large project: where to start reading
+        per_file: dict[str, int] = {}
+        for f in rep.findings:
+            if f.severity == "high" and f.line:
+                per_file[f.file] = per_file.get(f.file, 0) + 1
+        top = sorted(per_file.items(), key=lambda x: -x[1])[:8]
+        if top:
+            print("Files with the most high-severity candidates (start there):")
+            for file, n in top:
+                print(f"  {n:>4}  {file}")
     for f in rep.findings[: args.max_print]:
         loc = f"{f.file}:{f.line}" if f.line else f.file
         note = f"  [{f.note}]" if f.note else ""
@@ -742,6 +859,13 @@ def main(argv=None):
         print(f"... {len(rep.findings) - args.max_print} more in {args.out}")
     if args.out != "-":
         print(f"-> {args.out}")
+    if args.fail_on:
+        rank = {"high": 0, "medium": 1, "low": 2}
+        worst = [f for f in rep.findings if rank[f.severity] <= rank[args.fail_on]]
+        if worst:
+            print(f"FAIL: {len(worst)} candidate(s) at severity {args.fail_on} or worse"
+                  " (review them, then fix or mark them greenskill-ok)", file=sys.stderr)
+            return 1
     return 0
 
 
