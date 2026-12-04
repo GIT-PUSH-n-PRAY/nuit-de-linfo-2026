@@ -182,6 +182,47 @@ export function InspectRig({ nav }: { nav: Nav }) {
     if (camera.position.distanceTo(goal.eye) < 0.03) setOrbiting(key);
   });
 
+  // A picture is left with the mouse alone, as the visitor would look away from it: dragging (mouse
+  // or finger) or turning the wheel backwards while the picture is not zoomed in hands the view back
+  // to the walk, and the same drag goes on turning it (MuseumExperience). Zoomed in, a drag still
+  // moves the picture; zoomed back out, the next one leaves. Objects keep drag-to-turn; Échap works too.
+  const gl = useThree((s) => s.gl);
+  const ready = !!inspect && inspect.mode !== "model" && !!controls && orbiting === key && !goal?.station;
+  useEffect(() => {
+    if (!ready || !controls) return;
+    const el = gl.domElement;
+    const rest = camera.position.distanceTo(controls.target); // as it arrived: not zoomed in
+    const zoomed = () => camera.position.distanceTo(controls.target) < rest - 0.05;
+    let down: { x: number; y: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      down = e.isPrimary ? { x: e.clientX, y: e.clientY } : null; // a second finger pinches
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down || !e.isPrimary || zoomed()) return;
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12) return;
+      down = null;
+      nav.back();
+    };
+    const onUp = () => {
+      down = null;
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY > 0 && !zoomed()) nav.back();
+    };
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    el.addEventListener("wheel", onWheel, { passive: true });
+    return () => {
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("wheel", onWheel);
+    };
+  }, [ready, controls, gl, camera, nav]);
+
   // arrows and +/- also turn and zoom, for keyboard visitors
   useEffect(() => {
     if (!inspect || !controls) return;
