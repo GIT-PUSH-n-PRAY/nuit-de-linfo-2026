@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { frugalRenderer } from "../../../three/renderer";
 import { useReducedMotion } from "../../../hooks/useReducedMotion";
 import type { Wing } from "../../../lib/era";
 import {
@@ -52,8 +53,14 @@ function SpotPool({ stations }: { stations: Station[] }) {
     [lights, scene],
   );
 
+  // GS-3D-01/02: sorted in place, and only when the camera has moved along the hall
+  const order = useMemo(() => [...stations], [stations]);
+  const lastZ = useRef(Infinity);
   useFrame(() => {
-    const near = [...stations].sort((a, b) => Math.abs(a.z - camera.position.z + 2) - Math.abs(b.z - camera.position.z + 2)).slice(0, SPOTS);
+    if (Math.abs(camera.position.z - lastZ.current) < 0.1) return;
+    lastZ.current = camera.position.z;
+    const z = camera.position.z - 2;
+    const near = order.sort((a, b) => Math.abs(a.z - z) - Math.abs(b.z - z));
     lights.forEach((l, i) => {
       const s = near[i];
       if (!s) {
@@ -89,6 +96,7 @@ function Rig({ layout, focus, walk, onWing, onDepth }: RigProps) {
   const { camera, pointer, scene } = useThree();
   const reduced = useReducedMotion();
   const look = useRef(new THREE.Vector3());
+  const aim = useMemo(() => new THREE.Vector3(), []);
   const lastWing = useRef<Wing | null>(null);
   const started = useRef(false);
 
@@ -103,7 +111,7 @@ function Rig({ layout, focus, walk, onWing, onDepth }: RigProps) {
     const k = reduced ? 1 : 1 - Math.exp(-dt * 2.4);
     camera.position.lerp(goal.position, k);
     look.current.lerp(goal.target, k);
-    const target = look.current.clone();
+    const target = aim.copy(look.current);
     if (!reduced && !focus) {
       target.x += pointer.x * 2.2;
       target.y += pointer.y * 0.8;
@@ -174,6 +182,7 @@ export default function MuseumScene({ layout, focusedId, hoveredId, accent, walk
       camera={{ fov: 55, near: 0.1, far: 120, position: [0, 2.2, OVERVIEW_Z + 7] }}
       dpr={[1, 1.5]}
       gl={{ antialias: true, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 0.9 }}
+      onCreated={frugalRenderer}
       aria-hidden="true"
     >
       <color attach="background" args={["#1b1916"]} />
