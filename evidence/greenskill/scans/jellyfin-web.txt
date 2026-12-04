@@ -1,0 +1,94 @@
+GreenSkill scan v1.3.0: 643 files, 82925 lines in 2659.3 ms -> 260 candidates
+  GS-JS-02  x3   DOM query or layout read inside a loop / frame
+  GS-JS-03  x17  setInterval polling / timer-driven work
+  GS-JS-04  x10  High-frequency listener without passive / throttle
+  GS-JS-06  x223 String concatenation in a loop
+  GS-JS-07  x3   Image without lazy loading or dimensions
+  GS-PY-04  x2   Membership test on a list inside a loop
+  GS-PY-05  x2   Whole file read into memory
+Files with the most high-severity candidates (start there):
+     1  src/elements/emby-slider/emby-slider.js
+     1  src/scripts/gamepadtokey.js
+[high  ] GS-JS-03 src/elements/emby-slider/emby-slider.js:638  [interval 100 ms]
+          range.interval = setInterval(updateValues.bind(range, true), 100);
+[high  ] GS-JS-03 src/scripts/gamepadtokey.js:376  [interval 20 ms]
+          inputLoopTimer = setInterval(runInputLoop, 20);
+[medium] GS-JS-02 src/components/actionSheet/actionSheet.ts:76
+          const box = elem.getBoundingClientRect();
+[medium] GS-JS-02 src/components/backdrop/backdrop.js:100
+          document.querySelectorAll('.backdropImage').forEach(elem => {
+[medium] GS-JS-02 src/components/scrollManager.js:250
+          const styles = window.getComputedStyle(parent);
+[medium] GS-JS-03 src/apps/dashboard/routes/backups/index.tsx:127  [interval not literal]
+          const serverCheckInterval = setInterval(() => {
+[medium] GS-JS-03 src/apps/legacy/controllers/session/login/index.js:93  [interval not literal]
+          const interval = setInterval(async () => {
+[medium] GS-JS-03 src/components/guide/guide.js:191  [interval not literal]
+          autoRefreshInterval = setInterval(function () {
+[medium] GS-JS-03 src/components/upnextdialog/upnextdialog.js:213  [interval 400 ms]
+          if (!instance.showStaticNextText) instance._countdownTextTimeout = setInterval(setNextVideoText.bind(instance), 400);
+[medium] GS-JS-03 src/elements/emby-itemscontainer/emby-itemscontainer.js:415  [interval not literal]
+          itemsContainer.refreshInterval = setInterval(itemsContainer.notifyRefreshNeeded.bind(itemsContainer), intervalMs);
+[medium] GS-JS-03 src/plugins/logoScreensaver/plugin.js:142  [interval 3000 ms]
+          interval = setInterval(animate, 3000);
+[medium] GS-JS-03 src/plugins/youtubePlayer/plugin.js:126  [interval 500 ms]
+          instance.timeUpdateInterval = setInterval(onTimeUpdate.bind(instance), 500);
+[medium] GS-JS-03 src/scripts/libraryMenu.js:204  [interval 1000 ms]
+          setInterval(function() {
+[medium] GS-JS-03 src/scripts/multiDownload.js:13  [interval 1000 ms]
+          const interval = setInterval(function () {
+[medium] GS-JS-04 src/apps/dashboard/routes/logs/file.tsx:83  [scroll]
+          document.addEventListener('scroll', onScroll);
+[medium] GS-JS-04 src/apps/legacy/controllers/lyrics.js:250  [wheel]
+          document.addEventListener('wheel', onWheelOrTouchMove);
+[medium] GS-JS-04 src/apps/legacy/controllers/lyrics.js:251  [touchmove]
+          document.addEventListener('touchmove', onWheelOrTouchMove);
+[medium] GS-JS-04 src/apps/legacy/controllers/playback/video/index.js:1711  [wheel]
+          document.addEventListener('wheel', onWheel);
+[medium] GS-JS-04 src/components/OffsetAppBar.tsx:57  [resize]
+          window.addEventListener('resize', updateHeight);
+[medium] GS-JS-04 src/lib/navdrawer/navdrawer.js:90  [scroll]
+          scrollContainer.addEventListener('scroll', disableEvent);
+[medium] GS-JS-04 src/plugins/bookPlayer/plugin.js:203  [pointermove]
+          iframe.addEventListener('pointermove', (event) => document.dispatchEvent(new PointerEvent(event.type, event)));
+[medium] GS-JS-04 src/plugins/youtubePlayer/plugin.js:179  [resize]
+          window.addEventListener('resize', resizeListener);
+[medium] GS-JS-04 src/plugins/youtubePlayer/plugin.js:182  [resize]
+          window.addEventListener('resize', resizeListener);
+[medium] GS-JS-04 src/scripts/screensavermanager.js:70  [mousemove]
+          window.addEventListener('mousemove', hide, true);
+[medium] GS-JS-07 src/apps/dashboard/features/devices/components/DeviceNameCell.tsx:8  [missing loading, width, height]
+          <img
+[medium] GS-JS-07 src/components/Image.tsx:41  [missing loading, height]
+          <img
+[medium] GS-JS-07 src/components/toolbar/ServerButton.tsx:20  [missing loading, width, height]
+          <img
+[medium] GS-PY-04 scripts/source.py:35
+          if key in keysus:
+[medium] GS-PY-04 scripts/source.py:37
+          elif key not in missing:
+[low   ] GS-JS-03 src/components/backdrop/backdrop.js:230  [interval 10000 ms]
+          rotationInterval = setInterval(onRotationInterval, 10000);
+[low   ] GS-JS-03 src/components/mediainfo/mediainfo.js:372  [interval 60000 ms]
+          const interval = setInterval(() => {
+[low   ] GS-JS-03 src/elements/emby-progressbar/AutoTimeProgressBar.tsx:48  [interval 60000 ms]
+          timerRef.current = setInterval(onAutoTimeProgress, 60000);
+[low   ] GS-JS-03 src/elements/emby-progressbar/emby-progressbar.js:25  [interval 60000 ms]
+          this.timeInterval = setInterval(onAutoTimeProgress.bind(this), 60000);
+[low   ] GS-JS-03 src/scripts/mouseManager.js:119  [interval 5000 ms]
+          mouseInterval = setInterval(onMouseInterval, 5000);
+[low   ] GS-JS-03 src/scripts/screensavermanager.js:154  [interval 5000 ms]
+          setInterval(onInterval, 5000);
+[low   ] GS-JS-06 src/apps/legacy/controllers/movies/moviegenres.js:149
+          html += '<div class="verticalSection">';
+[low   ] GS-JS-06 src/apps/legacy/controllers/movies/moviegenres.js:150
+          html += '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left">';
+[low   ] GS-JS-06 src/apps/legacy/controllers/movies/moviegenres.js:151
+          html += '<a is="emby-linkbutton" href="' + appRouter.getRouteUrl(item, {
+[low   ] GS-JS-06 src/apps/legacy/controllers/movies/moviegenres.js:155
+          html += '<h2 class="sectionTitle sectionTitle-cards">';
+[low   ] GS-JS-06 src/apps/legacy/controllers/movies/moviegenres.js:157
+          html += '</h2>';
+Token estimate: the skill reads ~48,255 tokens (instructions 4,244 + context 44,011) instead of ~713,779 to read every file (6.7 %)
+... 220 more in C:/Users/USER/Desktop/master 2/nuit_info/musee/evidence/greenskill/scans/jellyfin-web.json
+-> C:/Users/USER/Desktop/master 2/nuit_info/musee/evidence/greenskill/scans/jellyfin-web.json

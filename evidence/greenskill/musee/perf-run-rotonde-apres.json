@@ -1,0 +1,92 @@
+[
+  {
+    "key": "high",
+    "label": "High · dGPU",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 Ti with Max-Q Design (0x00001F95) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "loadMs": 25450,
+    "phases": [
+      {
+        "name": "rotunde (immobile)",
+        "avgFps": 57.13621339711329,
+        "p95Ms": 20.900000000001455,
+        "worstMs": 131.89999999999782,
+        "hitches": 1,
+        "longTasks": [
+          128
+        ],
+        "calls": 898,
+        "triangles": 1988496,
+        "programs": 123
+      },
+      {
+        "name": "rotunde (tourne)",
+        "avgFps": 27.769925337146827,
+        "p95Ms": 34.599999999998545,
+        "worstMs": 805.5999999999985,
+        "hitches": 7,
+        "longTasks": [
+          484,
+          511,
+          263,
+          265,
+          810,
+          483,
+          257
+        ],
+        "calls": 939,
+        "triangles": 1599864,
+        "programs": 137
+      },
+      {
+        "name": "aile (marche)",
+        "avgFps": 44.11446455028212,
+        "p95Ms": 27.799999999995634,
+        "worstMs": 965.0999999999985,
+        "hitches": 6,
+        "longTasks": [
+          252,
+          247,
+          969,
+          287,
+          329,
+          54,
+          51
+        ],
+        "calls": 424,
+        "triangles": 443638,
+        "programs": 145
+      },
+      {
+        "name": "œuvre (devant)",
+        "avgFps": 88.0653914664803,
+        "p95Ms": 14.099999999998545,
+        "worstMs": 298.6999999999971,
+        "hitches": 1,
+        "longTasks": [],
+        "calls": 194,
+        "triangles": 178456,
+        "programs": 145
+      },
+      {
+        "name": "retour rotunde",
+        "avgFps": 63.02066878398376,
+        "p95Ms": 27.799999999995634,
+        "worstMs": 55.5,
+        "hitches": 1,
+        "longTasks": [
+          58
+        ],
+        "calls": 1147,
+        "triangles": 1727126,
+        "programs": 145
+      }
+    ],
+    "programs": [
+      122,
+      145
+    ],
+    "step": null,
+    "errors": [],
+    "runs": 1
+  }
+]

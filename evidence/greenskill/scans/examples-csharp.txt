@@ -1,0 +1,15 @@
+GreenSkill scan v1.3.0: 4 files, 184 lines in 11.2 ms -> 4 candidates
+  GS-CS-01  x1   String concatenation in a loop
+  GS-CS-03  x1   new HttpClient per call
+  GS-CS-04  x1   Materialising or counting just to test emptiness
+  GS-CS-11  x1   Awaited call per item inside a loop (one round trip per item)
+[high  ] GS-CS-01 LoyerCalculator/RentReport.cs:16
+          csv += t.Id + ";" + t.Name + ";" + t.Lot + ";" + t.Rent + ";" + t.Charges + ";" + balance + "\n";
+[high  ] GS-CS-03 LoyerCalculator/RentReport.cs:31
+          using var http = new HttpClient();
+[high  ] GS-CS-11 LoyerCalculator/RentReport.cs:15  [per-item call GetBalanceAsync]
+          var balance = await service.GetBalanceAsync(t.Id);
+[medium] GS-CS-04 LoyerCalculator/RentReport.cs:24
+          if (late.Count() > 0)
+Token estimate: the skill reads ~4,476 tokens (instructions 4,011 + context 465) instead of ~1,919 to read every file (75.5 %)
+-> greenskill-findings.json

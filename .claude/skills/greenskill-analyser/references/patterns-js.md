@@ -45,6 +45,20 @@ Good: `loading="lazy" decoding="async" width height`, modern formats (AVIF/WebP)
 ### GS-JS-08: JSON parse/stringify for deep copy in hot code (auto)
 Use `structuredClone`, or better, avoid the copy.
 
+### GS-JS-11: awaited call per item inside a loop (auto)
+**Why it wastes:** `for (const id of ids) { await api.load(id) }` makes one round trip per item, one after the other: N times the latency, N requests for the server. The scanner flags an `await` whose arguments use the loop variable (`fetch`/`axios` already have GS-JS-01). ESLint's `no-await-in-loop` is the same idea.
+
+Bad:
+```js
+for (const id of ids) totals.push(await getBalance(id));     // 500 ids = 500 requests, in series
+```
+Good: one batch request; if the API can't batch, at least run them concurrently with a limit.
+```js
+const totals = await getBalances(ids);                       // 1 request
+// or: await Promise.all(ids.map((id) => getBalance(id)))    // N requests, but in parallel
+```
+**False-positive traps:** steps that must run in order (a migration, a measurement that must not overlap another, a rate limit). Local work that only looks async (image conversion, timers). Write `// greenskill-ok GS-JS-11: reason` once checked.
+
 ### GS-JS-09: a heavy library loaded on every route (manual)
 three.js, chart libraries and editors imported from the root layout or the entry chunk. Use `React.lazy(() => import(...))`, a route-level split, and `manualChunks` so the vendor chunk caches separately. Defer non-essential decoration until idle (`requestIdleCallback`).
 
@@ -89,7 +103,7 @@ Good: drei `<PerformanceMonitor onDecline={...} onIncline={...}>` to step qualit
 Good: `useEffect(() => () => { geo.dispose(); mat.dispose(); tex.dispose(); }, [geo, mat, tex])`.
 **False-positive traps:** shared or cached resources (from `useGLTF`, a module-level cache) must NOT be disposed per component.
 
-### GS-3D-06: geometry or material created in render without memo (auto)
+### GS-3D-06: geometry or material created in render without memo (manual)
 `new THREE.BoxGeometry()` in the component body re-creates the GPU buffer on every React render. Use `useMemo` or JSX (`<boxGeometry />`).
 
 ### GS-3D-07: many identical meshes (manual)

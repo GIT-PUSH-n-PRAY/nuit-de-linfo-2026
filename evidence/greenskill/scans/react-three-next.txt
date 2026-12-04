@@ -1,0 +1,15 @@
+GreenSkill scan v1.3.0: 16 files, 694 lines in 27.9 ms -> 4 candidates
+  GS-3D-03  x1   Render loop never idles (no frameloop control)
+  GS-3D-04  x1   No adaptive quality / high pixel ratio
+  GS-3D-05  x1   GPU resources created without dispose
+  GS-AS-03  x1   No long cache for static files
+[medium] GS-3D-03 src/components/canvas/Scene.jsx:11  [no frameloop prop: renders continuously]
+          <Canvas {...props}
+[medium] GS-3D-04 src/components/canvas/Scene.jsx:11  [no dpr cap, no PerformanceMonitor/AdaptiveDpr in project]
+          <Canvas {...props}
+[medium] GS-3D-05 src/templates/hooks/usePostprocess.jsx:6  [3 imperative GPU object(s), no dispose() in this file]
+          const geometry = new THREE.BufferGeometry()
+[medium] GS-AS-03 public
+          no Cache-Control / max-age rule found in hosting config
+Token estimate: the skill reads ~5,052 tokens (instructions 4,430 + context 622) instead of ~5,566 to read every file (50.5 %)
+-> C:/Users/USER/Desktop/master 2/nuit_info/musee/evidence/greenskill/scans/react-three-next.json

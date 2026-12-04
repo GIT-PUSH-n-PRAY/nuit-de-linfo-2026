@@ -6,7 +6,9 @@ import * as THREE from "three";
 import {
   bayView,
   isWalkable,
+  ENTRANCE_SPAWN,
   route,
+  ROTUNDA_POSE,
   SPAWN,
   walkTowards,
   wingEntrance,
@@ -49,10 +51,15 @@ export interface Nav {
   look: (dYaw: number, dPitch: number) => void;
   step: (metres: number, sideways?: boolean) => void;
   goTo: (x: number, z: number, arrival?: { yaw: number; pitch: number }) => void;
+  /** be led (the guided tour): the body goes to (x, z) now, turned towards yaw (unchanged if null) */
+  lead: (x: number, z: number, yaw: number | null, pitch: number) => void;
   /** be there at once (changing room from the site's menu) */
   teleport: (pose: Pose) => void;
   goWing: (index: number) => void;
+  /** the rotunda */
   goHome: () => void;
+  /** back out to the forecourt, facing the facade */
+  goEntrance: () => void;
   approach: (id: string) => void;
   inspect: (id: string, mode: InspectMode) => void;
   back: () => void;
@@ -106,6 +113,14 @@ export function createNav(plan: MuseumPlan, start: Pose = SPAWN): Nav {
       nav.path = route(plan, nav.target, goal);
       nav.arrival = arrival ?? null;
     },
+    lead: (x, z, yaw, pitch) => {
+      nav.path.length = 0; // in place: called every frame
+      nav.arrival = null;
+      nav.target.x = x;
+      nav.target.z = z;
+      if (yaw !== null) nav.target.yaw += angleDelta(nav.target.yaw, yaw);
+      nav.target.pitch = pitch;
+    },
     teleport: (pose) => {
       Object.assign(nav.pose, pose);
       Object.assign(nav.target, pose);
@@ -122,7 +137,11 @@ export function createNav(plan: MuseumPlan, start: Pose = SPAWN): Nav {
     },
     goHome: () => {
       nav.set({ focus: null, inspect: null });
-      nav.goTo(SPAWN.x, SPAWN.z, { yaw: SPAWN.yaw, pitch: SPAWN.pitch });
+      nav.goTo(ROTUNDA_POSE.x, ROTUNDA_POSE.z, { yaw: ROTUNDA_POSE.yaw, pitch: ROTUNDA_POSE.pitch });
+    },
+    goEntrance: () => {
+      nav.set({ focus: null, inspect: null });
+      nav.goTo(ENTRANCE_SPAWN.x, ENTRANCE_SPAWN.z, { yaw: ENTRANCE_SPAWN.yaw, pitch: ENTRANCE_SPAWN.pitch });
     },
     approach: (id) => {
       const b = plan.bays.find((x) => x.exhibit.id === id);

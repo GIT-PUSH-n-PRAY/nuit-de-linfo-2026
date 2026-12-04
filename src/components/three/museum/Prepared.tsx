@@ -11,6 +11,12 @@ import { flagShadows, markCompiled } from "./quality";
 import { addPending, removePending } from "./pending";
 import { flagDetail } from "./detail";
 
+/**
+ * The longest a boundary stays hidden waiting for its compile: three's compileAsync waits for every
+ * material it saw, and one replaced meanwhile (a text whose glyphs arrived late) is never ready.
+ */
+const COMPILE_WAIT_MS = 5000;
+
 export function Prepared({ children }: { children: ReactNode }) {
   const ref = useRef<THREE.Group>(null);
   const { gl, camera, scene } = useThree();
@@ -25,7 +31,7 @@ export function Prepared({ children }: { children: ReactNode }) {
     // compile() runs synchronously inside compileAsync while the group is visible; then the group
     // stays hidden until its programs are linked and its textures uploaded
     g.visible = true;
-    const compiled = gl.compileAsync(g, camera, scene).catch(() => {});
+    const compiled = Promise.race([gl.compileAsync(g, camera, scene).catch(() => {}), new Promise<void>((r) => setTimeout(r, COMPILE_WAIT_MS))]);
     markCompiled(g);
     g.visible = false;
     void compiled
