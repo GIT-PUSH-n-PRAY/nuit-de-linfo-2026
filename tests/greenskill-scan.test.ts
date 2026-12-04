@@ -54,16 +54,39 @@ describe.skipIf(!python)("GreenSkill scanner", () => {
     }
   });
 
+  it("ends a one-line frame callback at the end of its line (code without semicolons)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "gs-asi-"));
+    try {
+      const src = ["const Spin = forwardRef((props, ref) => {", "  useFrame((_, d) => (ref.current.rotation.y += d))", "  return <mesh {...props} />", "})", ""];
+      writeFileSync(join(dir, "Spin.jsx"), src.join("\n"));
+      expect(scan(dir).findings).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("stays frugal: the whole museum in a few seconds at most", () => {
     expect(scan("src").duration_ms).toBeLessThan(5000);
   });
 });
 
 describe.skipIf(!python)("GreenSkill download", () => {
-  it("public/greenskill-analyser.zip is the current skill (run python scripts/greenskill-zip.py)", () => {
+  it("public/greenskill-analyser.zip is OS-independent and matches the current skill", () => {
     const before = readFileSync("public/greenskill-analyser.zip");
-    const r = spawnSync(python!, ["scripts/greenskill-zip.py"], { encoding: "utf8" });
+    const r = spawnSync(python!, ["scripts/greenskill-zip.py", "--check"], { encoding: "utf8" });
     expect(r.status, r.stderr).toBe(0);
     expect(readFileSync("public/greenskill-analyser.zip").equals(before)).toBe(true);
+  });
+
+  it("rejects a stale or corrupted skill archive in --check mode", () => {
+    const dir = mkdtempSync(join(tmpdir(), "gs-zip-"));
+    try {
+      const bad = join(dir, "stale.zip");
+      writeFileSync(bad, "not-a-valid-zip");
+      const r = spawnSync(python!, ["scripts/greenskill-zip.py", "--check", bad], { encoding: "utf8" });
+      expect(r.status).not.toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -1,6 +1,6 @@
 # Rapport GreenSkill : Le Musée du Futur
 
-Rapport produit par la skill [`greenskill-analyser`](.claude/skills/greenskill-analyser/) (défi Salvia Développement, Nuit de l'Info 2026) sur le code du sujet national, et sur les exemples métier de [`examples/`](examples/).
+Rapport produit par la skill [`greenskill-analyser`](.claude/skills/greenskill-analyser/) (défi Salvia Développement, Nuit de l'Info 2026) sur le code du sujet national, sur les exemples métier de [`examples/`](examples/), et sur quatre projets open source (section 3), avec le coût en tokens de chaque audit face au gain obtenu (section 4).
 
 - **Date :** 4 décembre 2026 · **Périmètre :** le dépôt entier (`src/`, `scripts/`, `server/`, `examples/`, `public/`) · **Langages :** TypeScript/React/three.js, JavaScript, C#, Python, PHP, SQL, ressources web
 - **Scan :** 197 fichiers, 19 593 lignes en 0,9 à 1,5 s selon la charge de la machine → 75 candidats : 26 vérifiés et acceptés dans le code (`greenskill-ok`), 23 dans les exemples « avant » (voulus), 21 fichiers statiques lourds, 5 restants, détaillés plus bas
@@ -21,6 +21,7 @@ Rapport produit par la skill [`greenskill-analyser`](.claude/skills/greenskill-a
 | C# : appels au web service des soldes (200 locataires) | 200 | 1 | −99,5 % |
 | JavaScript : requêtes HTTP pour exporter 500 soldes | 500 | 1 | −99,8 % |
 | Python : appels HTTP + requêtes SQL pour 300 quittances | 300 + 300 | 1 + 1 | −99,7 % |
+| nopCommerce (open source) : allers-retours à la base pour exporter 2 000 produits, cache vide (reproduction) | 6 165 | 6 | −99,9 % |
 
 Seules des valeurs mesurées figurent ici : même machine, même entrée, avant puis après. Méthodes en fin de rapport.
 
@@ -120,6 +121,77 @@ Ils reprennent les deux exemples du sujet Salvia (concaténation de chaînes en 
 | `examples/sql/loyers.sql` | GS-SQL-01 à 04 | colonnes nommées, index sur les colonnes filtrées et jointes, colonne normalisée au lieu de `LOWER(…) LIKE '%…'`, intervalle au lieu de `YEAR(…)`, tirage par identifiant au lieu de `ORDER BY RAND()` | non mesuré (pas de base chargée) |
 
 Reproduire : `dotnet test examples/csharp/LoyerCalculator.Tests` puis `dotnet run -c Release --project examples/csharp/LoyerCalculator` ; `node examples/js/bench-balances.mjs` ; `python examples/python/bench_quittances.py`.
+
+## 3. Projets open source
+
+Le défi demande de montrer la skill sur des projets open source. Nous l'avons lancée, sans rien y préparer, sur quatre dépôts publics clonés tels quels (`git clone --depth 1`, versions du 4 décembre 2026), puis appliqué la méthode : confirmer chaque candidat dans son contexte, corriger, mesurer.
+
+| Projet | Langages | Taille scannée | Durée du scan | Candidats | Tokens lus par la skill (estimés) | Tokens pour tout lire |
+|---|---|---|---|---|---|---|
+| [nopCommerce](https://github.com/nopSolutions/nopCommerce) `59c20be` (e-commerce ASP.NET Core, GPL-3.0) | C#, JS, SQL | 4 977 fichiers, 641 465 lignes | 15 s | 681 (52 « high ») | 22 000 (passe « high ») | 6 480 000 |
+| [eShopOnWeb](https://github.com/dotnet-architecture/eShopOnWeb) `4da8212` (application de référence Microsoft, MIT) | C#, Razor | 265 fichiers | 0,25 s | 22 | 14 500 | 78 800 |
+| [jellyfin-web](https://github.com/jellyfin/jellyfin-web) `7a551eb` (lecteur multimédia, GPL-2.0) | JS/TS | 643 fichiers, 82 925 lignes | 2,4 s | 260 | 47 800 | 713 800 |
+| [react-three-next](https://github.com/pmndrs/react-three-next) `bb29a61` (modèle Next.js + three.js, MIT) | React, three.js | 16 fichiers | 0,03 s | 4 | 4 600 | 5 600 |
+
+### nopCommerce : l'export des produits fait une requête par produit (CONFIRMÉ)
+
+`src/Libraries/Nop.Services/ExportImport/ExportManager.cs` : pour **chaque** produit exporté, `GetCategoriesAsync` (l. 289), `GetManufacturersAsync` (l. 320) et `GetProductTagsAsync` (l. 376) interrogent la base pour les liens du produit, puis chaque catégorie, fabricant ou étiquette, et construisent « a;b;c; » avec `string +=`. Le scanner a signalé les `+=` (GS-CS-01, l. 297 à 391). C'est en lisant leur contexte (étape 4 de la skill : regarder au-delà du scanner) que Claude a trouvé le vrai problème : un N+1 (GS-CS-05) caché derrière des appels de service que le scanner ne peut pas reconnaître.
+
+**Correction proposée :** charger les liens de tous les produits exportés en une requête par type. nopCommerce a déjà `ICategoryService.GetProductCategoryIdsAsync(int[] productIds)` pour les catégories ; il faut la même méthode pour les fabricants et les étiquettes (`WHERE ProductId IN (...)`). Puis `StringBuilder`/`string.Join` en une passe.
+
+**Mesure** sur une reproduction ([`examples/opensource/NopExportBench`](examples/opensource/NopExportBench/Program.cs)) : la même structure de boucles et la même sortie (vérifiée identique), avec un faux service qui compte les allers-retours à la base, 2 000 produits, cache vide (premier export après un redémarrage ou un vidage du cache) :
+
+| Mesure | Avant | Après |
+|---|---|---|
+| Allers-retours à la base | 6 165 | 6 |
+| Durée avec 1 ms simulée par aller-retour | 71 s | 0,06 s |
+| Mémoire allouée (cache chaud) | 4,0 Mo | 2,6 Mo |
+| Temps CPU (cache chaud) | 2,7 ms | 3,7 ms |
+
+La durée est surestimée : sous Windows, `Task.Delay(1 ms)` attend environ 11 ms. Avec une vraie latence de 1 ms, ce serait de l'ordre de 6 s contre 6 ms. Le chiffre fiable est le nombre d'allers-retours. Le remplacement des `+=` seul ne gagne rien de mesurable en CPU : chaque produit n'a que 1 à 4 catégories. C'est le piège « petite boucle » de la fiche GS-CS-01, et la skill le dit au lieu de vanter un faux gain.
+
+**Autres verdicts sur les 52 candidats « high » (extrait) :**
+
+| ID | Où | Verdict |
+|---|---|---|
+| GS-CS-01 | `Orders/OrderProcessingService.cs:2134` (et 4 copies) | faux positif : construit un message d'erreur, seulement en cas d'échec |
+| GS-CS-02 | `Data/DataProviders/BaseDataProvider.cs:344` | mal classé : pas un appel HTTP mais une suppression en base par entité dans une boucle (N+1, GS-CS-05) ; une suppression groupée `WHERE Id IN (...)` irait mieux |
+| GS-CS-02 | `Web/Factories/ProductModelFactory.cs:1001` | faux positif : lecture d'un cache mémoire |
+| GS-CS-07 | `Installation/InstallationLocalizationService.cs:156` | code froid : une fois, à l'installation |
+
+### eShopOnWeb : un `HttpClient` neuf à chaque sonde de santé (CONFIRMÉ, non mesuré)
+
+`src/Web/HealthChecks/ApiHealthCheck.cs:24` et `HomePageHealthCheck.cs:25` : chaque vérification de santé, appelée à intervalle régulier par l'orchestrateur, crée un `HttpClient` jamais libéré (une connexion TCP et TLS neuve, et des sockets qui s'accumulent en `TIME_WAIT`, GS-CS-03), et télécharge tout le catalogue pour y chercher un nom de produit. Correction : `IHttpClientFactory` injecté, et un point de terminaison de santé léger. Non mesuré : il faudrait déployer l'application et son orchestrateur.
+
+### jellyfin-web et react-three-next : la confirmation écarte les faux positifs
+
+- jellyfin-web, `src/scripts/gamepadtokey.js:376`, `setInterval(runInputLoop, 20)` : **faux positif**. La boucle ne démarre que si une manette est branchée et la fenêtre active, et s'arrête sinon. 223 `+=` sur des chaînes (GS-JS-06, faible) construisent du HTML : V8 les optimise, gain négligeable, non corrigés.
+- react-three-next, `src/templates/hooks/usePostprocess.jsx:6` : **confirmé**. La cible de rendu, la géométrie et le matériau du post-traitement ne sont jamais libérés (GS-3D-05) : chaque fois que le composant qui utilise le hook est démonté (une autre page, par exemple), ils restent en mémoire GPU. Correction : `useEffect(() => () => { renderTarget.dispose(); screen.geometry.dispose(); screen.material.dispose() }, [...])`. `Scene.jsx:11`, rendu continu (GS-3D-03) : voulu, les exemples tournent en permanence.
+- Ce passage a aussi amélioré la skill : sur ces projets réels, deux faux positifs du scanner (une fonction de rendu d'une ligne dans du code sans point-virgule) et une avalanche de GS-SQL-03 dans les scripts de migration de nopCommerce (17 966 → 324) ont été corrigés. Le scan de nopCommerce est passé de 89 s à 15 s.
+
+## 4. Coût en tokens contre gain obtenu
+
+**Coût d'un audit.** Le scanner l'estime lui-même à la fin de chaque scan (4 caractères par token, l'ordre de grandeur du tokenizer de Claude sur du code) : ce que coûte la lecture du contexte des candidats, plus les instructions (SKILL.md et les fiches utiles), face à la lecture de tout le dépôt. S'y ajoute ce que Claude écrit (diffs et rapport).
+
+| Audit | Lu par la skill | Écrit (estimé) | Total | Sans scanner (tout lire) |
+|---|---|---|---|---|
+| Ce musée | 12 900 | ≈ 5 000 (rapport + diffs) | ≈ 18 000 | ≈ 197 000 |
+| nopCommerce, passe « high » | 22 000 | ≈ 1 500 | ≈ 23 500 | ≈ 6 480 000 (plus que le contexte du modèle) |
+| eShopOnWeb | 14 500 | ≈ 500 | ≈ 15 000 | ≈ 79 000 |
+
+Le scanner divise le coût par 5 à 11 sur un projet moyen, et rend possible un projet comme nopCommerce, qu'aucun modèle ne peut lire en entier. Sur un tout petit projet (react-three-next, 16 fichiers), les instructions dominent : la skill coûte autant que tout lire, et un humain irait aussi vite.
+
+**Gain.** L'audit se paie une fois, le gain revient à chaque exécution :
+
+| Correction | Coût de l'audit | Gain mesuré | Fréquence |
+|---|---|---|---|
+| Musée, modèle 3D hors écran | ≈ 18 000 tokens (tout l'audit) | −1 260 appels de dessin et −30 ms de CPU par seconde | chaque seconde où un visiteur lit le texte d'une œuvre |
+| Musée, mouvement réduit | (le même audit) | −1 237 appels de dessin et −47 ms de CPU par seconde | chaque seconde passée sur une œuvre |
+| nopCommerce, export | ≈ 23 500 tokens | −6 159 allers-retours à la base | chaque export à froid, dans chaque boutique |
+
+**Rentabilité, en ordre de grandeur (estimation, pas une mesure).** Les estimations publiées de l'énergie d'inférence d'un grand modèle varient beaucoup selon le modèle et le matériel. Prenons une fourchette large de 0,1 à 1 Wh pour 1 000 tokens traités : l'audit du musée coûterait de 2 à 18 Wh. Côté gain, 30 ms de CPU par seconde, c'est 3 % d'un cœur. Pour un cœur de portable autour de 10 W, environ 0,3 W par visiteur, sans compter le GPU (non mesuré). L'audit serait remboursé après 7 à 60 heures de lecture cumulées sur les pages d'œuvres, soit quelques jours pour un site de musée fréquenté. Pour nopCommerce, utilisé par des dizaines de milliers de boutiques, un audit d'environ 23 500 tokens fait l'économie de milliers de requêtes à chaque export, dans chaque boutique qui met à jour.
+
+D'où les règles de la skill : scanner d'abord, ne lire que le contexte, commencer par `--severity high` sur un gros projet, ne pas corriger le code froid ni les petites boucles (le gain ne paierait pas les tokens), et écrire « non mesuré » plutôt qu'un gain inventé.
 
 ## Comment cet audit est resté sobre
 

@@ -6,9 +6,10 @@ import { A11yToolbar } from "./A11yToolbar";
 import { MemoryProgress } from "./MemoryProgress";
 
 const NAV = [
+  { to: "/portail", label: "Le portail" },
   { to: "/salles", label: "Les salles" },
   { to: "/frise", label: "La frise" },
-  { to: "/hall-3d", label: "Hall 3D" },
+  { to: "/", label: "Hall 3D" },
   { to: "/visites", label: "Visites guidées" },
   { to: "/recherche", label: "Rechercher" },
   { to: "/expo-temporaire", label: "Expo temporaire" },
