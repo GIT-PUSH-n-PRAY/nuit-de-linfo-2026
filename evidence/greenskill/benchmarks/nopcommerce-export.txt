@@ -1,0 +1,9 @@
+# dotnet run -c Release --project examples/opensource/NopExportBench (2026-12-04T05:51:06+01:00)
+identical output: True
+
+| nopCommerce product export, 2 000 products (reproduction) | Before | After |
+|---|---|---|
+| Database round trips, cold cache | 6 165 | 6 |
+| Wall time, cold cache, 1 ms per round trip | 65 905 ms | 84 ms |
+| CPU time, warm cache | 2,66 ms | 3,50 ms |
+| Memory allocated, warm cache | 4 010 KB | 2 639 KB |

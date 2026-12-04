@@ -16,8 +16,9 @@ import { useVisited } from "../hooks/useVisited";
 import { exhibits } from "../lib/exhibits";
 import { getRoom, rooms } from "../lib/rooms";
 import type { Exhibit, RoomId } from "../lib/types";
-import { GUIDE_STATION, MNEMO_STATION, museumPlan, SPAWN, wingEntrance, type Zone } from "../three/museumPlan";
+import { COFFEE_STATION, GUIDE_STATION, MNEMO_STATION, museumPlan, SPAWN, wingEntrance, type Zone } from "../three/museumPlan";
 import { createTableLink } from "../features/mnemo/museum/tableLink";
+import { createCoffeeLink } from "../features/coffee/coffeeLink";
 import { createNav, useNav, type InspectMode, type Nav } from "./three/museum/nav";
 import { createGuide, isGuiding, useGuideSelect, type Guide } from "../features/guide/store";
 import { buildStops } from "../features/guide/tour";
@@ -36,6 +37,10 @@ const GuideLayer = lazy(() => import("../features/guide/GuideLayer"));
 const GuideHud = lazy(() => import("../features/guide/GuideHud").then((m) => ({ default: m.GuideHud })));
 const GUIDE = GUIDE_STATION.id;
 const NOVA_HINT_KEY = "musee-futur:nova-hint";
+/* The Litha coffee machine (the team's espresso project) on the rotunda's counter, and its screen. */
+const CoffeeStation = lazy(() => import("../features/coffee/CoffeeMachine"));
+const CoffeePanel = lazy(() => import("../features/coffee/CoffeePanel"));
+const CAFE = COFFEE_STATION.id;
 
 const PLAN = museumPlan(
   rooms.map((r) => r.id),
@@ -120,7 +125,8 @@ const SHORTCUTS: [string, string][] = [
   ["1 à 5", "aller dans une salle"],
   ["0 ou Origine", "revenir à la rotonde"],
   ["Fin", "ressortir sur le parvis, devant l'entrée"],
-  ["Entrée", "inspecter l'œuvre devant vous"],
+  ["Entrée", "inspecter l'œuvre devant vous, jouer, commander un café"],
+  ["1 à 5 devant la machine à café", "choisir une boisson"],
   ["Échap", "revenir en arrière, quitter la visite guidée"],
   ["En inspection : ← → ↑ ↓, + −", "tourner l'objet, zoomer"],
   ["Souris", "cliquer le sol pour y aller, glisser pour regarder, molette pour avancer"],
@@ -275,6 +281,25 @@ function StationCard({ nav }: { nav: Nav }) {
   );
 }
 
+/** In front of the coffee counter: the way to the machine's screen. */
+function CafeCard({ nav }: { nav: Nav }) {
+  return (
+    <div className="glass rise pointer-events-auto rounded-2xl p-4">
+      <p className="font-mono text-xs text-gold">Rotonde · Accueil</p>
+      <p className="font-display text-xl font-semibold leading-tight">{COFFEE_STATION.title}</p>
+      <p className="mt-0.5 text-sm text-muted">La machine Litha vous prépare un café : espresso, ristretto, cappuccino, café crème ou latte macchiato.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" className="btn-primary h-9 px-3 text-sm" onClick={() => nav.inspect(CAFE, "model")}>
+          Commander <kbd className="ml-1 font-mono text-xs">Entrée</kbd>
+        </button>
+        <button type="button" className="btn-ghost h-9 px-3 text-sm" onClick={() => nav.back()}>
+          Revenir <kbd className="ml-1 font-mono text-xs text-muted">Échap</kbd>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** The list of all exhibits, room by room: the keyboard and screen-reader route through the museum. */
 /**
  * Over the canvas until the rotunda is ready (see GalleryScene's onLoad): the visitor sees the
@@ -317,7 +342,7 @@ function Drawer({ nav, open, onToggle, isVisited, onGuide }: { nav: Nav; open: b
     if (!delta) return;
     e.preventDefault();
     e.stopPropagation();
-    const total = order.length + 2; // MNÉMO's table, the guided tour, then the exhibits
+    const total = order.length + 3; // MNÉMO's table, the guided tour, the coffee counter, then the exhibits
     buttons.current[(i + delta + total) % total]?.focus();
   };
   return (
@@ -362,6 +387,21 @@ function Drawer({ nav, open, onToggle, isVisited, onGuide }: { nav: Nav; open: b
                 <span className="block font-mono text-xs text-muted">Nova, le robot guide · commencer</span>
               </span>
             </button>
+            <button
+              ref={(el) => {
+                buttons.current[2] = el;
+              }}
+              type="button"
+              onClick={() => (snap.focus === CAFE ? nav.inspect(CAFE, "model") : nav.approach(CAFE))}
+              aria-current={snap.focus === CAFE ? "location" : undefined}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-ink/5 aria-[current=location]:bg-ink/10"
+            >
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#4f9d63]" />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{COFFEE_STATION.title}</span>
+                <span className="block font-mono text-xs text-muted">Machine à café Litha · commander</span>
+              </span>
+            </button>
           </li>
           {order.map((b, i) => {
             const e = b.exhibit;
@@ -380,7 +420,7 @@ function Drawer({ nav, open, onToggle, isVisited, onGuide }: { nav: Nav; open: b
                 {eraHead && <p className="px-3 pb-1 pt-1 font-mono text-[0.7rem] text-muted">{b.era === "archives" ? "Archives" : "Souvenirs du futur"}</p>}
                 <button
                   ref={(el) => {
-                    buttons.current[i + 2] = el;
+                    buttons.current[i + 3] = el;
                   }}
                   type="button"
                   onClick={() => (snap.focus === e.id ? nav.inspect(e.id, defaultMode(e)) : nav.approach(e.id))}
@@ -435,6 +475,7 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
   // the link reads the ref later, when a spin starts (never during render)
   // eslint-disable-next-line react-hooks/refs
   const [mnemo] = useState(() => createTableLink(() => reducedRef.current));
+  const [cafe] = useState(createCoffeeLink);
   const [guide] = useState<Guide>(() => createGuide(STOPS.length));
   const guiding = useGuideSelect(guide, isGuiding);
   const guideOn = useGuideSelect(guide, (s) => s.status !== "off");
@@ -540,8 +581,8 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
         e.preventDefault();
         return;
       }
-      if (e.key === "Enter" && !onControl && s.focus === MNEMO) {
-        nav.inspect(MNEMO, "model");
+      if (e.key === "Enter" && !onControl && (s.focus === MNEMO || s.focus === CAFE)) {
+        nav.inspect(s.focus, "model");
         e.preventDefault();
         return;
       }
@@ -620,9 +661,13 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
       <GalleryScene nav={nav} isVisited={isVisited} onSelect={onSelect} debug={debug} onLoad={onLoad}>
         <MnemoStation nav={nav} link={mnemo} onSelect={onSelect} />
         <GuideLayer nav={nav} guide={guide} stops={STOPS} onSelect={onSelect} />
+        {/* its own boundary: it never waits for the roulette's models, nor they for it */}
+        <Suspense fallback={null}>
+          <CoffeeStation nav={nav} link={cafe} onSelect={onSelect} />
+        </Suspense>
       </GalleryScene>
     ),
-    [nav, isVisited, onSelect, mnemo, onLoad, guide],
+    [nav, isVisited, onSelect, mnemo, cafe, onLoad, guide],
   );
 
   const zone = zoneName(snap.zone);
@@ -633,6 +678,8 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
   // while Nova leads the way, the tour's bar replaces the exhibit card and the pad
   const led = useGuideSelect(guide, (g) => g.status === "loading" || g.status === "running");
   const playing = snap.inspect?.id === MNEMO;
+  const atCafe = shownId === CAFE;
+  const ordering = snap.inspect?.id === CAFE;
   const wing = snap.zone.kind === "wing" ? PLAN.wings[snap.zone.wing] : undefined;
   const style = wing && snap.zone.kind === "wing" ? themeStyle(wing.room, snap.zone.era) : undefined;
   const restored = wing ? wing.bays.filter((b) => isVisited(b.exhibit.id)).length : null;
@@ -659,7 +706,7 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
       <div ref={debug} data-testid="museum-pose" hidden />
 
       {/* where am I: top left */}
-      <div data-hud hidden={playing || guiding} className="pointer-events-none absolute left-3 top-20 w-[min(24rem,calc(100vw-1.5rem))] sm:left-6 sm:top-24" style={style}>
+      <div data-hud hidden={playing || guiding || ordering} className="pointer-events-none absolute left-3 top-20 w-[min(24rem,calc(100vw-1.5rem))] sm:left-6 sm:top-24" style={style}>
         <div className="glass pointer-events-auto rounded-2xl p-4" data-era={snap.zone.kind === "wing" ? snap.zone.era : undefined}>
           <p className="hud-label">{snap.zone.kind !== "wing" ? "Musée du Futur" : `Salle ${(wing?.index ?? 0) + 1} sur 5 · ${restored}/${wing?.bays.length} souvenirs restaurés`}</p>
           <h1 className="mt-1 text-3xl font-semibold leading-tight sm:text-4xl">{zone.title}</h1>
@@ -732,6 +779,20 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
         </div>
       )}
 
+      {atCafe && !ordering && (
+        <div data-hud className="pointer-events-none absolute inset-x-3 bottom-24 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[27rem]">
+          <CafeCard nav={nav} />
+        </div>
+      )}
+      {/* the coffee machine's screen: a bottom sheet on phones, the left column on wider screens */}
+      {ordering && (
+        <div data-hud className="pointer-events-none absolute inset-x-2 bottom-2 top-[34vh] flex flex-col justify-end sm:inset-x-auto sm:bottom-6 sm:left-6 sm:top-24 sm:w-[32rem]">
+          <Suspense fallback={<p className="glass rounded-2xl p-4 font-mono text-sm text-muted" role="status">La machine chauffe…</p>}>
+            <CoffeePanel link={cafe} onBack={leave} />
+          </Suspense>
+        </div>
+      )}
+
       {shown && !led && (
         <div data-hud className="pointer-events-none absolute inset-x-3 bottom-24 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[27rem]">
           <ExhibitPanel key={shown.id} nav={nav} exhibit={shown} inspecting={snap.inspect?.id === shown.id ? snap.inspect.mode : null} />
@@ -791,6 +852,11 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
             {snap.focus === MNEMO ? "Jouer" : "Approcher"} · MNÉMO, le croupier du temps
           </span>
         )}
+        {snap.hover === CAFE && !snap.inspect && (
+          <span className="glass block whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold">
+            {snap.focus === CAFE ? "Commander" : "Approcher"} · Machine à café Litha
+          </span>
+        )}
         {hovered && (
           <span className="glass block whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold">
             {snap.focus === hovered.id ? "Inspecter" : "Approcher"} · {hovered.title}
@@ -799,7 +865,7 @@ export default function MuseumExperience({ startRoom, startStation }: Props) {
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {guiding ? "Visite guidée en cours avec Nova, le robot guide. Échap pour quitter." : playing ? `${MNEMO_STATION.title} : MNÉMO vous attend. Échap pour revenir.` : atTable && snap.focus === MNEMO ? `Devant : ${MNEMO_STATION.title}. Entrée pour jouer.` : snap.inspect && shown ? `Inspection : ${shown.title}. Échap pour revenir.` : snap.focus && shown ? `Devant : ${shown.title}, ${shown.year}. Entrée pour inspecter.` : `${zone.title}. ${zone.sub}`}
+        {guiding ? "Visite guidée en cours avec Nova, le robot guide. Échap pour quitter." : ordering ? `${COFFEE_STATION.title} : choisissez une boisson, touches 1 à 5. Échap pour revenir.` : atCafe && snap.focus === CAFE ? `Devant : ${COFFEE_STATION.title}. Entrée pour commander.` : playing ? `${MNEMO_STATION.title} : MNÉMO vous attend. Échap pour revenir.` : atTable && snap.focus === MNEMO ? `Devant : ${MNEMO_STATION.title}. Entrée pour jouer.` : snap.inspect && shown ? `Inspection : ${shown.title}. Échap pour revenir.` : snap.focus && shown ? `Devant : ${shown.title}, ${shown.year}. Entrée pour inspecter.` : `${zone.title}. ${zone.sub}`}
       </p>
 
       <Help open={help} onClose={() => setHelp(false)} />

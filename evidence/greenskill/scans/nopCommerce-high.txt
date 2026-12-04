@@ -1,0 +1,139 @@
+GreenSkill scan v1.3.0: 4820 files, 618190 lines in 17322.6 ms -> 281 candidates
+  GS-CS-01  x30  String concatenation in a loop
+  GS-CS-02  x3   HTTP / web-service call inside a loop
+  GS-CS-05  x2   Database query inside a loop (N+1)
+  GS-CS-07  x3   Regex constructed inside a loop, or compiled again on every call
+  GS-CS-11  x241 Awaited call per item inside a loop (one round trip per item)
+  GS-JS-03  x2   setInterval polling / timer-driven work
+Files with the most high-severity candidates (start there):
+    27  src/Libraries/Nop.Services/ExportImport/ExportManager.cs
+    22  src/Libraries/Nop.Services/Orders/OrderProcessingService.cs
+    13  src/Presentation/Nop.Web/Areas/Admin/Controllers/ProductController.cs
+    13  src/Libraries/Nop.Services/Catalog/CopyProductService.cs
+    13  src/Plugins/Nop.Plugin.Misc.Zettle/Services/EventConsumer.cs
+    10  src/Presentation/Nop.Web/Factories/ProductModelFactory.cs
+     8  src/Libraries/Nop.Services/ExportImport/ImportManager.cs
+     7  src/Libraries/Nop.Services/Orders/ShoppingCartService.cs
+[high  ] GS-CS-01 src/Libraries/Nop.Core/ComponentModel/GenericDictionaryTypeConverter.cs:105
+          result += $"{Convert.ToString(keyValue.Key, CultureInfo.InvariantCulture)}, {Convert.ToString(keyValue.Value, CultureInfo.InvariantCulture)}";
+[high  ] GS-CS-01 src/Libraries/Nop.Core/ComponentModel/GenericDictionaryTypeConverter.cs:108
+          result += ";";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Catalog/ProductAttributeFormatter.cs:193
+          formattedAttribute += string.Format(
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Catalog/ProductAttributeFormatter.cs:199
+          formattedAttribute += string.Format(
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Catalog/ProductAttributeFormatter.cs:212
+          formattedAttribute += string.Format(
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Catalog/ProductAttributeFormatter.cs:218
+          formattedAttribute += string.Format(
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Catalog/ProductAttributeFormatter.cs:230
+          formattedAttribute += string.Format(await _localizationService.GetResourceAsync("ProductAttributes.Quantity"), attributeValue.Quantity);
+[high  ] GS-CS-01 src/Libraries/Nop.Services/ExportImport/ExportManager.cs:297
+          categoryNames += _catalogSettings.ExportImportProductCategoryBreadcrumb
+[high  ] GS-CS-01 src/Libraries/Nop.Services/ExportImport/ExportManager.cs:303
+          categoryNames += pc.CategoryId.ToString();
+[high  ] GS-CS-01 src/Libraries/Nop.Services/ExportImport/ExportManager.cs:306
+          categoryNames += ";";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/ExportImport/ExportManager.cs:328
+          manufacturerNames += manufacturer.Name;
+[high  ] GS-CS-01 src/Libraries/Nop.Services/ExportImport/ExportManager.cs:332
+          manufacturerNames += pm.ManufacturerId.ToString();
+[high  ] GS-CS-01 src/Libraries/Nop.Services/ExportImport/ExportManager.cs:335
+          manufacturerNames += ";";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/ExportImport/ExportManager.cs:360
+          limitedToStores += _catalogSettings.ExportImportRelatedEntitiesByName ? store.Name : store.Id.ToString();
+[high  ] GS-CS-01 src/Libraries/Nop.Services/ExportImport/ExportManager.cs:362
+          limitedToStores += ";";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/ExportImport/ExportManager.cs:387
+          productTagNames += _catalogSettings.ExportImportRelatedEntitiesByName
+[high  ] GS-CS-01 src/Libraries/Nop.Services/ExportImport/ExportManager.cs:391
+          productTagNames += ";";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Orders/OrderProcessingService.cs:2134
+          error += $"Error {i}: {result.Errors[i]}";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Orders/OrderProcessingService.cs:2136
+          error += ". ";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Orders/OrderProcessingService.cs:2545
+          error += $"Error {i}: {result.Errors[i]}";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Orders/OrderProcessingService.cs:2547
+          error += ". ";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Orders/OrderProcessingService.cs:2699
+          error += $"Error {i}: {result.Errors[i]}";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Orders/OrderProcessingService.cs:2701
+          error += ". ";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Orders/OrderProcessingService.cs:2886
+          error += $"Error {i}: {result.Errors[i]}";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Orders/OrderProcessingService.cs:2888
+          error += ". ";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Orders/OrderProcessingService.cs:3049
+          error += $"Error {i}: {result.Errors[i]}";
+[high  ] GS-CS-01 src/Libraries/Nop.Services/Orders/OrderProcessingService.cs:3051
+          error += ". ";
+[high  ] GS-CS-01 src/Presentation/Nop.Web/Areas/Admin/Controllers/ProductController.cs:1675
+          result += ", ";
+[high  ] GS-CS-01 src/Presentation/Nop.Web/Factories/CatalogModelFactory.cs:1561
+          categoryBreadcrumb += " >> ";
+[high  ] GS-CS-01 src/Presentation/Nop.Web/Factories/ProductModelFactory.cs:981
+          valueModel.PriceAdjustment += priceAdjustmentStr + "%";
+[high  ] GS-CS-02 src/Libraries/Nop.Data/DataProviders/BaseDataProvider.cs:344
+          await dataContext.DeleteAsync(entity);
+[high  ] GS-CS-02 src/Libraries/Nop.Services/Menus/MenuService.cs:211
+          await _menuItemRepository.DeleteAsync(child);
+[high  ] GS-CS-02 src/Presentation/Nop.Web/Factories/ProductModelFactory.cs:1001
+          valueModel.ImageSquaresPictureModel = await _staticCacheManager.GetAsync(productAttributeImageSquarePictureCacheKey, async () =>
+[high  ] GS-CS-05 src/Libraries/Nop.Data/DataProviders/PostgreSqlDataProvider.cs:165
+          command.ExecuteNonQuery();
+[high  ] GS-CS-05 src/Presentation/Nop.Web.Framework/Migrations/UpgradeTo460/UploadedImagesMigration.cs:177
+          var pictureBinary = _pictureBinaryRepository.Table.FirstOrDefault(pb => pb.PictureId == picture.Id);
+[high  ] GS-CS-07 src/Libraries/Nop.Services/Installation/InstallRequiredData.cs:345  [RegexOptions.Compiled rebuilt on every call]
+          var re = new Regex(" \\(.*\\)", RegexOptions.Compiled);
+[high  ] GS-CS-07 src/Libraries/Nop.Services/Messages/Tokenizer.cs:108  [RegexOptions.Compiled rebuilt on every call]
+          var regexFullConditionalSatement = new Regex(@"(?:(?'Group' %if)|(?'Condition-Group' endif%)|(?! (%if|endif%)).)*(?(Group)(?!))",
+[high  ] GS-CS-07 src/Libraries/Nop.Services/Messages/Tokenizer.cs:110  [RegexOptions.Compiled rebuilt on every call]
+          var regexCondition = new Regex(@"\s*\((?:(?'Group' \()|(?'-Group' \))|[^()])*(?(Group)(?!))\)\s*",
+[high  ] GS-CS-11 src/Libraries/Nop.Data/EntityRepository.cs:209  [per-item call SetAsync]
+          await _staticCacheManager.SetAsync(_staticCacheManager.PrepareKeyForDefaultCache(NopEntityCacheDefaults<TEntity>.ByIdCacheKey, entity.Id), entity);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Attributes/AttributeParser.cs:128  [per-item call GetAttributeByIdAsync]
+          var attribute = await _attributeService.GetAttributeByIdAsync(id);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Attributes/AttributeParser.cs:458  [per-item call GetAttributeValuesAsync]
+          var readOnlyAttributeValues = await _attributeService.GetAttributeValuesAsync(attribute.Id);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:88  [per-item call InsertDiscountProductMappingAsync]
+          await _productService.InsertDiscountProductMappingAsync(new DiscountProductMapping { EntityId = productCopy.Id, DiscountId = discountMapping.DiscountId });
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:179  [per-item call GetLocalizedAsync]
+          var textPrompt = await _localizationService.GetLocalizedAsync(productAttributeMapping, x => x.TextPrompt, lang.Id, false, false);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:196  [per-item call GetProductAttributeValuesAsync]
+          var productAttributeValues = await _productAttributeService.GetProductAttributeValuesAsync(productAttributeMapping.Id);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:217  [per-item call GetProductAttributeValuePicturesAsync + 1 more: GetPictureByIdAsync]
+          var oldValuePictures = await _productAttributeService.GetProductAttributeValuePicturesAsync(productAttributeValue.Id);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:256  [per-item call GetLocalizedAsync + 1 more: SaveLocalizedValueAsync]
+          var name = await _localizationService.GetLocalizedAsync(productAttributeValue, x => x.Name, lang.Id, false, false);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:302  [per-item call ParseProductAttributeMappingsAsync + 1 more: GetProductAttributeCombinationPicturesAsync]
+          var parsedProductAttributes = await _productAttributeParser.ParseProductAttributeMappingsAsync(combination.AttributesXml);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:308  [per-item call GetProductAttributeMappingByIdAsync]
+          var newAttribute = await _productAttributeService.GetProductAttributeMappingByIdAsync(associatedAttributes[oldAttribute.Id]);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:404  [per-item call GetLocalizedAsync + 1 more: SaveLocalizedValueAsync]
+          var customValue = await _localizationService.GetLocalizedAsync(productSpecificationAttribute, x => x.CustomValue, language.Id, false, false);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:515  [per-item call AddStockQuantityHistoryEntryAsync]
+          await _productService.AddStockQuantityHistoryEntryAsync(productCopy, pwi.StockQuantity, pwi.StockQuantity, pwi.WarehouseId, message);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:539  [per-item call GetPictureByIdAsync]
+          var picture = await _pictureService.GetPictureByIdAsync(productPicture.PictureId);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:571  [per-item call GetVideoByIdAsync]
+          var video = await _videoService.GetVideoByIdAsync(productVideo.VideoId);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:596  [per-item call GetLocalizedAsync + 2 more: SaveLocalizedValueAsync, SaveSlugAsync]
+          var name = await _localizationService.GetLocalizedAsync(product, x => x.Name, lang.Id, false, false);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/CopyProductService.cs:827  [per-item call InsertProductProductTagMappingAsync]
+          await _productTagService.InsertProductProductTagMappingAsync(new ProductProductTagMapping { ProductTagId = productTag.Id, ProductId = productCopy.Id });
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/PriceCalculationService.cs:99  [per-item call GetPriceListItemsByPriceListIdAsync]
+          var priceListItem = (await _priceListService.GetPriceListItemsByPriceListIdAsync(priceList.Id, pageSize: int.MaxValue))
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/PriceCalculationService.cs:526  [per-item call GetProductByIdAsync]
+          var associatedProduct = await _productService.GetProductByIdAsync(attributeValue.AssociatedProductId);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/ProductAttributeFormatter.cs:121  [per-item call GetProductAttributeByIdAsync + 1 more: ParseProductAttributeValuesAsync]
+          var productAttribute = await _productAttributeService.GetProductAttributeByIdAsync(attribute.ProductAttributeId);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/ProductAttributeParser.cs:243  [per-item call GetProductAttributeValuesAsync]
+          var attributeValues = await _productAttributeService.GetProductAttributeValuesAsync(attribute.Id);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/ProductAttributeParser.cs:438  [per-item call GetProductAttributeMappingByIdAsync]
+          var attribute = await _productAttributeService.GetProductAttributeMappingByIdAsync(id);
+[high  ] GS-CS-11 src/Libraries/Nop.Services/Catalog/ProductAttributeParser.cs:819  [per-item call GetProductAttributeValuesAsync]
+          var attributeValues = await _productAttributeService.GetProductAttributeValuesAsync(productAttributeMapping.Id);
+Token estimate: the skill reads ~172,516 tokens (instructions 6,507 + context 166,009) instead of ~6,268,487 to read every file (2.7 %)
+... 221 more in C:/Users/USER/Desktop/master 2/nuit_info/musee/evidence/greenskill/scans/nopCommerce-high.json
+-> C:/Users/USER/Desktop/master 2/nuit_info/musee/evidence/greenskill/scans/nopCommerce-high.json

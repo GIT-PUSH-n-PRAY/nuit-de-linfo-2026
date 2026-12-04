@@ -1,0 +1,89 @@
+GreenSkill scan v1.3.0: 15 files, 649 lines in 32.4 ms -> 33 candidates
+  GS-CS-01  x7   String concatenation in a loop
+  GS-CS-03  x1   new HttpClient per call
+  GS-CS-04  x1   Materialising or counting just to test emptiness
+  GS-CS-05  x3   Database query inside a loop (N+1)
+  GS-CS-11  x1   Awaited call per item inside a loop (one round trip per item)
+  GS-JS-01  x1   Network call inside a loop
+  GS-JS-03  x1   setInterval polling / timer-driven work
+  GS-PHP-01 x2   Database query inside a loop (N+1)
+  GS-PHP-02 x1   HTTP / web-service call inside a loop
+  GS-PHP-03 x1   Function call in a for-loop condition
+  GS-PHP-04 x1   Linear search (in_array) inside a loop
+  GS-PY-01  x1   String concatenation in a loop
+  GS-PY-02  x1   HTTP call inside a loop
+  GS-PY-03  x1   Database query inside a loop (N+1)
+  GS-PY-04  x1   Membership test on a list inside a loop
+  GS-PY-05  x1   Whole file read into memory
+  GS-SQL-01 x2   SELECT * (reads and sends every column)
+  GS-SQL-02 x2   Filter that cannot use an index (leading %, function on a column)
+  GS-SQL-03 x3   Filter or join on a column with no index
+  GS-SQL-04 x1   ORDER BY RAND(): sorts the whole table
+[high  ] GS-CS-01 csharp/LoyerCalculator/RentReport.cs:16
+          csv += t.Id + ";" + t.Name + ";" + t.Lot + ";" + t.Rent + ";" + t.Charges + ";" + balance + "\n";
+[high  ] GS-CS-01 opensource/NopExportBench/Program.cs:30
+          categoryNames += Name("Catégorie", await db.Lookup("cat", id)); // GetCategoryByIdAsync
+[high  ] GS-CS-01 opensource/NopExportBench/Program.cs:31
+          categoryNames += ";";
+[high  ] GS-CS-01 opensource/NopExportBench/Program.cs:36
+          manufacturerNames += Name("Fabricant", await db.Lookup("man", id));
+[high  ] GS-CS-01 opensource/NopExportBench/Program.cs:37
+          manufacturerNames += ";";
+[high  ] GS-CS-01 opensource/NopExportBench/Program.cs:42
+          tagNames += Name("Tag", await db.Lookup("tag", id));
+[high  ] GS-CS-01 opensource/NopExportBench/Program.cs:43
+          tagNames += ";";
+[high  ] GS-CS-03 csharp/LoyerCalculator/RentReport.cs:31
+          using var http = new HttpClient();
+[high  ] GS-CS-05 opensource/NopExportBench/Program.cs:28
+          foreach (var id in await db.Query(() => links[p].cats))            // GetProductCategoriesByProductIdAsync
+[high  ] GS-CS-05 opensource/NopExportBench/Program.cs:34
+          foreach (var id in await db.Query(() => links[p].mans))
+[high  ] GS-CS-05 opensource/NopExportBench/Program.cs:40
+          foreach (var id in await db.Query(() => links[p].tags))
+[high  ] GS-CS-11 csharp/LoyerCalculator/RentReport.cs:15  [per-item call GetBalanceAsync]
+          var balance = await service.GetBalanceAsync(t.Id);
+[high  ] GS-JS-01 js/balances.mjs:8
+          const res = await fetch(`${baseUrl}/balance/${t.id}`);
+[high  ] GS-PHP-01 php/quittances.php:13
+          $stmt = $db->prepare('SELECT iban FROM comptes WHERE locataire_id = ?');  // GS-PHP-01
+[high  ] GS-PHP-01 php/quittances.php:14
+          $stmt->execute([$l['id']]);
+[high  ] GS-PHP-02 php/quittances.php:16
+          $solde = json_decode(file_get_contents($apiUrl . '/solde/' . $l['id']), true);  // GS-PHP-02
+[high  ] GS-PY-01 python/quittances.py:14
+          out += f"{t['name']};{t['rent']};{balance};{iban};{flag}\n"                  # GS-PY-01
+[high  ] GS-PY-02 python/quittances.py:10
+          balance = requests.get(f"{base_url}/balance/{t['id']}").json()["balance"]   # GS-PY-02
+[high  ] GS-PY-03 python/quittances.py:11
+          cursor.execute("SELECT iban FROM accounts WHERE tenant_id = %s", (t["id"],))  # GS-PY-03
+[medium] GS-CS-04 csharp/LoyerCalculator/RentReport.cs:24
+          if (late.Count() > 0)
+[medium] GS-JS-03 js/balances.mjs:17  [interval 500 ms]
+          return setInterval(async () => onChange(await (await fetch(`${baseUrl}/balances`)).json()), 500);
+[medium] GS-PHP-04 php/quittances.php:17
+          $retard = in_array($l['lot'], LOTS_EN_RETARD) ? 'RETARD' : '';    // GS-PHP-04
+[medium] GS-PY-04 python/quittances.py:13
+          flag = "RETARD" if t["lot"] in LATE_LOTS else ""                             # GS-PY-04
+[medium] GS-SQL-01 php/quittances.php:9
+          $locataires = $db->query("SELECT * FROM locataires WHERE immeuble_id = $immeubleId")->fetchAll();
+[medium] GS-SQL-01 sql/loyers.sql:27
+          SELECT * FROM locataires WHERE immeuble_id = 12;
+[medium] GS-SQL-02 sql/loyers.sql:36
+          SELECT id, nom FROM locataires WHERE LOWER(nom) LIKE '%dupont%';
+[medium] GS-SQL-02 sql/loyers.sql:39
+          SELECT id, nom FROM locataires WHERE YEAR(entree_le) = 2025;
+[medium] GS-SQL-04 sql/loyers.sql:42
+          SELECT id, email FROM locataires ORDER BY RAND() LIMIT 1;
+[low   ] GS-PHP-03 php/quittances.php:11
+          for ($i = 0; $i < count($locataires); $i++) {                        // GS-PHP-03
+[low   ] GS-PY-05 python/quittances.py:20
+          return len(f.readlines())                                                     # GS-PY-05
+[low   ] GS-SQL-03 sql/loyers.sql:27  [no index starts with 'immeuble_id' in this file's schema]
+          SELECT * FROM locataires WHERE immeuble_id = 12;
+[low   ] GS-SQL-03 sql/loyers.sql:31  [no index starts with 'locataire_id' in this file's schema]
+          JOIN paiements p ON p.locataire_id = l.id
+[low   ] GS-SQL-03 sql/loyers.sql:32  [no index starts with 'paye_le' in this file's schema]
+          WHERE p.paye_le >= DATE '2026-11-01'
+Token estimate: the skill reads ~12,219 tokens (instructions 8,723 + context 3,496) instead of ~6,780 to read every file (78.8 %)
+-> C:/Users/USER/Desktop/master 2/nuit_info/musee/evidence/greenskill/scans/examples.json

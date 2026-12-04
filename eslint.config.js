@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", ".playwright-mcp", "scripts", "api", "test-results", "playwright-report", "coverage"] },
+  { ignores: ["dist", "node_modules", ".playwright-mcp", "scripts", "api", "test-results", "playwright-report", "coverage", "evidence"] },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [

@@ -27,6 +27,7 @@ mkdirSync(dir, { recursive: true });
 const maps = { color: "Color", normal: "NormalGL", rough: "Roughness" };
 for (const [out, suffix] of Object.entries(maps)) {
   const file = join(dir, `${prefix}_${out}.webp`);
+  // greenskill-ok GS-JS-11: three local image conversions in a one-off download script, no network
   await sharp(pick(suffix)).resize(size, size).webp({ quality: out === "color" ? 82 : 78 }).toFile(file);
   console.log("✓", file);
 }
