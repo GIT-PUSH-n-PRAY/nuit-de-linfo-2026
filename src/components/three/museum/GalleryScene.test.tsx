@@ -23,7 +23,7 @@ const hold = vi.hoisted(() => ({
   monitor: {} as { onDecline?: () => void; onIncline?: () => void; onFallback?: () => void },
   floor: null as FloorHandlers | null,
   bays: new Map<string, { active: boolean; faded: boolean; inspecting: string | null; onHover: (id: string | null) => void }>(),
-  progress: { active: false, loaded: 0 },
+  progress: { active: false, loaded: 0, total: 0 },
 }));
 
 vi.mock("@react-three/fiber", async (importOriginal) => {
@@ -88,7 +88,7 @@ let view: View | null = null;
 
 beforeEach(() => {
   hold.bays.clear();
-  hold.progress = { active: false, loaded: 0 };
+  hold.progress = { active: false, loaded: 0, total: 0 };
 });
 afterEach(async () => {
   await view?.unmount();
@@ -97,10 +97,10 @@ afterEach(async () => {
   delete (window as { __museum?: unknown }).__museum;
 });
 
-async function renderGallery(start = ROTUNDA_POSE) {
+async function renderGallery(start = ROTUNDA_POSE, onLoad?: (s: { percent: number; ready: boolean }) => void) {
   const nav: Nav = createNav(PLAN, start);
   const onSelect = vi.fn();
-  view = await ReactThreeTestRenderer.create(<GalleryScene nav={nav} isVisited={(id) => id === PLAN.bays[0]!.exhibit.id} onSelect={onSelect} />);
+  view = await ReactThreeTestRenderer.create(<GalleryScene nav={nav} isVisited={(id) => id === PLAN.bays[0]!.exhibit.id} onSelect={onSelect} onLoad={onLoad} />);
   await act(() => new Promise((r) => setTimeout(r, 0)));
   const state = hold.state!;
   const lights = state.scene.children.filter((o): o is THREE.SpotLight => o instanceof THREE.SpotLight);
@@ -114,6 +114,29 @@ const floorEvent = (x: number, z: number, extra: object = {}) =>
   ({ stopPropagation: vi.fn(), point: new THREE.Vector3(x, 0, z), buttons: 0, delta: 0, ...extra }) as unknown as ThreeEvent<PointerEvent> & ThreeEvent<MouseEvent>;
 
 describe("GalleryScene", () => {
+  it("reports the loading, and says the rotunda is ready once it has stayed the same for a moment", async () => {
+    const onLoad = vi.fn();
+    const { state, frames } = await renderGallery(ROTUNDA_POSE, onLoad);
+    hold.progress = { active: true, loaded: 1, total: 4 };
+    await frames(15);
+    expect(onLoad).toHaveBeenLastCalledWith({ percent: 25, ready: false });
+    // the rotunda's batch (its content is stubbed): two meshes shown
+    const rotunda = state.scene.getObjectByName("batch:rotunda")!;
+    rotunda.add(new THREE.Mesh(), new THREE.Mesh());
+    hold.progress = { active: false, loaded: 4, total: 4 };
+    await frames(20);
+    expect(onLoad).toHaveBeenLastCalledWith({ percent: 100, ready: false }); // not yet still for long enough
+    rotunda.add(new THREE.Mesh()); // a model arrives: the wait starts again
+    await frames(60);
+    expect(onLoad).toHaveBeenLastCalledWith({ percent: 100, ready: false });
+    await frames(60);
+    expect(onLoad).toHaveBeenLastCalledWith({ percent: 100, ready: true });
+    const calls = onLoad.mock.calls.length;
+    await frames(30);
+    expect(onLoad).toHaveBeenCalledTimes(calls); // done: no more reports
+  });
+
+
   it("starts preloading the museum, places the camera at the visitor and shows every bay", async () => {
     const { nav } = await renderGallery();
     expect(preloadMuseum).toHaveBeenCalled();
@@ -283,12 +306,12 @@ describe("GalleryScene", () => {
     camera.position.set(0, 1.6, 0); // in the rotunda, looking at one doorway: some bays are hidden
     camera.lookAt(0, 1.6, -10);
 
-    hold.progress = { active: true, loaded: 3 }; // still loading
+    hold.progress = { active: true, loaded: 3, total: 0 }; // still loading
     state.clock.elapsedTime = 5;
     await frames(3);
     expect(compiled).toHaveLength(0);
 
-    hold.progress = { active: false, loaded: 3 };
+    hold.progress = { active: false, loaded: 3, total: 0 };
     state.clock.elapsedTime = 10; // nothing new for longer than the settle time
     await frames(state.scene.children.length + 2);
     expect(compiled.map((c) => c.root)).toEqual(expect.arrayContaining(state.scene.children));
