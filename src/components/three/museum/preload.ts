@@ -20,6 +20,11 @@ export const DECOR = {
   plant: "/models/decor/potted_plant_02.glb",
   industrialLamp: "/models/decor/hanging_industrial_lamp.glb",
   ceilingLamp: "/models/decor/modern_ceiling_lamp_01.glb",
+  // the entrance: the forecourt's lamps, planters and seats, the hall's plants
+  streetLamp: "/models/decor/street_lamp_01.glb",
+  planter: "/models/decor/planter_box_01.glb",
+  seating: "/models/decor/modular_street_seating.glb",
+  hallPlant: "/models/decor/potted_plant_04.glb",
 } as const;
 
 /** Every Finish (an object with a `map`) anywhere in the design tokens. */
@@ -34,7 +39,7 @@ function finishes(node: unknown, out = new Map<string, Finish>()): Map<string, F
 
 /** the characters of the museum's labels, years and names */
 const GLYPHS =
-  " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzàâäæçéèêëîïôöœùûüÿÀÂÆÇÉÈÊËÎÏÔŒÙÛÜ'’.,:;!?«»“”\"–—-→←·•°%&()/+×";
+  " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzàâäæçéèêëîïôöœùûüÿÀÂÆÇÉÈÊËÎÏÔŒÙÛÜ'’.,:;!?«»“”\"–—-→←↑↓·•°%&()/+×";
 
 let started = false;
 

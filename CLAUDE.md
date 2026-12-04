@@ -13,7 +13,8 @@ A 3D museum of 2006–2046 (national subject), with the défis built into it: MN
 - `python .claude/skills/greenskill-analyser/scripts/scan.py <path>`: eco-design scan (stdlib only)
 
 ## Layout
-- `src/routes/`, `src/router.tsx`: pages (lazy). `src/components/three/museum/`: the walkable museum (`GalleryScene.tsx` is the one canvas; `quality.ts`, `gpu.ts`, `preload.ts`, `src/three/culling.ts` are its performance layer).
+- `src/routes/`, `src/router.tsx`: pages (lazy). `src/components/three/museum/`: the walkable museum (`GalleryScene.tsx` is the one canvas; `Entrance.tsx` the forecourt and welcome hall where the visit starts; `quality.ts`, `gpu.ts`, `preload.ts`, `src/three/culling.ts` are its performance layer).
+- `src/features/guide/`: the guided tour (kiosk in the rotunda, Nova the robot leads the camera, voice + FR/EN subtitles). Voice clips: `scripts/guide-voice.py` (Kokoro, local).
 - `src/features/mnemo/`: the casino/roulette. `src/three/renderer.ts`: settings shared by every canvas.
 - `public/`: models (meshopt GLB), textures (WebP), HDR, audio. `scripts/`: media generation (local only, needs API keys).
 - `.claude/skills/greenskill-analyser/`: the défi Salvia skill. `examples/`: its demo code (C# needs the .NET 8 SDK).

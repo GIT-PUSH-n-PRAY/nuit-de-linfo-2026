@@ -27,7 +27,7 @@ function Logo() {
 }
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `block whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
+  `block whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition-colors ${
     isActive ? "bg-ink/10 text-ink shadow-[inset_0_0_0_1px_var(--color-line)]" : "text-muted hover:text-ink"
   }`;
 
@@ -40,14 +40,15 @@ export function FloatingHud() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-2 pt-2 sm:px-4 sm:pt-3">
-      <div className="glass pointer-events-auto mx-auto flex h-14 max-w-[90rem] items-center gap-2 rounded-2xl pl-3 pr-2 sm:gap-3">
-        <Link to="/" viewTransition className="flex items-center gap-2 rounded-lg pr-1 font-display text-lg font-extrabold tracking-tight">
+      <div className="glass pointer-events-auto mx-auto flex h-14 max-w-[112rem] items-center gap-2 rounded-2xl pl-3 pr-2 sm:gap-3">
+        <Link to="/" viewTransition className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg pr-1 font-display text-lg font-extrabold tracking-tight">
           <Logo />
           <span className="hidden min-[400px]:inline">Musée du Futur</span>
           <span className="sr-only min-[400px]:hidden">Musée du Futur, accueil</span>
         </Link>
 
-        <nav aria-label="Navigation principale" className="hidden xl:block">
+        {/* the full row from 1664 px, where its ten links fit beside the gauge and settings; the Menu below */}
+        <nav aria-label="Navigation principale" className="hidden min-w-0 min-[104rem]:block">
           <ul className="flex items-center gap-0.5">
             {NAV.map((item) => (
               <li key={item.to}>
@@ -60,13 +61,13 @@ export function FloatingHud() {
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <MemoryProgress />
           <button
             type="button"
             aria-pressed={settings.view2d}
             onClick={() => update({ view2d: !settings.view2d })}
-            className="hidden h-10 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-semibold text-ink hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent/15 md:flex"
+            className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-3 text-sm font-semibold text-ink hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent/15 md:flex"
           >
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
               <rect x="2" y="3" width="12" height="10" rx="1.5" />
@@ -77,7 +78,7 @@ export function FloatingHud() {
           <A11yToolbar />
           <button
             type="button"
-            className="flex h-10 items-center gap-2 rounded-full border border-line px-3 text-sm font-semibold hover:border-accent xl:hidden"
+            className="flex h-10 items-center gap-2 rounded-full border border-line px-3 text-sm font-semibold hover:border-accent min-[104rem]:hidden"
             aria-expanded={menuOpen}
             aria-controls="menu-principal"
             onClick={() => setMenuFor(menuOpen ? null : pathname)}
@@ -93,7 +94,7 @@ export function FloatingHud() {
       </div>
 
       {menuOpen && (
-        <nav id="menu-principal" aria-label="Navigation principale" className="glass pointer-events-auto mx-auto mt-2 max-w-[90rem] rounded-2xl p-2 xl:hidden">
+        <nav id="menu-principal" aria-label="Navigation principale" className="glass pointer-events-auto mx-auto mt-2 max-w-[112rem] rounded-2xl p-2 min-[104rem]:hidden">
           <ul className="grid gap-1 sm:grid-cols-2">
             {NAV.map((item) => (
               <li key={item.to}>

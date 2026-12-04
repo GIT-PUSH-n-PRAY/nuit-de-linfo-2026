@@ -77,3 +77,50 @@ camera sits closer: from the chair the years are ~20 px tall instead of ~8. The 
 draws (frame, plate, two texts, all shared materials) and is mounted hidden from the start, so the
 warm-up compiles it; the closer framing culls more of the rotunda than it adds. Programs grow the
 same way before and after (91 → 99 on the second spin): not from this change.
+
+## 2026-12-04 · Museum entrance (forecourt, welcome hall), same machine
+
+`npm run perf -- high`, entrance build against `main` (f9d6425) served side by side, runs alternated.
+The visit now starts outside, so three fixes came with it, each one a stall `main` also had:
+
+- **Upload queue**: `upload()` queued a texture again each time the warm-up settled; the repeats took
+  the frame's two slots and rooms stayed hidden (`Prepared`) for up to a minute. Each texture is now
+  queued once (`gpu.ts`).
+- **Mirror variants**: the mirror floors render into a linear target, whose shader variants compiled
+  on first sight. The warm-up now compiles each part for that target too.
+- **Culled batches**: `StaticBatch` now batches a group the culler hides, so its merged meshes exist
+  (and are compiled) while loading.
+
+| phase | main fps · worst · programs | entrance fps · worst · programs |
+| --- | --- | --- |
+| rotunde (immobile) | 52 · 83 ms · 120 | 58 · 150 ms · 173 |
+| rotunde (tourne) | 24 · 1150 ms · 132 | 57 · 50 ms · 173 |
+| aile (marche) | 33 · 1250 ms · 142 | 59 · 33 ms · 173 |
+| œuvre (devant) | 52 · 83 ms · 145 | 59 · 50 ms · 173 |
+| retour rotunde | 33 · 67 ms · 145 | 59 · 50 ms · 173 |
+
+Programs no longer grow during the visit (172 → 173; main 122 → 145): every variant is compiled
+while loading. Draw calls in the rotunda are unchanged (898 at rest); walking back towards the
+entrance draws the hall through its doorway (1232, main 964).
+
+## 2026-12-04 · Guided tour with Nova, the guide robot (cloud container, SwiftShader)
+
+Measured in a cloud container with no GPU (Chromium on SwiftShader, 1280×800, `?tier=high`), so the
+frame rates are not representative (1–2 fps for every build); draw calls and shader programs are.
+Counted by hiding the object for one frame on the same page (`gl.info` over a whole frame).
+
+| What | Draw calls | Shader programs |
+| --- | --- | --- |
+| Kiosk, seen from its viewpoint (batched stand and screen, 5 texts, button) | +11 | +0 (shared materials) |
+| Kiosk from the spawn point (texts beyond reading range are not drawn) | +6 | +0 |
+| Nova walking in the rotunda (3 skinned meshes, its reflection in the mirror floor) | +3 | +2, compiled under "Nova arrive…" |
+| Nova at an exhibit in a wing | +6 | +0 |
+| A visitor who never starts the tour | 0 (Nova, its 133 KB model and the commentary are not downloaded) | 0 |
+
+- Nova is RobotExpressive (CC0): 18 meshes merged at load into 3 skinned meshes (one per material),
+  4 animations kept, meshopt: 464 KB → 133 KB. It appears through a compile-and-upload step like
+  `Prepared`, so no shader compiles in front of the visitor; it casts no shadow (no skinned depth shader).
+- Programs still grow while the tour walks into a wing (169 → 179): the wings' own exhibit models,
+  the open item above ("~23 programs still compile during the visit"), the same as a visitor walking.
+- To redo on the dGPU laptop: `npm run perf -- high` before and after; the tour can be driven from the
+  console with `window.__guide` (`?probe`).

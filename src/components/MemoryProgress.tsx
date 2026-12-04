@@ -86,8 +86,9 @@ export function MemoryProgress({ compact = false }: { compact?: boolean }) {
       <span key={pulseKey} className={pulseKey ? "moon-pulse inline-flex" : "inline-flex"}>
         <MemoryRing fraction={fraction} />
       </span>
-      <p className="font-mono text-xs leading-tight text-muted" aria-live="polite">
-        <span className={compact ? "sr-only" : "hidden sm:block"}>Mémoire restaurée</span>
+      <p className="shrink-0 font-mono text-xs leading-tight text-muted" aria-live="polite">
+        {/* beside the full navigation row the label leaves its room to the links, until 1824 px */}
+        <span className={compact ? "sr-only" : "sr-only sm:not-sr-only sm:block sm:whitespace-nowrap min-[104rem]:max-[114rem]:sr-only"}>Mémoire restaurée</span>
         <span className="block text-sm font-semibold text-ink tabular-nums">
           <span className="sr-only">: </span>
           {count}

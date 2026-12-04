@@ -1,0 +1,116 @@
+{
+  "welcome": {
+    "fr": "Bonjour, je suis Nova, le robot guide du Musée du Futur. Je viens de 2046, et je connais chaque souvenir de cette maison. Suivez-moi : nous allons traverser quarante ans, salle après salle. Pour quitter la visite, appuyez sur Échap ou touchez Quitter.",
+    "en": "Hello, I'm Nova, the guide robot of the Museum of the Future. I come from 2046, and I know every memory in this building. Follow me: we're going to cross forty years, room by room. To leave the tour, press Escape or tap Exit."
+  },
+  "wing-climat": {
+    "fr": "Première salle : Climat et Énergie. Ici, l'humanité apprend à produire son énergie sans brûler sa maison. Le sol est une frise : chaque pas vous fait avancer dans le temps.",
+    "en": "First room: Climate and Energy. This is where humanity learns to power itself without setting its own house on fire. The floor is a timeline: every step moves you forward in time."
+  },
+  "grande-muraille-verte-2007": {
+    "fr": "2007. Onze pays du Sahel décident de planter un mur contre le désert. La Grande Muraille Verte : huit mille kilomètres d'arbres et de terres restaurées, du Sénégal à Djibouti.",
+    "en": "2007. Eleven countries of the Sahel decide to plant a wall against the desert. The Great Green Wall: eight thousand kilometres of trees and restored land, from Senegal to Djibouti."
+  },
+  "solar-impulse-2010": {
+    "fr": "2010. Solar Impulse vole vingt-six heures d'affilée, nuit comprise, sans une goutte de carburant. Le soleil de la journée, stocké dans ses batteries, suffit pour traverser l'obscurité.",
+    "en": "2010. Solar Impulse flies for twenty-six hours straight, night included, without a single drop of fuel. The daytime sun, stored in its batteries, is enough to carry it through the dark."
+  },
+  "accord-de-paris-2015": {
+    "fr": "2015, au Bourget. Cent quatre-vingt-seize délégations adoptent l'Accord de Paris : rester bien en dessous de deux degrés de réchauffement. Ce n'était pas suffisant. Mais pour la première fois, la planète entière signait le même plan.",
+    "en": "2015, near Paris. One hundred and ninety-six delegations adopt the Paris Agreement: keep warming well below two degrees. It wasn't enough. But for the first time, the whole planet signed the same plan."
+  },
+  "fusion-2038": {
+    "fr": "Nous venons de passer l'arche de 2026. Voici mes souvenirs à moi, ceux du futur. 2038 : un petit soleil, enfermé dans un anneau d'aimants, alimente une ville entière. La première centrale à fusion est branchée sur le réseau.",
+    "en": "We've just walked through the 2026 arch. These are my own memories, the ones from the future. 2038: a tiny sun, held inside a ring of magnets, powers an entire city. The first fusion plant is connected to the grid."
+  },
+  "wing-sante": {
+    "fr": "Deuxième salle : Santé et Vivant. Réparer le corps, lire le génome, soigner plus vite, et pour tout le monde.",
+    "en": "Second room: Health and Life. Repairing the body, reading the genome, healing faster, and for everyone."
+  },
+  "crispr-2012": {
+    "fr": "2012. Emmanuelle Charpentier et Jennifer Doudna transforment une défense des bactéries en ciseaux génétiques. CRISPR permet de corriger l'ADN avec précision. Elles recevront le prix Nobel de chimie en 2020.",
+    "en": "2012. Emmanuelle Charpentier and Jennifer Doudna turn a bacterial defence system into genetic scissors. CRISPR can edit DNA with precision. They would win the Nobel Prize in Chemistry in 2020."
+  },
+  "vaccins-arnm-2020": {
+    "fr": "2020. Une technologie longtemps ignorée, l'ARN messager, permet de créer un vaccin contre la Covid-19 en moins d'un an. Merci à Katalin Karikó, à Drew Weissman, et à des milliers de chercheurs.",
+    "en": "2020. A long-overlooked technology, messenger RNA, makes it possible to create a Covid-19 vaccine in less than a year. Thanks to Katalin Karikó, Drew Weissman, and thousands of researchers."
+  },
+  "organes-imprimes-2034": {
+    "fr": "Passé l'arche, le futur. 2034, à Nantes : une imprimante à cellules fabrique un rein à partir des cellules du patient lui-même. Plus de rejet, et bientôt, plus de listes d'attente.",
+    "en": "Past the arch, the future. 2034, in Nantes: a cell printer builds a kidney from the patient's own cells. No more rejection, and soon, no more waiting lists."
+  },
+  "fin-du-paludisme-2040": {
+    "fr": "2040. Pour la première fois depuis que les humains existent, plus personne ne meurt du paludisme. Le moustique, qui a tant tué, redevient un simple moustique.",
+    "en": "2040. For the first time in human history, nobody dies of malaria anymore. The mosquito, which killed so many, becomes just a mosquito again."
+  },
+  "wing-espace": {
+    "fr": "Troisième salle : Espace et Océans. Les deux grandes inconnues : le ciel au-dessus de nous, et les abysses sous nos pieds.",
+    "en": "Third room: Space and Oceans. The two great unknowns: the sky above us, and the deep sea beneath our feet."
+  },
+  "rosetta-philae-2014": {
+    "fr": "2014. Après dix ans de voyage, Philae, un petit robot européen, se pose sur une comète. Un cousin à moi, en quelque sorte. Il a rebondi deux fois avant de s'arrêter.",
+    "en": "2014. After a ten-year journey, Philae, a small European robot, lands on a comet. A cousin of mine, in a way. It bounced twice before it came to rest."
+  },
+  "ingenuity-2021": {
+    "fr": "2021. Ingenuity, un hélicoptère d'un kilo huit, décolle sur Mars. C'est le premier vol motorisé et contrôlé sur une autre planète. Prévu pour cinq vols, il en a réussi soixante-douze.",
+    "en": "2021. Ingenuity, a helicopter weighing just 1.8 kilograms, takes off on Mars. It's the first powered, controlled flight on another planet. Planned for five flights, it made seventy-two."
+  },
+  "webb-2022": {
+    "fr": "2022. Le télescope James Webb déplie dans l'espace son miroir doré de six mètres et demi. Ses premières images montrent des galaxies vieilles de plus de treize milliards d'années.",
+    "en": "2022. The James Webb Space Telescope unfolds its six-and-a-half-metre golden mirror in space. Its first images show galaxies more than thirteen billion years old."
+  },
+  "carte-des-abysses-2033": {
+    "fr": "Nous voici dans le futur. 2033 : grâce à des capteurs posés sur des milliers de bateaux de pêche, le dernier recoin du fond des océans est enfin cartographié. Nous connaissions mieux la Lune que nos propres abysses.",
+    "en": "Now we're in the future. 2033: thanks to sensors fitted on thousands of fishing boats, the last corner of the ocean floor is finally mapped. We used to know the Moon better than our own deep sea."
+  },
+  "wing-societe": {
+    "fr": "Quatrième salle : Société et Inclusion. Des inventions qui ont rendu le monde un peu plus ouvert, à toutes et à tous.",
+    "en": "Fourth room: Society and Inclusion. Inventions that made the world a little more open, for everyone."
+  },
+  "velo-libre-service-2007": {
+    "fr": "2007, à Paris. Vingt mille vélos partagés arrivent dans les rues : on en prend un, on pédale, on le repose ailleurs. Une idée simple, copiée ensuite dans le monde entier.",
+    "en": "2007, in Paris. Twenty thousand shared bikes arrive on the streets: take one, ride it, leave it somewhere else. A simple idea, later copied all over the world."
+  },
+  "be-my-eyes-2015": {
+    "fr": "2015. Be My Eyes met en relation des personnes aveugles avec des bénévoles qui leur prêtent leurs yeux, par vidéo. Lire une date de péremption devient une affaire de quelques secondes.",
+    "en": "2015. Be My Eyes connects blind people with volunteers who lend them their eyes over video. Reading an expiry date becomes a matter of seconds."
+  },
+  "langue-des-signes-2029": {
+    "fr": "Bienvenue dans le futur. 2029 : des lunettes sous-titrent la langue des signes, et transforment la parole en un avatar qui signe. La conversation marche enfin dans les deux sens.",
+    "en": "Welcome to the future. 2029: glasses subtitle sign language, and turn speech into a signing avatar. Conversation finally works both ways."
+  },
+  "droit-a-reparer-2031": {
+    "fr": "2031. Le droit universel à réparer : tout objet vendu doit pouvoir être ouvert, réparé et mis à jour pendant quinze ans. Les Repair Cafés ont gagné.",
+    "en": "2031. The universal right to repair: every product sold must be possible to open, fix and update for fifteen years. The Repair Cafés won."
+  },
+  "wing-inventions": {
+    "fr": "Cinquième salle : Hasards heureux et Inventions folles. Des erreurs de labo, des idées de concours Lépine, et des nuits blanches qui ont changé quelque chose.",
+    "en": "Fifth room: Happy Accidents and Wild Inventions. Lab mistakes, ideas from inventors' contests, and sleepless nights that changed something."
+  },
+  "nuit-de-l-info-2007": {
+    "fr": "2007. Des étudiantes et des étudiants de toute la France codent une nuit entière, du coucher au lever du soleil, pour des causes qui comptent. C'est la première Nuit de l'Info. Ce musée est né, lui aussi, d'une de ces nuits.",
+    "en": "2007. Students from all over France code through an entire night, from sunset to sunrise, for causes that matter. It's the first Nuit de l'Info. This museum, too, was born during one of those nights."
+  },
+  "enzyme-plastique-2018": {
+    "fr": "2018. En étudiant une enzyme qui digère les bouteilles en plastique, des chercheurs la rendent, par accident, encore plus efficace. Parfois, la science avance grâce à un heureux hasard.",
+    "en": "2018. While studying an enzyme that digests plastic bottles, researchers accidentally make it even more efficient. Sometimes, science moves forward by happy accident."
+  },
+  "chaussette-2032": {
+    "fr": "Le futur, maintenant. 2032 : Odette Marchal, retraitée, remporte le concours Lépine avec des chaussettes dont les paires s'attirent grâce à un fil aimanté. Le plus vieux mystère de la machine à laver est enfin résolu.",
+    "en": "The future, now. 2032: Odette Marchal, a retired inventor, wins the Lépine contest with socks whose pairs attract each other through a magnetic thread. The oldest mystery of the washing machine, finally solved."
+  },
+  "maison-champignon-2043": {
+    "fr": "2043, à Nantes. Les murs d'une maison poussent en une semaine, à partir de champignons nourris de déchets agricoles, puis sont posés en un seul jour. Une maison qui a littéralement poussé.",
+    "en": "2043, in Nantes. The walls of a house grow in a week, from fungi fed on farm waste, then go up in a single day. A house that literally grew."
+  },
+  "mnemo": {
+    "fr": "Et voici la Table du Temps. MNÉMO, le croupier, vous montre trois souvenirs d'une année. L'un d'eux est inventé. Démasquez-le, et les vrais souvenirs reviennent dans le musée.",
+    "en": "And here is the Table of Time. MNÉMO, the croupier, shows you three memories from a single year. One of them is made up. Unmask it, and the real memories come back to the museum.",
+    "sayFr": "Et voici la Table du Temps. Mnémo, le croupier, vous montre trois souvenirs d'une année. L'un d'eux est inventé. Démasquez-le, et les vrais souvenirs reviennent dans le musée.",
+    "sayEn": "And here is the Table of Time. Nemo, the croupier, shows you three memories from a single year. One of them is made up. Unmask it, and the real memories come back to the museum."
+  },
+  "farewell": {
+    "fr": "Notre visite s'arrête ici. Vous avez traversé quarante ans en quelques minutes. Le musée est à vous : promenez-vous, approchez les œuvres, et revenez me voir à la borne quand vous voulez.",
+    "en": "Our tour ends here. You've crossed forty years in a few minutes. The museum is yours now: wander around, get close to the exhibits, and come back to the kiosk whenever you like."
+  }
+}
