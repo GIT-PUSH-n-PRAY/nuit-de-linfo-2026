@@ -87,7 +87,10 @@ export function loadTexture(url: string): Promise<THREE.Texture | null> {
         (t) => {
           t.colorSpace = THREE.SRGBColorSpace;
           t.anisotropy = 16; // three clamps it to what the GPU supports
-          resolve(t);
+          // decoded now, off the main thread, not when first uploaded to the GPU
+          const img = t.image as HTMLImageElement | null;
+          if (img?.decode) void img.decode().catch(() => {}).finally(() => resolve(t));
+          else resolve(t);
         },
         undefined,
         () => resolve(null),
