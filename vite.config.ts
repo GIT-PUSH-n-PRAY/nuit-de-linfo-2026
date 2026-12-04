@@ -50,6 +50,8 @@ export default defineConfig({
       include: ["src/**/*.{ts,tsx}", "server/**/*.{ts,mjs}"],
       exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/**/*.d.ts"],
       reporter: ["text-summary", "lcov", "html"],
+      // a red run still reports its coverage: the scan never reads 0 % because one test failed
+      reportOnFailure: true,
     },
   },
 });
