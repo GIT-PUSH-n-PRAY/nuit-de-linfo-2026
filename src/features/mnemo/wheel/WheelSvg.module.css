@@ -1,0 +1,41 @@
+.wheel {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.rotor {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.labels text {
+  font-family: var(--font-mono);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  fill: var(--ivory);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Museum-canon years (2027–2046) are set in brass: a second cue besides the number. */
+.labels .future {
+  fill: var(--brass-2);
+}
+
+.hit {
+  stroke: var(--brass-2);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.pointer {
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.5));
+}
+
+.ball {
+  transform-origin: 0 0;
+  will-change: transform;
+}

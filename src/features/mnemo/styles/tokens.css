@@ -1,0 +1,62 @@
+/* MNÉMO's tokens are aliases of the museum's (src/index.css), so the casino follows the museum's
+   look and its three displays: the dark museum, the light 2D view and high contrast.
+   Scoped to .mnemo-root. Components keep their old names (ink, felt, brass…).
+   Every colour here is a museum token, or a mix of two museum tokens. */
+.mnemo-root {
+  /* Surfaces: the museum's panels */
+  --ink: var(--color-panel-solid);
+  --ink-2: color-mix(in srgb, var(--color-ink) 5%, var(--color-panel-solid));
+  --ink-3: color-mix(in srgb, var(--color-ink) 10%, var(--color-panel-solid));
+
+  /* The felt: the same green as the rotunda table's cloth, mixed into the panel so text keeps its contrast */
+  --felt: color-mix(in srgb, var(--color-climat) 12%, var(--color-panel-solid));
+  --felt-2: color-mix(in srgb, var(--color-climat) 18%, var(--color-panel-solid));
+  --felt-deep: color-mix(in srgb, var(--color-climat) 6%, var(--color-panel-solid));
+
+  /* Brass: the museum's gold, the same metal as the rotunda's trim */
+  --brass: var(--color-gold);
+  --brass-2: var(--color-gold);
+  --brass-dim: color-mix(in srgb, var(--color-gold) 45%, var(--color-panel-solid));
+  --ivory: var(--color-ink);
+  --ivory-dim: var(--color-muted);
+
+  /* Pockets and signal */
+  --pocket-a: color-mix(in srgb, var(--color-ink) 8%, var(--color-panel-solid));
+  --pocket-b: color-mix(in srgb, var(--color-societe) 38%, var(--color-panel-solid));
+  --signal: var(--color-societe);
+
+  /* Type: the museum's faces (Fraunces for titles, Atkinson for text, IBM Plex Mono for numbers) */
+  --font-serif: var(--font-display);
+
+  /* Modular scale, ratio ≈ 1.25 on the museum's 16px body */
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.625rem;
+  --step-3: 2.25rem;
+  --step-4: clamp(2.5rem, 5vw, 3.5rem);
+  --step-5: clamp(3rem, 8vw, 5rem);
+
+  /* Space */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+
+  /* Shape: the museum's rounded glass, not chamfers */
+  --chamfer: 0px;
+  --radius: 1rem;
+  --hair: 1px solid var(--color-line);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-1: 140ms;
+  --dur-2: 280ms;
+
+  /* Focus: the museum draws it (src/index.css :focus-visible) */
+  --focus: 2px solid var(--color-accent);
+}
