@@ -7,6 +7,11 @@
 > J'ai tapé n'importe quoi dans le prompt d'une obscure IA, et je me suis retrouvée en 2046.
 > Je suis revenue avec quinze souvenirs. Ils commencent déjà à s'effacer.
 
+<p align="center">
+  <a href="docs/media/brag.mp4"><img src="docs/media/brag.gif" alt="Bande-annonce de 20 secondes : le Hall 3D, Nova le robot guide, la Table du Temps de MNÉMO et l'espresso Litha de la rotonde" width="720"></a>
+  <br><sub>▶ <a href="docs/media/brag.mp4">Voir la bande-annonce en vidéo (20 s, avec musique)</a></sub>
+</p>
+
 A museum of humanity's achievements from 2006 to 2046, "ouvert à toutes et tous", staged as a **cosmic observatory**: a full-screen 3D universe behind a floating glass HUD. Visitors cross a portal, pick one of five planets, ChronoJump through time to a room, and walk a real museum: a domed **rotunda** opens onto **five theme wings**, each with its own architecture (sage plaster and oak for Climat, celadon tiles for Santé, a navy star-map room for Espace, terracotta brick for Société, a copper workshop for Inventions). Every wing starts with its **archives** (2006–2026) and continues, through a 2026 arch, into its **souvenirs du futur** (2027–2046) in a different, prospective finish. Exhibits they haven't seen yet are **faded memories** (static, chromatic glitch); opening one restores it, and the memory gauge in the HUD fills up. Every 3D view has an HTML equivalent, and the **Vue 2D** button switches the whole museum to a calm, light editorial layout.
 
 ## Features
