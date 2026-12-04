@@ -187,7 +187,27 @@ export const MNEMO_STATION: Station = stationAt(
   (3 * Math.PI) / 5,
 );
 
-export const STATIONS: Station[] = [MNEMO_STATION];
+/**
+ * The guided tour's kiosk: a small screen in the rotunda's wall gap ahead and to the left of the
+ * spawn point (where a brass vase stood). It asks the visitor, in French and in English, whether
+ * they want a guide; selecting it starts the tour (src/features/guide).
+ */
+const GUIDE_A = -Math.PI / 5; // the gap between the first and the last wing
+const guideAt = (r: number) => ({ x: r * Math.sin(GUIDE_A), z: -r * Math.cos(GUIDE_A) });
+const GUIDE_POS = guideAt(7.85);
+const GUIDE_VIEW = guideAt(5.7);
+export const GUIDE_STATION: Station = {
+  id: "guide",
+  title: "Visite guidée",
+  x: GUIDE_POS.x,
+  z: GUIDE_POS.z,
+  r: 0.55,
+  view: { x: GUIDE_VIEW.x, z: GUIDE_VIEW.z, yaw: Math.atan2(-(GUIDE_POS.x - GUIDE_VIEW.x), -(GUIDE_POS.z - GUIDE_VIEW.z)), pitch: -0.06 },
+  eye: [guideAt(6.4).x, 1.6, guideAt(6.4).z],
+  center: [GUIDE_POS.x, 1.35, GUIDE_POS.z],
+};
+
+export const STATIONS: Station[] = [MNEMO_STATION, GUIDE_STATION];
 
 export const wingAngle = (i: number) => (i * 2 * Math.PI) / 5;
 

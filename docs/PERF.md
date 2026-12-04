@@ -102,3 +102,25 @@ The visit now starts outside, so three fixes came with it, each one a stall `mai
 Programs no longer grow during the visit (172 → 173; main 122 → 145): every variant is compiled
 while loading. Draw calls in the rotunda are unchanged (898 at rest); walking back towards the
 entrance draws the hall through its doorway (1232, main 964).
+
+## 2026-12-04 · Guided tour with Nova, the guide robot (cloud container, SwiftShader)
+
+Measured in a cloud container with no GPU (Chromium on SwiftShader, 1280×800, `?tier=high`), so the
+frame rates are not representative (1–2 fps for every build); draw calls and shader programs are.
+Counted by hiding the object for one frame on the same page (`gl.info` over a whole frame).
+
+| What | Draw calls | Shader programs |
+| --- | --- | --- |
+| Kiosk, seen from its viewpoint (batched stand and screen, 5 texts, button) | +11 | +0 (shared materials) |
+| Kiosk from the spawn point (texts beyond reading range are not drawn) | +6 | +0 |
+| Nova walking in the rotunda (3 skinned meshes, its reflection in the mirror floor) | +3 | +2, compiled under "Nova arrive…" |
+| Nova at an exhibit in a wing | +6 | +0 |
+| A visitor who never starts the tour | 0 (Nova, its 133 KB model and the commentary are not downloaded) | 0 |
+
+- Nova is RobotExpressive (CC0): 18 meshes merged at load into 3 skinned meshes (one per material),
+  4 animations kept, meshopt: 464 KB → 133 KB. It appears through a compile-and-upload step like
+  `Prepared`, so no shader compiles in front of the visitor; it casts no shadow (no skinned depth shader).
+- Programs still grow while the tour walks into a wing (169 → 179): the wings' own exhibit models,
+  the open item above ("~23 programs still compile during the visit"), the same as a visitor walking.
+- To redo on the dGPU laptop: `npm run perf -- high` before and after; the tour can be driven from the
+  console with `window.__guide` (`?probe`).
