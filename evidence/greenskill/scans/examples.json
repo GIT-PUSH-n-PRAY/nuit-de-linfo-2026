@@ -1,0 +1,344 @@
+{
+ "tool": "greenskill-analyser/scan.py",
+ "version": "1.3.0",
+ "root": "C:\\Users\\USER\\Desktop\\master 2\\nuit_info\\musee\\examples",
+ "files_scanned": 15,
+ "lines_scanned": 649,
+ "duration_ms": 32.4,
+ "accepted": 0,
+ "tokens_source": 6780,
+ "tokens_context": 3496,
+ "tokens_skill": 8723,
+ "findings": [
+  {
+   "id": "GS-CS-01",
+   "title": "String concatenation in a loop",
+   "severity": "high",
+   "resource": "CPU, RAM (GC)",
+   "file": "csharp/LoyerCalculator/RentReport.cs",
+   "line": 16,
+   "snippet": "csv += t.Id + \";\" + t.Name + \";\" + t.Lot + \";\" + t.Rent + \";\" + t.Charges + \";\" + balance + \"\\n\";",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-01",
+   "title": "String concatenation in a loop",
+   "severity": "high",
+   "resource": "CPU, RAM (GC)",
+   "file": "opensource/NopExportBench/Program.cs",
+   "line": 30,
+   "snippet": "categoryNames += Name(\"Catégorie\", await db.Lookup(\"cat\", id)); // GetCategoryByIdAsync",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-01",
+   "title": "String concatenation in a loop",
+   "severity": "high",
+   "resource": "CPU, RAM (GC)",
+   "file": "opensource/NopExportBench/Program.cs",
+   "line": 31,
+   "snippet": "categoryNames += \";\";",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-01",
+   "title": "String concatenation in a loop",
+   "severity": "high",
+   "resource": "CPU, RAM (GC)",
+   "file": "opensource/NopExportBench/Program.cs",
+   "line": 36,
+   "snippet": "manufacturerNames += Name(\"Fabricant\", await db.Lookup(\"man\", id));",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-01",
+   "title": "String concatenation in a loop",
+   "severity": "high",
+   "resource": "CPU, RAM (GC)",
+   "file": "opensource/NopExportBench/Program.cs",
+   "line": 37,
+   "snippet": "manufacturerNames += \";\";",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-01",
+   "title": "String concatenation in a loop",
+   "severity": "high",
+   "resource": "CPU, RAM (GC)",
+   "file": "opensource/NopExportBench/Program.cs",
+   "line": 42,
+   "snippet": "tagNames += Name(\"Tag\", await db.Lookup(\"tag\", id));",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-01",
+   "title": "String concatenation in a loop",
+   "severity": "high",
+   "resource": "CPU, RAM (GC)",
+   "file": "opensource/NopExportBench/Program.cs",
+   "line": 43,
+   "snippet": "tagNames += \";\";",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-03",
+   "title": "new HttpClient per call",
+   "severity": "high",
+   "resource": "sockets, RAM",
+   "file": "csharp/LoyerCalculator/RentReport.cs",
+   "line": 31,
+   "snippet": "using var http = new HttpClient();",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-05",
+   "title": "Database query inside a loop (N+1)",
+   "severity": "high",
+   "resource": "DB I/O, network",
+   "file": "opensource/NopExportBench/Program.cs",
+   "line": 28,
+   "snippet": "foreach (var id in await db.Query(() => links[p].cats))            // GetProductCategoriesByProductIdAsync",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-05",
+   "title": "Database query inside a loop (N+1)",
+   "severity": "high",
+   "resource": "DB I/O, network",
+   "file": "opensource/NopExportBench/Program.cs",
+   "line": 34,
+   "snippet": "foreach (var id in await db.Query(() => links[p].mans))",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-05",
+   "title": "Database query inside a loop (N+1)",
+   "severity": "high",
+   "resource": "DB I/O, network",
+   "file": "opensource/NopExportBench/Program.cs",
+   "line": 40,
+   "snippet": "foreach (var id in await db.Query(() => links[p].tags))",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-11",
+   "title": "Awaited call per item inside a loop (one round trip per item)",
+   "severity": "high",
+   "resource": "network, DB I/O",
+   "file": "csharp/LoyerCalculator/RentReport.cs",
+   "line": 15,
+   "snippet": "var balance = await service.GetBalanceAsync(t.Id);",
+   "note": "per-item call GetBalanceAsync"
+  },
+  {
+   "id": "GS-JS-01",
+   "title": "Network call inside a loop",
+   "severity": "high",
+   "resource": "network",
+   "file": "js/balances.mjs",
+   "line": 8,
+   "snippet": "const res = await fetch(`${baseUrl}/balance/${t.id}`);",
+   "note": ""
+  },
+  {
+   "id": "GS-PHP-01",
+   "title": "Database query inside a loop (N+1)",
+   "severity": "high",
+   "resource": "DB I/O, network",
+   "file": "php/quittances.php",
+   "line": 13,
+   "snippet": "$stmt = $db->prepare('SELECT iban FROM comptes WHERE locataire_id = ?');  // GS-PHP-01",
+   "note": ""
+  },
+  {
+   "id": "GS-PHP-01",
+   "title": "Database query inside a loop (N+1)",
+   "severity": "high",
+   "resource": "DB I/O, network",
+   "file": "php/quittances.php",
+   "line": 14,
+   "snippet": "$stmt->execute([$l['id']]);",
+   "note": ""
+  },
+  {
+   "id": "GS-PHP-02",
+   "title": "HTTP / web-service call inside a loop",
+   "severity": "high",
+   "resource": "network, I/O",
+   "file": "php/quittances.php",
+   "line": 16,
+   "snippet": "$solde = json_decode(file_get_contents($apiUrl . '/solde/' . $l['id']), true);  // GS-PHP-02",
+   "note": ""
+  },
+  {
+   "id": "GS-PY-01",
+   "title": "String concatenation in a loop",
+   "severity": "high",
+   "resource": "CPU, RAM",
+   "file": "python/quittances.py",
+   "line": 14,
+   "snippet": "out += f\"{t['name']};{t['rent']};{balance};{iban};{flag}\\n\"                  # GS-PY-01",
+   "note": ""
+  },
+  {
+   "id": "GS-PY-02",
+   "title": "HTTP call inside a loop",
+   "severity": "high",
+   "resource": "network",
+   "file": "python/quittances.py",
+   "line": 10,
+   "snippet": "balance = requests.get(f\"{base_url}/balance/{t['id']}\").json()[\"balance\"]   # GS-PY-02",
+   "note": ""
+  },
+  {
+   "id": "GS-PY-03",
+   "title": "Database query inside a loop (N+1)",
+   "severity": "high",
+   "resource": "DB I/O",
+   "file": "python/quittances.py",
+   "line": 11,
+   "snippet": "cursor.execute(\"SELECT iban FROM accounts WHERE tenant_id = %s\", (t[\"id\"],))  # GS-PY-03",
+   "note": ""
+  },
+  {
+   "id": "GS-CS-04",
+   "title": "Materialising or counting just to test emptiness",
+   "severity": "medium",
+   "resource": "CPU, RAM",
+   "file": "csharp/LoyerCalculator/RentReport.cs",
+   "line": 24,
+   "snippet": "if (late.Count() > 0)",
+   "note": ""
+  },
+  {
+   "id": "GS-JS-03",
+   "title": "setInterval polling / timer-driven work",
+   "severity": "medium",
+   "resource": "CPU, network",
+   "file": "js/balances.mjs",
+   "line": 17,
+   "snippet": "return setInterval(async () => onChange(await (await fetch(`${baseUrl}/balances`)).json()), 500);",
+   "note": "interval 500 ms"
+  },
+  {
+   "id": "GS-PHP-04",
+   "title": "Linear search (in_array) inside a loop",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "php/quittances.php",
+   "line": 17,
+   "snippet": "$retard = in_array($l['lot'], LOTS_EN_RETARD) ? 'RETARD' : '';    // GS-PHP-04",
+   "note": ""
+  },
+  {
+   "id": "GS-PY-04",
+   "title": "Membership test on a list inside a loop",
+   "severity": "medium",
+   "resource": "CPU",
+   "file": "python/quittances.py",
+   "line": 13,
+   "snippet": "flag = \"RETARD\" if t[\"lot\"] in LATE_LOTS else \"\"                             # GS-PY-04",
+   "note": ""
+  },
+  {
+   "id": "GS-SQL-01",
+   "title": "SELECT * (reads and sends every column)",
+   "severity": "medium",
+   "resource": "DB I/O, network",
+   "file": "php/quittances.php",
+   "line": 9,
+   "snippet": "$locataires = $db->query(\"SELECT * FROM locataires WHERE immeuble_id = $immeubleId\")->fetchAll();",
+   "note": ""
+  },
+  {
+   "id": "GS-SQL-01",
+   "title": "SELECT * (reads and sends every column)",
+   "severity": "medium",
+   "resource": "DB I/O, network",
+   "file": "sql/loyers.sql",
+   "line": 27,
+   "snippet": "SELECT * FROM locataires WHERE immeuble_id = 12;",
+   "note": ""
+  },
+  {
+   "id": "GS-SQL-02",
+   "title": "Filter that cannot use an index (leading %, function on a column)",
+   "severity": "medium",
+   "resource": "DB CPU, I/O",
+   "file": "sql/loyers.sql",
+   "line": 36,
+   "snippet": "SELECT id, nom FROM locataires WHERE LOWER(nom) LIKE '%dupont%';",
+   "note": ""
+  },
+  {
+   "id": "GS-SQL-02",
+   "title": "Filter that cannot use an index (leading %, function on a column)",
+   "severity": "medium",
+   "resource": "DB CPU, I/O",
+   "file": "sql/loyers.sql",
+   "line": 39,
+   "snippet": "SELECT id, nom FROM locataires WHERE YEAR(entree_le) = 2025;",
+   "note": ""
+  },
+  {
+   "id": "GS-SQL-04",
+   "title": "ORDER BY RAND(): sorts the whole table",
+   "severity": "medium",
+   "resource": "DB CPU",
+   "file": "sql/loyers.sql",
+   "line": 42,
+   "snippet": "SELECT id, email FROM locataires ORDER BY RAND() LIMIT 1;",
+   "note": ""
+  },
+  {
+   "id": "GS-PHP-03",
+   "title": "Function call in a for-loop condition",
+   "severity": "low",
+   "resource": "CPU",
+   "file": "php/quittances.php",
+   "line": 11,
+   "snippet": "for ($i = 0; $i < count($locataires); $i++) {                        // GS-PHP-03",
+   "note": ""
+  },
+  {
+   "id": "GS-PY-05",
+   "title": "Whole file read into memory",
+   "severity": "low",
+   "resource": "RAM",
+   "file": "python/quittances.py",
+   "line": 20,
+   "snippet": "return len(f.readlines())                                                     # GS-PY-05",
+   "note": ""
+  },
+  {
+   "id": "GS-SQL-03",
+   "title": "Filter or join on a column with no index",
+   "severity": "low",
+   "resource": "DB CPU, I/O",
+   "file": "sql/loyers.sql",
+   "line": 27,
+   "snippet": "SELECT * FROM locataires WHERE immeuble_id = 12;",
+   "note": "no index starts with 'immeuble_id' in this file's schema"
+  },
+  {
+   "id": "GS-SQL-03",
+   "title": "Filter or join on a column with no index",
+   "severity": "low",
+   "resource": "DB CPU, I/O",
+   "file": "sql/loyers.sql",
+   "line": 31,
+   "snippet": "JOIN paiements p ON p.locataire_id = l.id",
+   "note": "no index starts with 'locataire_id' in this file's schema"
+  },
+  {
+   "id": "GS-SQL-03",
+   "title": "Filter or join on a column with no index",
+   "severity": "low",
+   "resource": "DB CPU, I/O",
+   "file": "sql/loyers.sql",
+   "line": 32,
+   "snippet": "WHERE p.paye_le >= DATE '2026-11-01'",
+   "note": "no index starts with 'paye_le' in this file's schema"
+  }
+ ]
+}

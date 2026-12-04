@@ -98,14 +98,59 @@ Good: `using var conn = new SqlConnection(cs);`
 **Detect:** `new (SqlConnection|FileStream|StreamReader|StreamWriter|MemoryStream|Process)(` on a line without `using`.
 **False-positive traps:** the object is returned or stored in a field, so its owner disposes it later.
 
-## GS-CS-07: Regex built in a loop or per call (manual)
-`new Regex(pattern)` in a hot method recompiles the pattern each time. Use a `static readonly Regex` with `RegexOptions.Compiled`, or `[GeneratedRegex]` (.NET 7+).
+## GS-CS-07: Regex built in a loop or compiled per call (auto)
+`new Regex(pattern)` in a hot method parses the pattern again each time. With `RegexOptions.Compiled` it is worse: .NET generates and JIT-compiles IL on every call, which costs far more than the match itself. Use a `static readonly Regex` with `RegexOptions.Compiled`, or `[GeneratedRegex]` (.NET 7+).
+Real case: nopCommerce `Tokenizer.ReplaceConditionalStatements` (`Nop.Services/Messages/Tokenizer.cs:108-111`) builds two compiled regexes for every e-mail subject and body. The scanner flags it high.
+**Detect:** `new Regex(` inside a loop (medium); `var x = new Regex(..., RegexOptions.Compiled)` in a method, not a `static`/`readonly` field (high).
+**False-positive traps:** code that runs once (startup, installation, a migration): say so and move on.
 
-## GS-CS-08: sync over async, `.Result` / `.Wait()` (manual)
-It blocks a thread-pool thread while it waits, so the server needs more threads for the same load. Use `await`.
+## GS-CS-08: sync over async, `.Result` / `.Wait()` (auto, partial)
+It blocks a thread-pool thread for the whole I/O, so the server needs more threads (and memory) for the same load, and can deadlock under a lock. Use `await`.
+Real case: nopCommerce `PictureService` (`SaveThumbAsync(...).Wait()`, lines 472, 571, 618) and `OrderProcessingService` (`.Result` / `.Wait()` under a named `Mutex`, lines 1700-1712).
+**Detect:** `SomethingAsync(...).Result`, `.Wait()` or `.GetAwaiter().GetResult()` on the same line.
+**False-positive traps:** a synchronous API the framework imposes (a validator, a Razor helper, `Main` before C# 7.1): note it, propose the async overload if one exists.
 
 ## GS-CS-09: reading a whole file to process its lines (manual)
 `File.ReadAllText` / `ReadAllLines` on large files loads everything into RAM. Use `File.ReadLines` (lazy) or a `StreamReader`.
 
 ## GS-CS-10: logging inside hot loops (manual)
 String interpolation runs even when the log level is disabled. Use message templates (`logger.LogDebug("x {Id}", id)`) or `LoggerMessage` source generators, and don't log per item in big loops.
+
+## GS-CS-11: awaited call per item inside a loop: one round trip per item (auto)
+**Why it wastes:** the loop waits for one call per item. Behind a service method there is usually a web service or a database: N items mean N round trips, N times the latency, and N times the work on the other side. It is the sponsor's example n°2 when the method wraps a web service, and the classic N+1 when it wraps a query. The scanner can't see what the method does, only that each call passes the loop's item on.
+
+Bad (`examples/csharp/LoyerCalculator/RentReport.cs`):
+```csharp
+foreach (var t in tenants)
+{
+    var balance = await service.GetBalanceAsync(t.Id);   // 200 tenants = 200 calls
+    ...
+}
+```
+Good: ask once for every item, then look up in memory.
+```csharp
+var balances = await service.GetBalancesAsync(tenants.Select(t => t.Id));   // 1 call
+foreach (var t in tenants) { var balance = balances[t.Id]; ... }
+```
+Real case: nopCommerce `ExportManager.cs`, `GetCategoryByIdAsync(pc.CategoryId)` per category of each exported product: 6,165 database round trips for 2,000 products, 6 when loaded per batch (`WHERE Id IN (...)`).
+**Detect:** inside a `for`/`foreach`/`while`, an `await ...Async(...)` whose arguments use the loop variable. **High** when it fetches one entity by its id (`GetXByIdAsync`, an argument `item.SomethingId`); **medium** otherwise. One candidate per loop: the fix is per loop.
+**Read before confirming:** open the called method. If it hits a database or another service, it is CONFIRMED (GS-CS-02 for a web service, GS-CS-05 for a query, same fix). If it only reads an in-memory dictionary, it is a FALSE POSITIVE. A cache in front (nopCommerce's static cache) helps when warm, but every cold cache (restart, first export, expiry) still pays N round trips: confirm, with the cache as context.
+**False-positive traps:** a loop over 2 or 3 fixed items. A deliberately sequential loop (rate limit, ordered writes, one transaction per item). Writes to a stream or `XmlWriter` (`WriteStringAsync`: buffered, the scanner skips them).
+**Good practice:** RGESN 2024 « Backend » (limit the number of requests per user action); Green IT « 115 bonnes pratiques »: favour batch requests.
+
+## GS-CS-12: whole table loaded before filtering (auto)
+**Why it wastes:** `ToList()` or `AsEnumerable()` runs the query **before** the `Where`: every row of the table crosses the network and fills the RAM, then C# throws most of them away. The database index is never used.
+
+Bad:
+```csharp
+var late = db.Tenants.ToList().Where(t => t.DaysLate > 30);
+var first = _productRepository.Table.ToList().First();
+```
+Good: filter in the query, materialise last.
+```csharp
+var late = await db.Tenants.Where(t => t.DaysLate > 30).ToListAsync();
+var first = await _productRepository.Table.FirstAsync();
+```
+**Detect:** `.ToList()`, `.ToArray()` or `.AsEnumerable()` followed by `.Where/.First/.Any/.Count/...` on a line that uses a `DbContext`, a repository, `.Table` or a `DbSet`.
+**False-positive traps:** a small reference table read once and cached on purpose. A filter EF Core can't translate (then filter on what it can translate first).
+

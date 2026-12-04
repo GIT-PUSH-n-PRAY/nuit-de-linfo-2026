@@ -1,0 +1,17 @@
+[
+ {
+  "scenario": "top, motion",
+  "cpuMsPerS": 67,
+  "drawsPerS": 1438
+ },
+ {
+  "scenario": "scrolled past, motion",
+  "cpuMsPerS": 72,
+  "drawsPerS": 1440
+ },
+ {
+  "scenario": "top, reduced motion",
+  "cpuMsPerS": 47,
+  "drawsPerS": 1237
+ }
+]
