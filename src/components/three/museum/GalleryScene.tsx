@@ -14,7 +14,7 @@ import { InspectRig, Navigator, Reticle } from "./Navigator";
 import { useNavSelect, type InspectMode, type Nav } from "./nav";
 import { ENV_FILE, preloadMuseum } from "./preload";
 import { texturesOf, upload, uploadSome } from "./gpu";
-import { flagShadows, RICH } from "./quality";
+import { flagShadows, markCompiled, needsCompile, RICH } from "./quality";
 import { DETAIL_LAYER, flagDetail, resetDetails, updateDetails } from "./detail";
 import { frugalRenderer } from "../../../three/renderer";
 import { StaticBatch } from "../../../three/StaticBatch";
@@ -119,14 +119,12 @@ const BaySlot = memo(function BaySlot({ bay, nav, faded, onHover, onSelect, regi
   const inspecting = useNavSelect(nav, (s) => (s.inspect?.id === id ? s.inspect.mode : null));
   const ref = useCallback((g: THREE.Group | null) => register(`bay:${id}`, g), [register, id]);
   return (
-    // shown or hidden every frame by Culler
-    <group ref={ref}>
+    // shown or hidden every frame by Culler; while hidden its batch waits
+    <StaticBatch ref={ref} name={`batch:bay:${id}`}>
       <Suspense fallback={null}>
-        <StaticBatch name={`batch:bay:${id}`}>
-          <Bay bay={bay} faded={faded} active={active} inspecting={inspecting} onHover={onHover} onSelect={onSelect} />
-        </StaticBatch>
+        <Bay bay={bay} faded={faded} active={active} inspecting={inspecting} onHover={onHover} onSelect={onSelect} />
       </Suspense>
-    </group>
+    </StaticBatch>
   );
 });
 
@@ -145,11 +143,9 @@ const Wings = memo(function Wings({ plan, onFloor, register }: { plan: MuseumPla
   return (
     <>
       {plan.wings.map((w) => (
-        <group key={w.room} ref={(g) => register(`wing:${w.index}`, g)}>
-          <StaticBatch name={`batch:wing:${w.index}`}>
-            <Wing wing={w} onFloor={onFloor} />
-          </StaticBatch>
-        </group>
+        <StaticBatch key={w.room} ref={(g) => register(`wing:${w.index}`, g)} name={`batch:wing:${w.index}`}>
+          <Wing wing={w} onFloor={onFloor} />
+        </StaticBatch>
       ))}
     </>
   );
@@ -215,11 +211,6 @@ const IDLE_WALK_EVERY = 30;
 /** materials (re)compiled ahead of their first sight per walk, at most */
 const LATE_PER_WALK = 8;
 
-/** Whether a material has no program yet, or one made before it last changed (needsUpdate). */
-function stale(gl: THREE.WebGLRenderer, m: THREE.Material) {
-  const p = gl.properties.get(m) as { currentProgram?: unknown; __version?: number };
-  return !p.currentProgram || p.__version !== m.version;
-}
 
 /**
  * Gets every room ready before the visitor walks into it.
@@ -256,12 +247,13 @@ function Warmup() {
         flagDetail(o);
         // a material changed after its room was prepared (a model's glass made translucent, a map
         // arriving late) would compile on its first sight, in front of the visitor: compile it now
-        if (!busy && late.length < LATE_PER_WALK && !mesh.userData.batched && !Array.isArray(mesh.material) && stale(gl, mesh.material)) late.push(mesh);
+        if (!busy && late.length < LATE_PER_WALK && !mesh.userData.batched && !Array.isArray(mesh.material) && needsCompile(gl, mesh.material)) late.push(mesh);
       });
       for (const m of late) {
         const was = m.visible;
         m.visible = true;
         gl.compileAsync(m, camera, scene).catch(() => {});
+        markCompiled(m);
         m.visible = was;
       }
       if (meshes !== st.meshes) {
@@ -284,6 +276,7 @@ function Warmup() {
       });
       // compile() runs synchronously inside compileAsync, before the objects are hidden again
       gl.compileAsync(next, camera, scene).catch(() => {});
+      markCompiled(next);
       for (const o of hidden) o.visible = false;
       for (const t of texturesOf(next)) void upload(gl, t);
     }

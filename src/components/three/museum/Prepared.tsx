@@ -7,7 +7,7 @@ import { Suspense, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useThree } from "@react-three/fiber";
 import type * as THREE from "three";
 import { texturesOf, upload } from "./gpu";
-import { flagShadows } from "./quality";
+import { flagShadows, markCompiled } from "./quality";
 import { flagDetail } from "./detail";
 
 export function Prepared({ children }: { children: ReactNode }) {
@@ -25,6 +25,7 @@ export function Prepared({ children }: { children: ReactNode }) {
     // stays hidden until its programs are linked and its textures uploaded
     g.visible = true;
     const compiled = gl.compileAsync(g, camera, scene).catch(() => {});
+    markCompiled(g);
     g.visible = false;
     void compiled
       .then(() => Promise.all([...texturesOf(g)].map((t) => upload(gl, t))))

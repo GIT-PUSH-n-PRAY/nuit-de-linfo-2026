@@ -1,7 +1,7 @@
 // <StaticBatch>: draws the static meshes under it in as few draw calls as their materials allow
 // (see batching.ts). Content arrives late here (Suspense, Prepared groups revealed once compiled,
 // models): the batch is made once the subtree has stopped changing, and made again if it changes.
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
 import { useFrame } from "@react-three/fiber";
 import type * as THREE from "three";
 import { batchStatic, shownMeshes, type Batch } from "./batching";
@@ -11,8 +11,10 @@ const CHECK_EVERY = 0.25;
 /** how long the subtree must stay the same before it is (re)batched */
 const SETTLE = 1;
 
-export function StaticBatch({ children, name }: { children: ReactNode; name?: string }) {
+export function StaticBatch({ children, name, ref }: { children: ReactNode; name?: string; ref?: Ref<THREE.Group | null> }) {
   const root = useRef<THREE.Group>(null);
+  // the root group itself (the culler shows and hides it; a hidden batch waits)
+  useImperativeHandle(ref, () => root.current as THREE.Group, []);
   const s = useRef({ batch: null as Batch | null, since: 0, count: -1, stableFor: 0, batchedCount: -1 });
   useEffect(
     () => () => {
