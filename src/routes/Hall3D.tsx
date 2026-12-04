@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
+import { createCoffeeLink } from "../features/coffee/coffeeLink";
 import { Link } from "react-router";
 import { roomStyle } from "../components/roomStyle";
 import { hasWebGL, useView2D } from "../hooks/useReducedMotion";
@@ -7,6 +8,24 @@ import { exhibits } from "../lib/exhibits";
 import { rooms } from "../lib/rooms";
 
 const MuseumExperience = lazy(() => import("../components/MuseumExperience"));
+const CoffeePanel = lazy(() => import("../features/coffee/CoffeePanel"));
+
+/** The rotunda's coffee counter, in the 2D hall: the Litha machine's screen on its own. */
+function CafeSection() {
+  const [link] = useState(createCoffeeLink);
+  return (
+    <section aria-labelledby="hall-cafe" className="mt-10">
+      <h2 id="hall-cafe" className="text-2xl font-extrabold">
+        Le Café Litha <span className="font-mono text-base font-normal text-muted">accueil</span>
+      </h2>
+      <div className="mt-4 max-w-xl">
+        <Suspense fallback={<p className="font-mono text-sm text-muted" role="status">La machine chauffe…</p>}>
+          <CoffeePanel link={link} />
+        </Suspense>
+      </div>
+    </section>
+  );
+}
 
 /** The hall without WebGL: the same pieces, as an editorial list by wing then by universe. */
 function HallList() {
@@ -47,6 +66,7 @@ function HallList() {
           </div>
         </section>
       ))}
+      <CafeSection />
     </div>
   );
 }

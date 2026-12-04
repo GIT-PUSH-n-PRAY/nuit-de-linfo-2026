@@ -153,8 +153,6 @@ export const MNEMO_STATION: Station = {
   sheetCenter: [0, -0.75, 7.3],
 };
 
-export const STATIONS: Station[] = [MNEMO_STATION];
-
 export const wingAngle = (i: number) => (i * 2 * Math.PI) / 5;
 
 /** A point of a wing's frame in world space. */
@@ -403,6 +401,39 @@ export function bayView(b: BayPlan): Pose {
   // tilted up a little: the year above the picture is in view too
   return { x: eye.x, z: eye.z, yaw: yawTowards(eye.x, eye.z, look.x, look.z), pitch: 0.16 };
 }
+
+/* ------------------------------------------------------------------ the coffee counter */
+
+/**
+ * The Litha coffee machine (the team's espresso project) on a reception counter, in the rotunda's
+ * wall gap to the visitor's right on arrival (108°, between the first two doorways), where a brass
+ * vase stood. Its own frame: x along the counter, z out of the wall towards the rotunda's centre.
+ */
+export const COFFEE_ANGLE = (3 * Math.PI) / 5;
+export const COFFEE_R = 8.3;
+const coffeeAt = (x: number, z: number, y = 0): [number, number, number] => {
+  const s = Math.sin(COFFEE_ANGLE);
+  const c = Math.cos(COFFEE_ANGLE);
+  return [COFFEE_R * s + x * c - z * s, y, -COFFEE_R * c + x * s + z * c];
+};
+const coffeeView = coffeeAt(0, 2);
+
+export const COFFEE_STATION: Station = {
+  id: "cafe",
+  title: "Le Café Litha",
+  x: coffeeAt(0, 0)[0],
+  z: coffeeAt(0, 0)[2],
+  r: 0.9,
+  view: { x: coffeeView[0], z: coffeeView[2], yaw: -COFFEE_ANGLE, pitch: -0.12 },
+  // the screen takes the left third of the view: the camera stands to the machine's left, facing
+  // the wall square on, so the whole machine shows in the right two thirds
+  eye: coffeeAt(-0.55, 1.65, 1.58),
+  center: coffeeAt(-0.55, 0, 1.4),
+  // on a portrait screen the screen is a bottom sheet: look lower, the machine shows above it
+  sheetCenter: coffeeAt(-0.3, 0, 0.55),
+};
+
+export const STATIONS: Station[] = [MNEMO_STATION, COFFEE_STATION];
 
 /** World positions of a bay's parts, for lights, inspection and hotspots. */
 export function bayPoints(b: BayPlan) {
