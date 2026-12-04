@@ -18,7 +18,7 @@ export default defineConfig({
       },
     },
   ],
-  // three.js stays out of the main bundle because /hall-3d is a lazy route (see router.tsx)
+  // three.js stays out of the main bundle because the hall ("/") is a lazy route (see router.tsx)
   build: { chunkSizeWarningLimit: 1200 },
   test: {
     // two test suites, each in the environment it needs

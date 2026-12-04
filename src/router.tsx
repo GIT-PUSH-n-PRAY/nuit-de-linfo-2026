@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, redirect } from "react-router";
 import { VisitedProvider } from "./hooks/VisitedProvider";
 import type { Stage } from "./hooks/useStage";
 import { defiRoutes } from "./defis";
@@ -69,7 +69,9 @@ export const router = createBrowserRouter([
       </p>
     ),
     children: [
-      { index: true, element: <Entrance />, handle: stage("portal") },
+      // the visit starts in the 3D hall
+      { index: true, lazy: () => (openMuseum(), ROUTES.hall()), handle: stage("hall") },
+      { path: "portail", element: <Entrance />, handle: stage("portal") },
       { path: "salles", lazy: page(ROUTES.rooms, "Rooms"), handle: stage("constellation") },
       { path: "salle/:roomId", lazy: () => (openMuseum(), page(ROUTES.room, "Room")()), handle: stage("room") },
       { path: "expo/:exhibitId", lazy: page(ROUTES.exhibit, "Exhibit"), handle: stage("exhibit") },
@@ -77,7 +79,8 @@ export const router = createBrowserRouter([
       { path: "visites", lazy: page(ROUTES.tours, "Tours") },
       { path: "visite/:tourId", lazy: page(ROUTES.tour, "Tour"), handle: stage("exhibit") },
       { path: "recherche", lazy: page(ROUTES.search, "Search") },
-      { path: "hall-3d", lazy: () => (openMuseum(), ROUTES.hall()), handle: stage("hall") },
+      // the hall's former address: old links and bookmarks land on "/", query string (?probe…) kept
+      { path: "hall-3d", loader: ({ request }) => redirect("/" + new URL(request.url).search) },
       { path: "expo-temporaire", lazy: page(ROUTES.tempExpo, "TempExpo") },
       { path: "a-propos", lazy: page(ROUTES.about, "About") },
       ...defiRoutes,

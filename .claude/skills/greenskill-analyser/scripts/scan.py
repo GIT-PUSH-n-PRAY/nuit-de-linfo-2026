@@ -10,14 +10,16 @@ from __future__ import annotations
 
 import argparse
 import ast
+import bisect
 import json
 import os
 import re
 import sys
 import time
+import warnings
 from dataclasses import asdict, dataclass, field
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 SKIP_DIRS = {
     "node_modules", ".git", ".svn", "bin", "obj", "coverage", "test-results", "playwright-report",
@@ -56,6 +58,10 @@ class Report:
     lines_scanned: int = 0
     duration_ms: float = 0.0
     accepted: int = 0  # findings silenced in the code by a `greenskill-ok` comment
+    # token cost of the audit, estimated at 4 characters per token (Claude's tokenizer on code: 3 to 4.5)
+    tokens_source: int = 0   # reading every scanned file: what a scan-less audit would cost
+    tokens_context: int = 0  # reading the +-30 lines around each candidate: what the skill reads
+    tokens_skill: int = 0    # SKILL.md + the pattern sheets the candidates need
     findings: list = field(default_factory=list)
 
 
@@ -102,7 +108,8 @@ RULES = {
 
 
 class Scanner:
-    def __init__(self, root: str, include_tests: bool, asset_kb: int):
+    def __init__(self, root: str, include_tests: bool, asset_kb: int, severity: str = "low"):
+        self.min_rank = {"high": 0, "medium": 1, "low": 2}[severity]
         self.root = os.path.abspath(root)
         self.base = self.root if os.path.isdir(self.root) else os.path.dirname(self.root)
         self.include_tests = include_tests
@@ -180,7 +187,9 @@ class Scanner:
                 if not self.include_tests and self.is_test(path):
                     continue
                 sources.append((path, ext, text))
+        texts = {}
         for path, ext, text in sources:
+            texts[self.rel(path)] = text
             self.cur_raw = text.split("\n")
             self.report.files_scanned += 1
             self.report.lines_scanned += text.count("\n") + 1
@@ -200,9 +209,35 @@ class Scanner:
         for f in self.report.findings:
             uniq.setdefault((f.id, f.file, f.line), f)
         self.report.findings = list(uniq.values())
+        # a large project: keep the most wasteful first (--severity high), the rest for a later pass
+        rank = {"high": 0, "medium": 1, "low": 2}
+        self.report.findings = [f for f in self.report.findings if rank[f.severity] <= self.min_rank]
+        self.estimate_tokens(texts)
         order = {"high": 0, "medium": 1, "low": 2}
         self.report.findings.sort(key=lambda f: (order[f.severity], f.id, f.file, f.line))
         return self.report
+
+    CONTEXT = 30  # lines read on each side of a candidate (SKILL.md step 3)
+    SHEETS = {"CS": "patterns-csharp.md", "JS": "patterns-js.md", "3D": "patterns-js.md", "PY": "patterns-python.md",
+              "PHP": "patterns-php.md", "SQL": "patterns-sql.md", "AS": "patterns-web-assets.md"}
+
+    def estimate_tokens(self, texts: dict):
+        tok = lambda chars: round(chars / 4)
+        self.report.tokens_source = tok(sum(len(t) for t in texts.values()))
+        windows: dict = {}
+        for f in self.report.findings:
+            if f.line > 0 and f.file in texts:
+                windows.setdefault(f.file, set()).update(range(max(0, f.line - 1 - self.CONTEXT), f.line + self.CONTEXT))
+        chars = 0
+        for file, idx in windows.items():
+            lines = texts[file].split("\n")
+            chars += sum(len(lines[i]) + 1 for i in idx if i < len(lines))
+        chars += sum(len(f.snippet) + 80 for f in self.report.findings)  # the scan output itself
+        self.report.tokens_context = tok(chars)
+        here = os.path.dirname(os.path.abspath(__file__))
+        docs = [os.path.join(here, "..", "SKILL.md")]
+        docs += sorted({os.path.join(here, "..", "references", self.SHEETS[f.id.split("-")[1]]) for f in self.report.findings})
+        self.report.tokens_skill = tok(sum(os.path.getsize(d) for d in docs if os.path.isfile(d)))
 
     # ---------------------------------------------------------------- lexer
     @staticmethod
@@ -282,6 +317,7 @@ class Scanner:
         ctx = []  # per line: (in_loop, in_iter, in_frame)
         carry_loop = False
         for ln, s in enumerate(skel):
+            paren_start = paren
             in_loop_line = carry_loop or "loop" in stack
             in_iter_line = "iter" in stack
             in_frame_line = "frame" in stack
@@ -323,6 +359,10 @@ class Scanner:
                 else:
                     header.append(ch)
             header.append(" ")
+            # code without semicolons: a line that closes all its parentheses and does not continue
+            # (`useFrame((s, d) => (x += d))`) ends its statement, so it is no header for the next line
+            if paren == paren_start and s.strip() and not re.search(r"(=>|[({\[,+\-*/?:=&|.])\s*$", s) and not self.LOOP_HDR.search(s):
+                header = []
             if len(header) > 2000:
                 header = header[-2000:]
             ctx.append((in_loop_line, in_iter_line, in_frame_line))
@@ -386,18 +426,21 @@ class Scanner:
         for m in re.finditer(r"^\s*\"?(\w+)\"?\s+\w[^,\n]*\b(PRIMARY\s+KEY|UNIQUE)\b", t, re.I | re.M):
             indexed.add(m.group(1).lower())
         stop = r"(?=\bGROUP\s+BY\b|\bORDER\s+BY\b|\bLIMIT\b|\bHAVING\b|\bUNION\b|;|$)"
-        seen = set()
-        for m in re.finditer(r"\b(WHERE|ON)\b(.*?)" + stop, t, re.I | re.S):
+        starts = [0] + [i + 1 for i, ch in enumerate(t) if ch == "\n"]
+        first: dict = {}  # column -> (line, uses): one finding per column and file, not one per query
+        for m in re.finditer(r"\b(WHERE|ON)\b([^;]{0,2000}?)" + stop, t, re.I):
             clause, start = m.group(2), m.start(2)
             for c in re.finditer(r"(?<![:@$'\w])(?:\w+\.)?([A-Za-z_]\w*)\s*(=|<>|!=|>=|<=|>|<|\bIN\b|\bBETWEEN\b|\bLIKE\b)", clause, re.I):
                 col = c.group(1).lower()
                 if col in indexed or col in ("and", "or", "not", "null", "where", "on", "select", "exists", "case", "when", "then", "else"):
                     continue
-                ln = t.count("\n", 0, start + c.start()) + 1
-                if (col, ln) in seen:
-                    continue
-                seen.add((col, ln))
-                self.add("GS-SQL-03", path, ln, lines[ln - 1], note=f"no index starts with '{col}' in this file's schema")
+                if col in first:
+                    first[col][1] += 1
+                else:
+                    first[col] = [bisect.bisect_right(starts, start + c.start()), 1]
+        for col, (ln, uses) in sorted(first.items(), key=lambda x: x[1][0]):
+            more = f", {uses} uses in this file" if uses > 1 else ""
+            self.add("GS-SQL-03", path, ln, lines[ln - 1], note=f"no index starts with '{col}' in this file's schema{more}")
 
     def rules_cs(self, path, code, lines, ctx):
         str_vars = set()
@@ -517,7 +560,9 @@ class Scanner:
     # ---------------------------------------------------------------- python (ast)
     def scan_python(self, path: str, text: str):
         try:
-            tree = ast.parse(text)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")  # the scanned file's own warnings are not ours to print
+                tree = ast.parse(text)
         except SyntaxError:
             return
         lines = text.split("\n")
@@ -667,11 +712,13 @@ def main(argv=None):
     ap.add_argument("--max-print", type=int, default=40)
     ap.add_argument("--asset-kb", type=int, default=500, help="large static file threshold in KB")
     ap.add_argument("--include-tests", action="store_true")
+    ap.add_argument("--severity", choices=["high", "medium", "low"], default="low",
+                    help="lowest severity to report (high: a first pass on a large project)")
     args = ap.parse_args(argv)
     if not os.path.exists(args.path):
         print(f"path not found: {args.path}", file=sys.stderr)
         return 2
-    rep = Scanner(args.path, args.include_tests, args.asset_kb).run()
+    rep = Scanner(args.path, args.include_tests, args.asset_kb, args.severity).run()
     data = asdict(rep)
     if args.out != "-":
         with open(args.out, "w", encoding="utf-8") as f:
@@ -687,6 +734,10 @@ def main(argv=None):
         loc = f"{f.file}:{f.line}" if f.line else f.file
         note = f"  [{f.note}]" if f.note else ""
         print(f"[{f.severity:6}] {f.id} {loc}{note}\n          {f.snippet}")
+    if rep.findings:
+        audit = rep.tokens_context + rep.tokens_skill
+        print(f"Token estimate: the skill reads ~{audit:,} tokens (instructions {rep.tokens_skill:,} + context {rep.tokens_context:,})"
+              f" instead of ~{rep.tokens_source:,} to read every file ({audit * 100 / max(1, rep.tokens_source + rep.tokens_skill):.1f} %)")
     if len(rep.findings) > args.max_print:
         print(f"... {len(rep.findings) - args.max_print} more in {args.out}")
     if args.out != "-":
