@@ -96,7 +96,7 @@ A Claude skill that finds and fixes code that wastes CPU, memory, I/O or network
 
 - Skill: [`.claude/skills/greenskill-analyser/`](.claude/skills/greenskill-analyser/) (its [README](.claude/skills/greenskill-analyser/README.md) is in French, for the jury). Install: copy the folder into `.claude/skills/` (or download `/greenskill-analyser.zip` from the site). The scanner needs Python 3 only.
 - Rules: C#, JS/TS, three.js/react-three-fiber, Python, PHP, SQL, web assets. Reviewed false positives are marked `// greenskill-ok GS-XX-NN: reason` in the code.
-- Audit of this museum, with measured gains: [`GREENSKILL_REPORT.md`](GREENSKILL_REPORT.md).
+- Audit of this museum and of four open-source projects (nopCommerce, eShopOnWeb, jellyfin-web, react-three-next), with measured gains and the token cost of each audit: [`GREENSKILL_REPORT.md`](GREENSKILL_REPORT.md). nopCommerce export bench: `dotnet run -c Release --project examples/opensource/NopExportBench`.
 - Demo code (property management, before/after, same output): [`examples/`](examples/). Benches: `node examples/js/bench-balances.mjs`, `python examples/python/bench_quittances.py`, `dotnet run -c Release --project examples/csharp/LoyerCalculator`.
 - After changing the skill: `python scripts/greenskill-zip.py` (the test `tests/greenskill-scan.test.ts` checks the zip is current).
 
