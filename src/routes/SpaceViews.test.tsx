@@ -242,8 +242,8 @@ async function openGallery(url = "/") {
   await settle();
   const nav = scene.museum.nav;
   const drawer = screen.getByRole("navigation", { name: "Œuvres exposées" });
-  // the fold toggle, then MNÉMO's table (the rotunda's station), then the exhibits
-  const pieces = () => within(drawer).getAllByRole("button").slice(2);
+  // the fold toggle, then the rotunda's stations (MNÉMO's table, the coffee counter), then the exhibits
+  const pieces = () => within(drawer).getAllByRole("button").slice(3); // the toggle, MNÉMO's table, the coffee counter
   const table = () => within(drawer).getAllByRole("button")[1]!;
   /** the list starts folded: unfold it */
   const openList = () => fireEvent.click(within(drawer).getByRole("button", { name: `Toutes les œuvres (${exhibits.length})` }));
@@ -356,6 +356,10 @@ describe("museum", () => {
     expect(list[1]).toHaveFocus();
     fireEvent.keyDown(list[1]!, { key: "ArrowUp", code: "ArrowUp" });
     fireEvent.keyDown(list[0]!, { key: "ArrowUp", code: "ArrowUp" });
+    // the rotunda's stations come first: the coffee counter, then MNÉMO's table
+    const cafe = document.activeElement as HTMLElement;
+    expect(cafe).toHaveTextContent("Le Café Litha");
+    fireEvent.keyDown(cafe, { key: "ArrowUp", code: "ArrowUp" });
     expect(table()).toHaveFocus();
     fireEvent.keyDown(table(), { key: "ArrowUp", code: "ArrowUp" });
     expect(list.at(-1)).toHaveFocus();

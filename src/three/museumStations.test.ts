@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createNav } from "../components/three/museum/nav";
 import { exhibits } from "../lib/exhibits";
 import { rooms } from "../lib/rooms";
-import { isWalkable, MNEMO_STATION, museumPlan, ROTUNDA_R, SPAWN, walkTowards, zoneAt } from "./museumPlan";
+import { COFFEE_STATION, isWalkable, MNEMO_STATION, museumPlan, ROTUNDA_R, SPAWN, walkTowards, zoneAt } from "./museumPlan";
 
 const plan = museumPlan(
   rooms.map((r) => r.id),
@@ -44,5 +44,31 @@ describe("MNÉMO's table in the rotunda", () => {
     const nav = createNav(plan);
     nav.approach("nulle-part");
     expect(nav.get().focus).toBeNull();
+  });
+});
+
+describe("the Litha coffee counter in the rotunda", () => {
+  const C = COFFEE_STATION;
+  it("stands in the rotunda, clear of MNÉMO's table, and is part of the plan", () => {
+    expect(plan.stations).toContain(C);
+    expect(zoneAt(plan, C.x, C.z)).toEqual({ kind: "rotunda" });
+    expect(Math.hypot(C.x, C.z) + C.r).toBeLessThan(ROTUNDA_R + 0.5);
+    expect(Math.hypot(C.x - S.x, C.z - S.z)).toBeGreaterThan(C.r + S.r + 2);
+    // to the visitor's right on arrival
+    expect(C.x).toBeGreaterThan(SPAWN.x + 5);
+  });
+
+  it("cannot be walked through, leaves its viewpoint free, and is approached facing it", () => {
+    expect(isWalkable(plan, C.x, C.z)).toBe(false);
+    expect(isWalkable(plan, C.view.x, C.view.z)).toBe(true);
+    const nav = createNav(plan);
+    nav.approach(C.id);
+    expect(nav.get().focus).toBe(C.id);
+    expect(nav.path.at(-1)).toEqual({ x: C.view.x, z: C.view.z });
+    // facing the counter: the camera's forward points from the viewpoint to it
+    const yaw = nav.arrival?.yaw ?? 0;
+    const f = { x: -Math.sin(yaw), z: -Math.cos(yaw) };
+    const d = Math.hypot(C.x - C.view.x, C.z - C.view.z);
+    expect(f.x * (C.x - C.view.x) + f.z * (C.z - C.view.z)).toBeCloseTo(d, 5);
   });
 });
