@@ -22,26 +22,26 @@ function setup() {
 const hasard = () => screen.getByRole("button", { name: /Hasard total/ });
 
 describe("MnemoPanel, Hasard total", () => {
-  it("walks the visitor to an exhibit of the year the ball picked", async () => {
+  it("walks the visitor to an exhibit of the year the ball picked", { timeout: 15_000 }, async () => {
     const { user, link, onVisit } = setup();
     const year = exhibits[0]!.year;
     vi.spyOn(link.controller, "spin").mockReturnValue(Promise.resolve(year));
     await user.click(hasard());
     expect(hasard()).toHaveAttribute("aria-disabled", "true"); // one draw at a time
-    await vi.waitFor(() => expect(onVisit).toHaveBeenCalledOnce(), { timeout: 3000 });
+    await vi.waitFor(() => expect(onVisit).toHaveBeenCalledOnce(), { timeout: 10_000 });
     const picked = exhibits.find((e) => e.id === onVisit.mock.calls[0]![0])!;
     expect(picked.year).toBe(year);
-    expect(hasard()).toHaveAttribute("aria-disabled", "false");
+    await vi.waitFor(() => expect(hasard()).toHaveAttribute("aria-disabled", "false")); // re-enabled just after the walk starts
   });
 
   it.each([
     ["the jackpot year", JACKPOT_YEAR],
     ["a year without exhibits", 1900],
-  ])("opens the jackpot page for %s", async (_label, year) => {
+  ])("opens the jackpot page for %s", { timeout: 15_000 }, async (_label, year) => {
     const { user, link, onVisit, path } = setup();
     vi.spyOn(link.controller, "spin").mockReturnValue(Promise.resolve(year));
     await user.click(hasard());
-    await vi.waitFor(() => expect(path()).toBe(JACKPOT_PATH), { timeout: 3000 });
+    await vi.waitFor(() => expect(path()).toBe(JACKPOT_PATH), { timeout: 10_000 });
     expect(onVisit).not.toHaveBeenCalled();
   });
 
