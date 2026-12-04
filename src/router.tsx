@@ -1,4 +1,4 @@
-import { createBrowserRouter, redirect } from "react-router";
+import { redirect, type RouteObject } from "react-router";
 import { VisitedProvider } from "./hooks/VisitedProvider";
 import type { Stage } from "./hooks/useStage";
 import { defiRoutes } from "./defis";
@@ -53,7 +53,11 @@ export function prefetchRoutes() {
 /** Which scene the cosmos shows behind each page (see useStage). */
 const stage = (s: Stage) => ({ stage: s });
 
-export const router = createBrowserRouter([
+/**
+ * The route table. main.tsx makes the browser router from it, tests a memory router: importing it
+ * starts nothing (a router made here would load the page at the current URL on import).
+ */
+export const routes: RouteObject[] = [
   {
     path: "/",
     element: (
@@ -87,4 +91,4 @@ export const router = createBrowserRouter([
       { path: "*", element: <NotFound /> },
     ],
   },
-]);
+];

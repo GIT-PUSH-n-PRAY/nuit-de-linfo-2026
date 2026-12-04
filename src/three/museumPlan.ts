@@ -4,7 +4,8 @@
 // hangs at its own year, on alternate walls. One exhibit per bay, with its picture, its object in
 // a vitrine, its label and its spotlight, all anchored together.
 //
-// Coordinates: y up, the visitor spawns in the rotunda looking towards -z (the first wing).
+// Coordinates: y up, the visitor spawns on the entrance's forecourt (+z) looking towards -z: through
+// the doors, the rotunda and on into the first wing.
 // A wing has its own local frame: x across (−left / +right), z along it, from 0 at its doorway
 // to negative values outwards (like the corridor of the timeline). A bay has a local frame too:
 // x along the wall (+ = the visitor's right when facing it), z out of the wall towards the visitor.
@@ -135,23 +136,56 @@ export interface Station {
   center: [number, number, number];
   /** on a portrait screen the panel is a bottom sheet: look lower, so the station shows above it */
   sheetCenter?: [number, number, number];
+  /** the station's own turn about y (its model is built facing the 180° gap) */
+  ry?: number;
 }
 
 /**
- * MNÉMO's "Table du Temps": in the rotunda's wall gap directly behind the spawn point (180°),
- * where a brass vase stood. The visitor turns round from the spawn and sees it.
+ * A station built for the rotunda's 180° wall gap (at +z, its back to the wall), turned to stand in
+ * the gap at `angle` instead: position, viewpoint, camera and model all turn together.
  */
-export const MNEMO_STATION: Station = {
-  id: "mnemo",
-  title: "La Table du Temps",
-  x: 0,
-  z: 7.55,
-  r: 0.75,
-  view: { x: 0, z: 5.5, yaw: Math.PI, pitch: -0.28 },
-  eye: [0, 1.95, 6.65],
-  center: [0.22, 0.8, 7.55],
-  sheetCenter: [0, -0.75, 7.3],
-};
+export function stationAt(s: Station, angle: number): Station {
+  const d = angle - Math.PI;
+  const c = Math.cos(d);
+  const n = Math.sin(d);
+  const turn = (x: number, z: number) => ({ x: x * c - z * n, z: x * n + z * c });
+  const p = turn(s.x, s.z);
+  const v = turn(s.view.x, s.view.z);
+  const point = ([x, y, z]: [number, number, number]): [number, number, number] => {
+    const q = turn(x, z);
+    return [q.x, y, q.z];
+  };
+  return {
+    ...s,
+    x: p.x,
+    z: p.z,
+    view: { ...s.view, x: v.x, z: v.z, yaw: s.view.yaw - d },
+    eye: point(s.eye),
+    center: point(s.center),
+    sheetCenter: s.sheetCenter && point(s.sheetCenter),
+    ry: (s.ry ?? 0) - d,
+  };
+}
+
+/**
+ * MNÉMO's "Table du Temps": in the rotunda's wall gap between Santé and Espace (108°), where a
+ * brass vase stood, on the right as the visitor comes in from the entrance hall. (It stood at 180°,
+ * where the entrance doorway now is: it is tuned there and turned into its gap by stationAt.)
+ */
+export const MNEMO_STATION: Station = stationAt(
+  {
+    id: "mnemo",
+    title: "La Table du Temps",
+    x: 0,
+    z: 7.55,
+    r: 0.75,
+    view: { x: 0, z: 5.5, yaw: Math.PI, pitch: -0.28 },
+    eye: [0, 1.95, 6.65],
+    center: [0.22, 0.8, 7.55],
+    sheetCenter: [0, -0.75, 7.3],
+  },
+  (3 * Math.PI) / 5,
+);
 
 /**
  * The guided tour's kiosk: a small screen in the rotunda's wall gap ahead and to the left of the
@@ -176,6 +210,141 @@ export const GUIDE_STATION: Station = {
 export const STATIONS: Station[] = [MNEMO_STATION, GUIDE_STATION];
 
 export const wingAngle = (i: number) => (i * 2 * Math.PI) / 5;
+
+/* ------------------------------------------------------------------ the entrance */
+// The way in, through the rotunda's wall gap at 180° (+z), between wings 2 and 3: a short vestibule
+// through the neck the two wings leave between their front corners, a welcome hall that fans out
+// with them, the facade and its portico, then a forecourt (the parvis) between the two wings' outer
+// walls. Every wall of it follows the wedge the wings leave free: nothing of it stands in a wing.
+// The visit starts on the forecourt, looking at the facade, along the axis that runs through the
+// doors, the rotunda's bust and on into Climat & Énergie.
+
+const WEDGE_A = wingAngle(2);
+/** the front corner of wing 2 nearest the entrance's axis (wing 3's is its mirror image, x < 0) */
+const WEDGE = {
+  x: Math.sin(WEDGE_A) * ROTUNDA_R + Math.cos(WEDGE_A) * WING_HALF,
+  z: -Math.cos(WEDGE_A) * ROTUNDA_R + Math.sin(WEDGE_A) * WING_HALF,
+};
+/** how far inside the wedge the entrance's own walls stand */
+const WEDGE_INSET = 0.35;
+
+/** Half the width of the entrance's hall and forecourt at z: its walls follow the wings' side walls. */
+export const entranceHalf = (z: number) => WEDGE.x + (z - WEDGE.z) * Math.tan(Math.PI / 5) - WEDGE_INSET;
+
+export const ENTRANCE = {
+  /** half the width of the vestibule (and of the rotunda's doorway into it), and its height */
+  neckHalf: 0.95,
+  neckH: 4.2,
+  /** where the vestibule opens into the hall */
+  neckEnd: 11.4,
+  /** the facade's inner face and its thickness, and the hall's height */
+  facadeZ: 22,
+  facadeT: 0.6,
+  hallH: 7,
+  /** the facade's open middle door, and its two closed side doors (centre x, half width, height) */
+  doorHalf: 1.2,
+  doorH: 4.2,
+  sideDoors: [-4.4, 4.4],
+  sideDoorHalf: 0.9,
+  sideDoorH: 3.6,
+  /** the portico: its columns' line, radius and height, and their x */
+  colZ: 24.3,
+  colR: 0.42,
+  colH: 8.2,
+  columns: [-7.8, -4.4, -1.9, 1.9, 4.4, 7.8],
+  /** top of the portico's entablature and of the facade */
+  top: 9.8,
+  /** the far edge of the forecourt (a low parapet) */
+  plazaEnd: 39,
+  /** in the hall: the welcome desk (centre, turn, length), the museum's map, benches and plants */
+  desk: { x: 4.3, z: 17.4, ry: -0.32, w: 2.8 },
+  map: { x: -4.1, z: 17, ry: 0.5 },
+  benches: [
+    { x: -5.6, z: 20.6, ry: Math.PI / 2 - 0.62 },
+    { x: 5.6, z: 20.6, ry: -Math.PI / 2 + 0.62 },
+  ],
+  plants: [
+    { x: -2.2, z: 13.3 },
+    { x: 2.2, z: 13.3 },
+    { x: -8, z: 21.3 },
+    { x: 8, z: 21.3 },
+  ],
+  /** on the forecourt: lamp posts, planters and seats */
+  lamps: [
+    { x: -6, z: 28.5 },
+    { x: 6, z: 28.5 },
+    { x: -11, z: 34 },
+    { x: 11, z: 34 },
+  ],
+  planters: [
+    { x: -11.2, z: 27.6 },
+    { x: 11.2, z: 27.6 },
+    { x: -4, z: 37.4 },
+    { x: 4, z: 37.4 },
+  ],
+  seats: [
+    { x: -9, z: 31.5, ry: Math.PI / 2 - 0.62 },
+    { x: 9, z: 31.5, ry: -Math.PI / 2 + 0.62 },
+  ],
+} as const;
+
+/** What stands in the way in the hall and on the forecourt, as circles (x, z, radius). */
+export const ENTRANCE_OBSTACLES: { x: number; z: number; r: number }[] = (() => {
+  const E = ENTRANCE;
+  const out: { x: number; z: number; r: number }[] = [];
+  // the desk, along its length (three.js turns its local x to (cos ry, -sin ry))
+  for (const t of [-1, 0, 1]) out.push({ x: E.desk.x + t * 0.95 * Math.cos(E.desk.ry), z: E.desk.z - t * 0.95 * Math.sin(E.desk.ry), r: 0.6 });
+  out.push({ x: E.map.x, z: E.map.z, r: 0.7 });
+  for (const b of E.benches) out.push({ x: b.x, z: b.z, r: 0.85 });
+  for (const p of E.plants) out.push({ x: p.x, z: p.z, r: 0.45 });
+  for (const x of E.columns) out.push({ x, z: E.colZ, r: E.colR + 0.1 });
+  for (const l of E.lamps) out.push({ x: l.x, z: l.z, r: 0.2 });
+  for (const p of E.planters) out.push({ x: p.x, z: p.z, r: 1 });
+  for (const p of E.seats) out.push({ x: p.x, z: p.z, r: 1.2 });
+  return out;
+})();
+
+export type EntrancePart = "outside" | "foyer";
+
+/** Which part of the entrance (x, z) is in (the hall with its vestibule, or the forecourt), or null. */
+export function entrancePart(x: number, z: number): EntrancePart | null {
+  const E = ENTRANCE;
+  if (z < ROTUNDA_R - 0.6 || z > E.plazaEnd + 0.3) return null;
+  if (z <= E.neckEnd) return Math.abs(x) <= E.neckHalf + 0.05 ? "foyer" : null;
+  if (Math.abs(x) > entranceHalf(z) + 0.05) return null;
+  return z < E.facadeZ + E.facadeT / 2 ? "foyer" : "outside";
+}
+
+/** Whether (x, z) is walkable, for a point of the entrance; null when it is not in the entrance. */
+function entranceWalkable(x: number, z: number): boolean | null {
+  if (entrancePart(x, z) === null) return null;
+  const E = ENTRANCE;
+  const ax = Math.abs(x);
+  const clear = (half: number) => ax < half && !ENTRANCE_OBSTACLES.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + MARGIN);
+  // the drum's doorway and the vestibule; then the hall, clear of its back wall beside the vestibule
+  if (z <= E.neckEnd + MARGIN) return ax < E.neckHalf - MARGIN;
+  // the walls are slanted: the margin across is a little wider than MARGIN
+  const side = (z: number) => entranceHalf(z) - MARGIN / Math.cos(Math.PI / 5);
+  if (z < E.facadeZ - MARGIN) return clear(side(z));
+  if (z <= E.facadeZ + E.facadeT + MARGIN) return ax < E.doorHalf - MARGIN;
+  if (z <= E.plazaEnd - MARGIN) return clear(side(z));
+  return false;
+}
+
+/**
+ * Waypoints along the entrance's axis, a doorway at a time (from its outer side to its inner side):
+ * the facade's door, from the forecourt into the hall; the vestibule, from the hall into the rotunda.
+ */
+const SPINE: [{ x: number; z: number }, { x: number; z: number }][] = [
+  [
+    { x: 0, z: ENTRANCE.facadeZ + ENTRANCE.facadeT + 1.2 },
+    { x: 0, z: ENTRANCE.facadeZ - 1.3 },
+  ],
+  [
+    { x: 0, z: ENTRANCE.neckEnd + 0.9 },
+    { x: 0, z: ROTUNDA_R - 1.6 },
+  ],
+];
 
 /** A point of a wing's frame in world space. */
 function wingMatrix(angle: number) {
@@ -304,7 +473,7 @@ export function museumPlan(roomIds: RoomId[], exhibits: Exhibit[]): MuseumPlan {
 
 /* ------------------------------------------------------------------ space */
 
-export type Zone = { kind: "rotunda" } | { kind: "wing"; wing: number; era: Era };
+export type Zone = { kind: "rotunda" } | { kind: "entrance"; part: EntrancePart } | { kind: "wing"; wing: number; era: Era };
 
 export function toWing(w: WingPlan, x: number, z: number) {
   const p = new THREE.Vector3(x, 0, z).applyMatrix4(w.matrix.clone().invert());
@@ -321,6 +490,8 @@ export function fromBay(b: BayPlan, x: number, y: number, z: number) {
 
 export function zoneAt(plan: MuseumPlan, x: number, z: number): Zone {
   if (Math.hypot(x, z) < ROTUNDA_R - 0.2) return { kind: "rotunda" };
+  const part = entrancePart(x, z);
+  if (part) return { kind: "entrance", part };
   for (const w of plan.wings) {
     const l = toWing(w, x, z);
     if (Math.abs(l.x) <= WING_HALF + 0.1 && l.z <= 0.6 && l.z >= w.endZ - 0.1) {
@@ -335,6 +506,8 @@ export function zoneAt(plan: MuseumPlan, x: number, z: number): Zone {
 export function isWalkable(plan: MuseumPlan, x: number, z: number): boolean {
   const r = Math.hypot(x, z);
   if (r < ROTUNDA_R - MARGIN - 0.1) return r > PLINTH_R + MARGIN && !(plan.stations ?? []).some((s) => Math.hypot(x - s.x, z - s.z) < s.r + MARGIN);
+  const entrance = entranceWalkable(x, z);
+  if (entrance !== null) return entrance;
   for (const w of plan.wings) {
     const l = toWing(w, x, z);
     // the doorway, through the rotunda wall and the wing's front wall
@@ -370,6 +543,29 @@ export function walkTowards(plan: MuseumPlan, a: { x: number; z: number }, b: { 
   return last;
 }
 
+/** how far into the building a zone is: the forecourt, the hall, then the rotunda and its wings */
+const depth = (z: Zone) => (z.kind === "entrance" ? (z.part === "outside" ? 0 : 1) : 2);
+
+/** the closest the way may pass to the rotunda's centre before it goes round the plinth */
+const PLINTH_CLEAR = PLINTH_R + MARGIN + 0.4;
+
+/** A waypoint beside the plinth when the straight way from p to q would run into it, else null. */
+function aroundPlinth(p: { x: number; z: number }, q: { x: number; z: number }) {
+  if (Math.hypot(p.x, p.z) > ROTUNDA_R || Math.hypot(q.x, q.z) > ROTUNDA_R) return null;
+  const dx = q.x - p.x;
+  const dz = q.z - p.z;
+  const len2 = dx * dx + dz * dz;
+  const t = len2 > 0 ? Math.min(1, Math.max(0, -(p.x * dx + p.z * dz) / len2)) : 0;
+  const cx = p.x + t * dx;
+  const cz = p.z + t * dz;
+  const d = Math.hypot(cx, cz);
+  if (d >= PLINTH_CLEAR) return null;
+  // round the side the way already leans to; straight through the centre, keep to the right
+  const len = Math.sqrt(len2) || 1;
+  const [ux, uz] = d > 0.05 ? [cx / d, cz / d] : [-dz / len, dx / len];
+  return { x: ux * 3.1, z: uz * 3.1 };
+}
+
 /** Waypoints from a to b: straight within one space, through the doorways and the rotunda otherwise. */
 export function route(plan: MuseumPlan, a: { x: number; z: number }, b: { x: number; z: number }) {
   const za = zoneAt(plan, a.x, a.z);
@@ -383,18 +579,29 @@ export function route(plan: MuseumPlan, a: { x: number; z: number }, b: { x: num
     const p = fromWing(wing, 0, outside ? 1.6 : -FRONT - 1.2);
     points.push({ x: p.x, z: p.z });
   };
-  if (wa !== wb) {
-    if (wa !== null) {
-      door(wa, false);
-      door(wa, true);
-    }
-    if (wb !== null) {
-      door(wb, true);
-      door(wb, false);
-    }
+  if (wa !== wb && wa !== null) {
+    door(wa, false);
+    door(wa, true);
+  }
+  // in or out through the building, a doorway at a time
+  const [da, db] = [depth(za), depth(zb)];
+  for (const [outer, inner] of SPINE.slice(da, db)) points.push(outer, inner);
+  for (const [outer, inner] of SPINE.slice(db, da).reverse()) points.push(inner, outer);
+  if (wa !== wb && wb !== null) {
+    door(wb, true);
+    door(wb, false);
   }
   points.push(b);
-  return points;
+  // across the rotunda, round its plinth rather than into it
+  const out: { x: number; z: number }[] = [];
+  let from = a;
+  for (const p of points) {
+    const via = aroundPlinth(from, p);
+    if (via) out.push(via);
+    out.push(p);
+    from = p;
+  }
+  return out;
 }
 
 /* ------------------------------------------------------------------ viewpoints */
@@ -409,7 +616,11 @@ export interface Pose {
 /** yaw that looks from a towards b (camera forward is (-sin yaw, -cos yaw)) */
 export const yawTowards = (ax: number, az: number, bx: number, bz: number) => Math.atan2(-(bx - ax), -(bz - az));
 
-export const SPAWN: Pose = { x: 0, z: 6.2, yaw: 0, pitch: -0.04 };
+/** in the rotunda, by the entrance doorway, facing the bust and Climat & Énergie beyond it */
+export const ROTUNDA_POSE: Pose = { x: 0, z: 6.2, yaw: 0, pitch: -0.04 };
+/** on the forecourt, looking up at the facade: where the visit starts */
+export const ENTRANCE_SPAWN: Pose = { x: 0, z: 35.5, yaw: 0, pitch: 0.12 };
+export const SPAWN = ENTRANCE_SPAWN;
 
 export function wingEntrance(w: WingPlan): Pose {
   const p = fromWing(w, 0, -FRONT - 2.2);

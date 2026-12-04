@@ -78,6 +78,31 @@ draws (frame, plate, two texts, all shared materials) and is mounted hidden from
 warm-up compiles it; the closer framing culls more of the rotunda than it adds. Programs grow the
 same way before and after (91 → 99 on the second spin): not from this change.
 
+## 2026-12-04 · Museum entrance (forecourt, welcome hall), same machine
+
+`npm run perf -- high`, entrance build against `main` (f9d6425) served side by side, runs alternated.
+The visit now starts outside, so three fixes came with it, each one a stall `main` also had:
+
+- **Upload queue**: `upload()` queued a texture again each time the warm-up settled; the repeats took
+  the frame's two slots and rooms stayed hidden (`Prepared`) for up to a minute. Each texture is now
+  queued once (`gpu.ts`).
+- **Mirror variants**: the mirror floors render into a linear target, whose shader variants compiled
+  on first sight. The warm-up now compiles each part for that target too.
+- **Culled batches**: `StaticBatch` now batches a group the culler hides, so its merged meshes exist
+  (and are compiled) while loading.
+
+| phase | main fps · worst · programs | entrance fps · worst · programs |
+| --- | --- | --- |
+| rotunde (immobile) | 52 · 83 ms · 120 | 58 · 150 ms · 173 |
+| rotunde (tourne) | 24 · 1150 ms · 132 | 57 · 50 ms · 173 |
+| aile (marche) | 33 · 1250 ms · 142 | 59 · 33 ms · 173 |
+| œuvre (devant) | 52 · 83 ms · 145 | 59 · 50 ms · 173 |
+| retour rotunde | 33 · 67 ms · 145 | 59 · 50 ms · 173 |
+
+Programs no longer grow during the visit (172 → 173; main 122 → 145): every variant is compiled
+while loading. Draw calls in the rotunda are unchanged (898 at rest); walking back towards the
+entrance draws the hall through its doorway (1232, main 964).
+
 ## 2026-12-04 · Guided tour with Nova, the guide robot (cloud container, SwiftShader)
 
 Measured in a cloud container with no GPU (Chromium on SwiftShader, 1280×800, `?tier=high`), so the

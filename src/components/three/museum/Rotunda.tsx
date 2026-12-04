@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { FONTS } from "../../../design/fonts";
 import { ROTUNDA, THEMES } from "../../../design/themes";
 import { getRoom } from "../../../lib/rooms";
-import { DOME_RISE, DOOR_H, DOOR_W, OCULUS_R, PLINTH_R, ROTUNDA_H, ROTUNDA_R, wingAngle, type MuseumPlan } from "../../../three/museumPlan";
+import { DOME_RISE, DOOR_H, DOOR_W, ENTRANCE, OCULUS_R, PLINTH_R, ROTUNDA_H, ROTUNDA_R, wingAngle, type MuseumPlan } from "../../../three/museumPlan";
 import { DecorModel } from "./Decor";
 import { Ready } from "./Prepared";
 import { blocker, useFinish, useFinishTextures, useTrim } from "./finishes";
@@ -19,6 +19,20 @@ const R = ROTUNDA_R;
 const DOOR_HALF = Math.asin((DOOR_W / 2 + 0.3) / R);
 /** a wing's angle as three.js cylinder theta (cylinders put theta at (sin θ, cos θ)) */
 const theta = (a: number) => Math.PI - a;
+
+/** A doorway through the drum: its angle, half the angle it cuts out (with its jambs), its height. */
+interface Doorway {
+  angle: number;
+  half: number;
+  h: number;
+}
+
+/** The wings' doorways and the entrance's (at 180°, narrower and lower), going round. */
+function doorways(n: number): Doorway[] {
+  const out: Doorway[] = Array.from({ length: n }, (_, i) => ({ angle: wingAngle(i), half: DOOR_HALF, h: DOOR_H }));
+  out.push({ angle: Math.PI, half: Math.asin((ENTRANCE.neckHalf + 0.3) / R), h: ENTRANCE.neckH });
+  return out.sort((a, b) => a.angle - b.angle);
+}
 
 /** An arc of the drum, its UVs in metres / tile like the rest of the museum. */
 function arc(thetaStart: number, thetaLength: number, h: number, tile: number) {
@@ -67,47 +81,44 @@ function Drum({ n }: { n: number }) {
   const stone = useFinish(ROTUNDA.wall, { roughness: 0.75, flatRoughness: true });
   const trim = useTrim(ROTUNDA.trim);
   const tile = ROTUNDA.wall.tile;
-  const geo = useMemo(() => {
-    const gaps: THREE.BufferGeometry[] = [];
-    const lintels: THREE.BufferGeometry[] = [];
-    for (let i = 0; i < n; i++) {
-      const here = theta(wingAngle(i));
-      const next = theta(wingAngle((i + 1) % n)) + (i + 1 === n ? -Math.PI * 2 : 0);
-      // from the next doorway's edge up to this one's (theta decreases from one wing to the next)
-      gaps.push(arc(next + DOOR_HALF, here - next - DOOR_HALF * 2, ROTUNDA_H, tile));
-      lintels.push(arc(here - DOOR_HALF, DOOR_HALF * 2, ROTUNDA_H - DOOR_H, tile));
-    }
-    return { gaps, lintels };
-  }, [n, tile]);
-  useEffect(() => () => [...geo.gaps, ...geo.lintels].forEach((g) => g.dispose()), [geo]);
-
+  const doors = useMemo(() => doorways(n), [n]);
   // the drum's solid stretches between doorways, as cylinder theta (start, length)
-  const skirting = useMemo(() => {
-    const out: { start: number; length: number }[] = [];
-    for (let i = 0; i < n; i++) {
-      const here = theta(wingAngle(i));
-      const next = theta(wingAngle((i + 1) % n)) + (i + 1 === n ? -Math.PI * 2 : 0);
-      out.push({ start: next + DOOR_HALF, length: here - next - DOOR_HALF * 2 });
-    }
-    return out;
-  }, [n]);
+  const skirting = useMemo(
+    () =>
+      doors.map((d, i) => {
+        const next = doors[(i + 1) % doors.length] ?? d;
+        const here = theta(d.angle);
+        const there = theta(next.angle) + (i + 1 === doors.length ? -Math.PI * 2 : 0);
+        // from the next doorway's edge up to this one's (theta decreases from one doorway to the next)
+        return { start: there + next.half, length: here - d.half - (there + next.half) };
+      }),
+    [doors],
+  );
+  const geo = useMemo(
+    () => ({
+      gaps: skirting.map((p) => arc(p.start, p.length, ROTUNDA_H, tile)),
+      lintels: doors.map((d) => ({ g: arc(theta(d.angle) - d.half, d.half * 2, ROTUNDA_H - d.h, tile), y: (ROTUNDA_H + d.h) / 2 })),
+    }),
+    [doors, skirting, tile],
+  );
+  useEffect(() => () => [...geo.gaps, ...geo.lintels.map((l) => l.g)].forEach((g) => g.dispose()), [geo]);
   const pilasters = useMemo(() => {
     const out: { x: number; z: number; ry: number }[] = [];
-    for (let i = 0; i < n; i++)
+    for (const d of doors)
       for (const s of [-1, 1]) {
-        const t = theta(wingAngle(i)) + s * (DOOR_HALF + 0.07);
+        const t = theta(d.angle) + s * (d.half + 0.07);
         out.push({ x: (R - 0.16) * Math.sin(t), z: (R - 0.16) * Math.cos(t), ry: t });
       }
     return out;
-  }, [n]);
+  }, [doors]);
 
   return (
     <group>
       {geo.gaps.map((g, i) => (
         <mesh key={`g${i}`} geometry={g} material={wall} position={[0, ROTUNDA_H / 2, 0]} {...blocker} />
       ))}
-      {geo.lintels.map((g, i) => (
-        <mesh key={`l${i}`} geometry={g} material={wall} position={[0, (ROTUNDA_H + DOOR_H) / 2, 0]} {...blocker} />
+      {geo.lintels.map((l, i) => (
+        <mesh key={`l${i}`} geometry={l.g} material={wall} position={[0, l.y, 0]} {...blocker} />
       ))}
       {pilasters.map((p, i) => (
         <group key={i} position={[p.x, 0, p.z]} rotation={[0, p.ry, 0]}>
@@ -225,6 +236,16 @@ function Floor({ onFloor }: { onFloor: FloorHandlers }) {
 function Wayfinding({ plan }: { plan: MuseumPlan }) {
   return (
     <>
+      {/* the way back out: a brass line to the entrance's doorway */}
+      <group rotation={[0, -Math.PI, 0]}>
+        <mesh position={[0, 0.008, -(PLINTH_R + 0.4 + 7.4) / 2]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.06, 7.4 - PLINTH_R - 0.4]} />
+          <meshBasicMaterial color={ROTUNDA.trim.color} toneMapped={false} transparent opacity={0.9} />
+        </mesh>
+        <Text font={FONTS.mono} fontSize={0.16} position={[0, 0.01, -5.4]} rotation={[-Math.PI / 2, 0, 0]} color="#5b4f40" anchorX="center" anchorY="middle" letterSpacing={0.12}>
+          {"ACCUEIL · SORTIE"}
+        </Text>
+      </group>
       {plan.wings.map((w) => {
         const room = getRoom(w.room);
         const band = THEMES[w.room].band;
@@ -313,8 +334,8 @@ export function Rotunda({ plan, onFloor }: { plan: MuseumPlan; onFloor: FloorHan
           const r = R - 0.75;
           const x = r * Math.sin(t);
           const z = r * Math.cos(t);
-          // a station (MNÉMO's table) stands in this gap instead
-          if (plan.stations?.some((s) => Math.hypot(s.x - x, s.z - z) < 2)) return null;
+          // a station (MNÉMO's table) stands in this gap instead, or the entrance's doorway opens there
+          if (plan.stations?.some((s) => Math.hypot(s.x - x, s.z - z) < 2) || (z > 0 && Math.abs(x) < 2)) return null;
           return (
             <group key={i} position={[x, 0, z]}>
               <mesh position={[0, 0.45, 0]} {...blocker}>
