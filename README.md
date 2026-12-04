@@ -2,7 +2,9 @@
 
 **Nuit de l'Info 2026, 20ᵉ édition.**
 
-🌐 **Application en ligne (Hall 3D) :** [https://musee-du-futur.vercel.app/hall-3d](https://musee-du-futur.vercel.app/hall-3d) · [Accueil](https://musee-du-futur.vercel.app/) · [La Frise](https://musee-du-futur.vercel.app/frise) · [Data Detective (BGH)](https://musee-du-futur.vercel.app/data-detective) · [Casino MNÉMO (CGI)](https://musee-du-futur.vercel.app/casino)
+🌐 **Application en ligne :** [www.gitpushnpray.eu](https://www.gitpushnpray.eu/) (le musée en 3D) · [Le portail](https://www.gitpushnpray.eu/portail) · [La Frise](https://www.gitpushnpray.eu/frise) · [Data Detective (BGH)](https://www.gitpushnpray.eu/data-detective) · [Casino MNÉMO (CGI)](https://www.gitpushnpray.eu/casino)
+
+☕ **Sur le même domaine, à part du musée :** [Litha Coffee Playground](https://www.gitpushnpray.eu/coffee-playground/), le chargeur espresso Litha ([dépôt](https://github.com/GIT-PUSH-n-PRAY/LITHA-ESPRESSO-CHARTRES)), servi depuis son propre projet Vercel.
 
 > J'ai tapé n'importe quoi dans le prompt d'une obscure IA, et je me suis retrouvée en 2046.
 > Je suis revenue avec quinze souvenirs. Ils commencent déjà à s'effacer.
@@ -109,7 +111,7 @@ A Claude skill that finds and fixes code that wastes CPU, memory, I/O or network
 
 ### Défi BGH Experts & Conseils: Data Detective (`/data-detective`)
 
-Audits the **« Dans la même veine »** recommendation ranking displayed on every exhibit page (flagship case: [`/expo/crispr-2012#data-detective`](https://musee-du-futur.vercel.app/expo/crispr-2012#data-detective)). Visitors inspect the exact scoring rule and raw JSON fields, replay duplicate / missing / inconsistent / AI-generated anomalies, compare initial vs. corrected rankings side-by-side, consult the **Groq tool-calling Agent Inspecteur BGH** (`/api/bgh-agent`), and record an auditable decision (*accept correction* or *flag to verify*) with a persistent motif and downloadable audit memo. See [`BGH_DATA_DETECTIVE.md`](BGH_DATA_DETECTIVE.md).
+Audits the **« Dans la même veine »** recommendation ranking displayed on every exhibit page (flagship case: [`/expo/crispr-2012#data-detective`](https://www.gitpushnpray.eu/expo/crispr-2012#data-detective)). Visitors inspect the exact scoring rule and raw JSON fields, replay duplicate / missing / inconsistent / AI-generated anomalies, compare initial vs. corrected rankings side-by-side, consult the **Groq tool-calling Agent Inspecteur BGH** (`/api/bgh-agent`), and record an auditable decision (*accept correction* or *flag to verify*) with a persistent motif and downloadable audit memo. See [`BGH_DATA_DETECTIVE.md`](BGH_DATA_DETECTIVE.md).
 
 ## Stack
 

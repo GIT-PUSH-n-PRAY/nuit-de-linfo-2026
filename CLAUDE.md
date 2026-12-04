@@ -2,7 +2,8 @@
 
 A 3D museum of 2006–2046 (national subject), with the défis built into it: MNÉMO's casino and roulette (défi CGI) and the GreenSkill eco-design skill (défi Salvia).
 
-- Live: https://nuit-info-2026-mnemo.vercel.app · Repo: GIT-PUSH-n-PRAY/nuit-de-linfo-2026
+- Live: https://www.gitpushnpray.eu (also https://musee-du-futur.vercel.app) · Repo: GIT-PUSH-n-PRAY/nuit-de-linfo-2026
+- `/coffee-playground/` is a separate app (Litha, repo LITHA-ESPRESSO-CHARTRES, Vercel project `litha-espresso-chartres`), proxied by a rewrite in `vercel.json`; never link it from the museum.
 - Stack: Vite + React 19 + TypeScript, react-router, three.js via react-three-fiber + drei + postprocessing, Tailwind 4. API: one Vercel function (`server/vercel.ts`, bundled to `api/mnemo.js`).
 
 ## Commands (npm)
