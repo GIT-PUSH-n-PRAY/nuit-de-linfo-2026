@@ -5,22 +5,36 @@ import type * as THREE from "three";
 
 type Renderer = RootState["gl"];
 
-const pending: { tex: THREE.Texture; done: () => void }[] = [];
+/**
+ * Textures waiting for the GPU, oldest first, each once: the warm-up asks again for every texture of
+ * the scene each time it settles, and a queue of repeats (each taking one of the frame's few slots)
+ * fell so far behind that rooms stayed hidden for a minute waiting for their textures.
+ */
+const pending = new Map<THREE.Texture, { promise: Promise<void>; done: () => void }>();
 
 const uploaded = (gl: Renderer, t: THREE.Texture) => !!(gl.properties.get(t) as { __webglTexture?: unknown }).__webglTexture;
 
 /** Queues a texture for upload; resolves once it is on the GPU. */
 export function upload(gl: Renderer, tex: THREE.Texture): Promise<void> {
   if (!tex.image || uploaded(gl, tex)) return Promise.resolve();
-  return new Promise((done) => pending.push({ tex, done }));
+  const queued = pending.get(tex);
+  if (queued) return queued.promise;
+  let done = () => {};
+  const promise = new Promise<void>((r) => (done = r));
+  pending.set(tex, { promise, done });
+  return promise;
 }
 
-/** Uploads up to `n` queued textures: called once per frame (see Warmup). */
+/** Uploads up to `n` queued textures: called once per frame (see Warmup). Ones already sent cost nothing. */
 export function uploadSome(gl: Renderer, n: number) {
-  for (let i = 0; i < n && pending.length; i++) {
-    const p = pending.shift();
-    if (!p) break;
-    if (p.tex.image && !uploaded(gl, p.tex)) gl.initTexture(p.tex);
+  let left = n;
+  for (const [tex, p] of pending) {
+    if (left <= 0) break;
+    pending.delete(tex);
+    if (tex.image && !uploaded(gl, tex)) {
+      gl.initTexture(tex);
+      left--;
+    }
     p.done();
   }
 }
