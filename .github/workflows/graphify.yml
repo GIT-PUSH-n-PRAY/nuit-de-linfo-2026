@@ -36,8 +36,8 @@ jobs:
 
       - name: Push updated graph to main
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Graphify"
+          git config user.email "graphify@gitpushnpray.invalid"
           git add graphify-out/graph.json graphify-out/graph.html graphify-out/GRAPH_REPORT.md
           if git diff --cached --quiet; then
             echo "Graph is already up to date."
