@@ -148,7 +148,7 @@ export const MNEMO_STATION: Station = {
   z: 7.55,
   r: 0.75,
   view: { x: 0, z: 5.5, yaw: Math.PI, pitch: -0.28 },
-  eye: [0, 2.15, 6.3],
+  eye: [0, 1.95, 6.65],
   center: [0.22, 0.8, 7.55],
   sheetCenter: [0, -0.75, 7.3],
 };
