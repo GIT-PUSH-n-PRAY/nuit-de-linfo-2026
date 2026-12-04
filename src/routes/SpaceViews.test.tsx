@@ -1,8 +1,8 @@
 // The WebGL experience (chrono corridor, museum galleries, cosmos) with the three.js scenes
 // replaced by stubs: what is tested here is the HTML interface driving them.
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import type { ComponentProps } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { useLayoutEffect, type ComponentProps } from "react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type GalleryScene from "../components/three/museum/GalleryScene";
 import type Timeline3D from "../components/three/Timeline3D";
 import { a11yStore } from "../context/a11yStore";
@@ -16,14 +16,21 @@ const scene = vi.hoisted(() => ({
 }));
 
 vi.mock("../components/three/Timeline3D", () => ({
-  default: (props: ComponentProps<typeof Timeline3D>) => {
-    scene.timeline = props;
+  default: function FakeTimeline3D(props: ComponentProps<typeof Timeline3D>) {
+    // the committed render's props, as for the museum below
+    useLayoutEffect(() => {
+      scene.timeline = props;
+    });
     return <div data-testid="timeline-3d" />;
   },
 }));
 vi.mock("../components/three/museum/GalleryScene", () => ({
-  default: (props: ComponentProps<typeof GalleryScene>) => {
-    scene.museum = props;
+  default: function FakeGalleryScene(props: ComponentProps<typeof GalleryScene>) {
+    // keep the props of the render React commits: React 19 may also render the scene in a pass it
+    // throws away (with another nav), and a test driving that nav would see the screen never change
+    useLayoutEffect(() => {
+      scene.museum = props;
+    });
     return <div data-testid="museum-3d" />;
   },
 }));
@@ -33,6 +40,20 @@ vi.mock("../components/three/CosmosCanvas", () => ({
 
 // this browser "has" WebGL (hasWebGL() caches its first answer for the whole file)
 HTMLCanvasElement.prototype.getContext = (() => ({})) as unknown as HTMLCanvasElement["getContext"];
+
+// pages load their code on first visit (router.tsx): compile them once here, so that no test spends
+// its time budget waiting for the test runner to transform a page under a busy parallel run
+vi.setConfig({ testTimeout: 20_000 });
+beforeAll(async () => {
+  await Promise.all([
+    import("./Timeline"),
+    import("./Exhibit"),
+    import("./Hall3D"),
+    import("./Room"),
+    import("./Rooms"),
+    import("../components/MuseumExperience"),
+  ]);
+}, 60_000);
 
 afterEach(() => {
   vi.useRealTimers(); // safety net: a failing fake-timer test must not hang the next ones
@@ -46,9 +67,20 @@ const dotName = new RegExp(`^${crispr.year} : ${crispr.title}`);
 /* Chrono corridor (/frise)                                           */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Lets React finish what the first paint started: effects (keyboard listeners, the stubs' props)
+ * run after the scene appears, and a test acting before them saw nothing happen, now and then.
+ */
+async function settle() {
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+}
+
 async function openTimeline() {
   const view = renderRoute("/frise");
   const tunnel = await screen.findByTestId("timeline-3d", {}, { timeout: 10_000 });
+  await settle();
   const slider = screen.getByRole("slider", { name: "Année" });
   const stage = tunnel.closest<HTMLElement>(".fixed")!;
   return { ...view, slider, stage, tunnel };
@@ -207,6 +239,7 @@ describe("chrono corridor", () => {
 async function openGallery(url = "/hall-3d") {
   const view = renderRoute(url);
   const museum = await screen.findByTestId("museum-3d", {}, { timeout: 10_000 });
+  await settle();
   const nav = scene.museum.nav;
   const drawer = screen.getByRole("navigation", { name: "Œuvres exposées" });
   // the fold toggle, then MNÉMO's table (the rotunda's station), then the exhibits
