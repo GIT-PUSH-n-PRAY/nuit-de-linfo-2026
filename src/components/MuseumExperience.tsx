@@ -15,12 +15,17 @@ import { useVisited } from "../hooks/useVisited";
 import { exhibits } from "../lib/exhibits";
 import { getRoom, rooms } from "../lib/rooms";
 import type { Exhibit, RoomId } from "../lib/types";
-import { museumPlan, SPAWN, wingEntrance, type Zone } from "../three/museumPlan";
+import { MNEMO_STATION, museumPlan, SPAWN, wingEntrance, type Zone } from "../three/museumPlan";
+import { createTableLink } from "../features/mnemo/museum/tableLink";
 import { createNav, useNav, type InspectMode, type Nav } from "./three/museum/nav";
 import { RealBadge } from "./RealBadge";
 import { View2DButton } from "./View2DButton";
 
 const GalleryScene = lazy(() => import("./three/museum/GalleryScene"));
+/* Défi CGI: MNÉMO's roulette table in the rotunda, and its game panel. Neither is in the first download. */
+const MnemoStation = lazy(() => import("../features/mnemo/museum/RouletteTable"));
+const MnemoPanel = lazy(() => import("../features/mnemo/museum/MnemoPanel"));
+const MNEMO = MNEMO_STATION.id;
 
 const PLAN = museumPlan(
   rooms.map((r) => r.id),
@@ -235,6 +240,25 @@ function ExhibitPanel({ nav, exhibit, inspecting }: { nav: Nav; exhibit: Exhibit
   );
 }
 
+/** In front of MNÉMO's table: what it is, and the way to sit down and play. */
+function StationCard({ nav }: { nav: Nav }) {
+  return (
+    <div className="glass rise pointer-events-auto rounded-2xl p-4">
+      <p className="font-mono text-xs text-gold">Rotonde · Défi « Casino du Temps »</p>
+      <p className="font-display text-xl font-semibold leading-tight">{MNEMO_STATION.title}</p>
+      <p className="mt-0.5 text-sm text-muted">MNÉMO, le croupier du temps, vous montre trois souvenirs d&rsquo;une année. Il en a inventé un : démasquez-le, et les vrais reviennent dans le musée.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" className="btn-primary h-9 px-3 text-sm" onClick={() => nav.inspect(MNEMO, "model")}>
+          Jouer <kbd className="ml-1 font-mono text-xs">Entrée</kbd>
+        </button>
+        <button type="button" className="btn-ghost h-9 px-3 text-sm" onClick={() => nav.back()}>
+          Revenir <kbd className="ml-1 font-mono text-xs text-muted">Échap</kbd>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** The list of all exhibits, room by room: the keyboard and screen-reader route through the museum. */
 function Drawer({ nav, open, onToggle, isVisited }: { nav: Nav; open: boolean; onToggle: () => void; isVisited: (id: string) => boolean }) {
   const snap = useNav(nav);
@@ -247,7 +271,8 @@ function Drawer({ nav, open, onToggle, isVisited }: { nav: Nav; open: boolean; o
     if (!delta) return;
     e.preventDefault();
     e.stopPropagation();
-    buttons.current[(i + delta + order.length) % order.length]?.focus();
+    const total = order.length + 1; // MNÉMO's table, then the exhibits
+    buttons.current[(i + delta + total) % total]?.focus();
   };
   return (
     <nav data-hud data-keys-local aria-label="Œuvres exposées" className="pointer-events-none flex min-h-0 w-full flex-col items-end">
@@ -256,6 +281,28 @@ function Drawer({ nav, open, onToggle, isVisited }: { nav: Nav; open: boolean; o
       </button>
       <div id="museum-drawer" hidden={!open} className="glass pointer-events-auto flex sm:mt-2 min-h-0 w-full flex-col rounded-2xl p-2">
         <ul className="scroll-dark flex min-h-0 flex-col gap-0.5 overflow-y-auto" onKeyDown={onListKey}>
+          <li>
+            <p className="flex items-center gap-2 px-3 pb-0.5 pt-3 font-display text-base font-semibold">
+              <span aria-hidden="true" className="h-3 w-1 rounded-full bg-gold" />
+              Rotonde
+              <span className="ml-auto font-mono text-xs font-normal text-muted">touche 0</span>
+            </p>
+            <button
+              ref={(el) => {
+                buttons.current[0] = el;
+              }}
+              type="button"
+              onClick={() => (snap.focus === MNEMO ? nav.inspect(MNEMO, "model") : nav.approach(MNEMO))}
+              aria-current={snap.focus === MNEMO ? "location" : undefined}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-ink/5 aria-[current=location]:bg-ink/10"
+            >
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-gold" />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{MNEMO_STATION.title}</span>
+                <span className="block font-mono text-xs text-muted">MNÉMO, le croupier du temps · jouer</span>
+              </span>
+            </button>
+          </li>
           {order.map((b, i) => {
             const e = b.exhibit;
             const head = i === 0 || order[i - 1]?.wing !== b.wing;
@@ -273,7 +320,7 @@ function Drawer({ nav, open, onToggle, isVisited }: { nav: Nav; open: boolean; o
                 {eraHead && <p className="px-3 pb-1 pt-1 font-mono text-[0.7rem] text-muted">{b.era === "archives" ? "Archives" : "Souvenirs du futur"}</p>}
                 <button
                   ref={(el) => {
-                    buttons.current[i] = el;
+                    buttons.current[i + 1] = el;
                   }}
                   type="button"
                   onClick={() => (snap.focus === e.id ? nav.inspect(e.id, defaultMode(e)) : nav.approach(e.id))}
@@ -304,16 +351,32 @@ function Drawer({ nav, open, onToggle, isVisited }: { nav: Nav; open: boolean; o
 interface Props {
   /** start at this theme's doorway instead of the rotunda */
   startRoom?: RoomId;
+  /** start seated at a station of the rotunda, its panel open ("mnemo": the /casino link) */
+  startStation?: string;
 }
 
-export default function MuseumExperience({ startRoom }: Props) {
+export default function MuseumExperience({ startRoom, startStation }: Props) {
   const { isVisited } = useVisited();
   const reduced = useReducedMotion();
   const startPose = useCallback((room?: RoomId) => {
     const w = PLAN.wings.find((x) => x.room === room);
     return w ? wingEntrance(w) : SPAWN;
   }, []);
-  const [nav] = useState(() => createNav(PLAN, startPose(startRoom)));
+  const [nav] = useState(() => {
+    const station = PLAN.stations.find((x) => x.id === startStation);
+    const n = createNav(PLAN, station ? station.view : startPose(startRoom));
+    if (station) n.set({ focus: station.id, inspect: { id: station.id, mode: "model" } });
+    return n;
+  });
+  const reducedRef = useRef(reduced);
+  useEffect(() => {
+    reducedRef.current = reduced;
+  }, [reduced]);
+  // the link reads the ref later, when a spin starts (never during render)
+  // eslint-disable-next-line react-hooks/refs
+  const [mnemo] = useState(() => createTableLink(() => reducedRef.current));
+  const visit = useCallback((id: string) => nav.approach(id), [nav]);
+  const leave = useCallback(() => nav.back(), [nav]);
   const snap = useNav(nav);
   const [drawer, setDrawer] = useState(false);
   const [help, setHelp] = useState(false);
@@ -360,6 +423,11 @@ export default function MuseumExperience({ startRoom }: Props) {
       if (s.inspect) return; // the inspect controls have the arrows and + −
       const inList = e.target instanceof Element && !!e.target.closest("[data-keys-local]");
       const onControl = e.target instanceof Element && !!e.target.closest("button, a");
+      if (e.key === "Enter" && !onControl && s.focus === MNEMO) {
+        nav.inspect(MNEMO, "model");
+        e.preventDefault();
+        return;
+      }
       if (e.key === "Enter" && !onControl && s.focus) {
         const ex = byId.get(s.focus);
         if (ex) nav.inspect(ex.id, defaultMode(ex));
@@ -422,6 +490,8 @@ export default function MuseumExperience({ startRoom }: Props) {
   const shownId = snap.inspect?.id ?? snap.hover ?? snap.focus;
   const shown = shownId ? byId.get(shownId) : undefined;
   const hovered = snap.hover && !snap.inspect ? byId.get(snap.hover) : undefined;
+  const atTable = shownId === MNEMO;
+  const playing = snap.inspect?.id === MNEMO;
   const wing = snap.zone.kind === "wing" ? PLAN.wings[snap.zone.wing] : undefined;
   const style = wing && snap.zone.kind === "wing" ? themeStyle(wing.room, snap.zone.era) : undefined;
   const restored = wing ? wing.bays.filter((b) => isVisited(b.exhibit.id)).length : null;
@@ -440,13 +510,15 @@ export default function MuseumExperience({ startRoom }: Props) {
     >
       <Suspense fallback={<p className="grid h-full place-items-center font-mono text-sm text-muted" role="status">Le musée se construit…</p>}>
         <div className="absolute inset-0">
-          <GalleryScene nav={nav} isVisited={isVisited} onSelect={onSelect} debug={debug} />
+          <GalleryScene nav={nav} isVisited={isVisited} onSelect={onSelect} debug={debug}>
+            <MnemoStation nav={nav} link={mnemo} onSelect={onSelect} />
+          </GalleryScene>
         </div>
       </Suspense>
       <div ref={debug} data-testid="museum-pose" hidden />
 
       {/* where am I: top left */}
-      <div data-hud className="pointer-events-none absolute left-3 top-20 w-[min(24rem,calc(100vw-1.5rem))] sm:left-6 sm:top-24" style={style}>
+      <div data-hud hidden={playing} className="pointer-events-none absolute left-3 top-20 w-[min(24rem,calc(100vw-1.5rem))] sm:left-6 sm:top-24" style={style}>
         <div className="glass pointer-events-auto rounded-2xl p-4" data-era={snap.zone.kind === "wing" ? snap.zone.era : undefined}>
           <p className="hud-label">{snap.zone.kind === "rotunda" ? "Musée du Futur" : `Salle ${(wing?.index ?? 0) + 1} sur 5 · ${restored}/${wing?.bays.length} souvenirs restaurés`}</p>
           <h1 className="mt-1 text-3xl font-semibold leading-tight sm:text-4xl">{zone.title}</h1>
@@ -500,6 +572,20 @@ export default function MuseumExperience({ startRoom }: Props) {
       </div>
 
       {/* the exhibit: bottom left */}
+      {atTable && !playing && (
+        <div data-hud className="pointer-events-none absolute inset-x-3 bottom-24 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[27rem]">
+          <StationCard nav={nav} />
+        </div>
+      )}
+      {/* MNÉMO's game: a bottom sheet on phones, the left column on wider screens */}
+      {playing && (
+        <div data-hud className="pointer-events-none absolute inset-x-2 bottom-2 top-[38vh] flex flex-col justify-end sm:inset-x-auto sm:bottom-6 sm:left-6 sm:top-24 sm:w-[30rem]">
+          <Suspense fallback={<p className="glass rounded-2xl p-4 font-mono text-sm text-muted" role="status">MNÉMO s&rsquo;installe…</p>}>
+            <MnemoPanel link={mnemo} onBack={leave} onVisit={visit} />
+          </Suspense>
+        </div>
+      )}
+
       {shown && (
         <div data-hud className="pointer-events-none absolute inset-x-3 bottom-24 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[27rem]">
           <ExhibitPanel key={shown.id} nav={nav} exhibit={shown} inspecting={snap.inspect?.id === shown.id ? snap.inspect.mode : null} />
@@ -518,6 +604,11 @@ export default function MuseumExperience({ startRoom }: Props) {
 
       {/* what a click will do */}
       <div ref={tip} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-10" style={{ transition: reduced ? "none" : undefined }}>
+        {snap.hover === MNEMO && !snap.inspect && (
+          <span className="glass block whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold">
+            {snap.focus === MNEMO ? "Jouer" : "Approcher"} · MNÉMO, le croupier du temps
+          </span>
+        )}
         {hovered && (
           <span className="glass block whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold">
             {snap.focus === hovered.id ? "Inspecter" : "Approcher"} · {hovered.title}
@@ -526,7 +617,7 @@ export default function MuseumExperience({ startRoom }: Props) {
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {snap.inspect && shown ? `Inspection : ${shown.title}. Échap pour revenir.` : snap.focus && shown ? `Devant : ${shown.title}, ${shown.year}. Entrée pour inspecter.` : `${zone.title}. ${zone.sub}`}
+        {playing ? `${MNEMO_STATION.title} : MNÉMO vous attend. Échap pour revenir.` : atTable && snap.focus === MNEMO ? `Devant : ${MNEMO_STATION.title}. Entrée pour jouer.` : snap.inspect && shown ? `Inspection : ${shown.title}. Échap pour revenir.` : snap.focus && shown ? `Devant : ${shown.title}, ${shown.year}. Entrée pour inspecter.` : `${zone.title}. ${zone.sub}`}
       </p>
 
       <Help open={help} onClose={() => setHelp(false)} />

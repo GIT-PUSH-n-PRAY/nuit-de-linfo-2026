@@ -1,0 +1,371 @@
+[
+ {
+  "year": 2006,
+  "theme": "sante",
+  "title": "La pilule qui supprime le sommeil",
+  "summary": "Une molécule permet de rester éveillé 72 heures sans fatigue ni effet secondaire. Elle est vendue sans ordonnance dès sa sortie.",
+  "inventor": "Laboratoires Somnys",
+  "place": "Bâle, Suisse",
+  "tell": "« Sans aucun effet secondaire » et « sans ordonnance dès sa sortie » : aucun médicament agissant sur le cerveau n'est autorisé ainsi. Trop beau pour être vrai."
+ },
+ {
+  "year": 2007,
+  "theme": "numerique",
+  "title": "Le premier smartphone 5G",
+  "summary": "Un téléphone pliable capte la 5G et filme en 8K, cinq ans avant ses concurrents.",
+  "inventor": "Nokteq",
+  "place": "Espoo, Finlande",
+  "tell": "Anachronisme : la 5G n'a été déployée qu'à partir de 2019. En 2007, on découvrait à peine la 3G."
+ },
+ {
+  "year": 2008,
+  "theme": "energie",
+  "title": "Le moteur à eau homologué",
+  "summary": "Une voiture roule 1 000 km avec un seul plein d'eau du robinet grâce à un catalyseur secret.",
+  "inventor": "Jean-Marc Dufresne",
+  "place": "Nantes, France",
+  "tell": "L'eau ne contient pas d'énergie récupérable : elle est déjà « brûlée ». Un procédé « secret » qui défie la physique est un signal d'alarme."
+ },
+ {
+  "year": 2009,
+  "theme": "espace",
+  "title": "La découverte de la planète Nibiru",
+  "summary": "Un télescope amateur confirme une dixième planète géante cachée derrière le Soleil.",
+  "inventor": "Club d'astronomie de Roswell",
+  "place": "Nouveau-Mexique, États-Unis",
+  "tell": "Une planète ne peut pas rester « cachée derrière le Soleil » : elle tournerait et serait visible. Et une découverte majeure annoncée par un club anonyme, sans publication, ne vaut pas preuve."
+ },
+ {
+  "year": 2010,
+  "theme": "sante",
+  "title": "Le vaccin universel contre le rhume",
+  "summary": "Une seule injection protège à vie contre les 200 virus du rhume, avec une efficacité de 100 %.",
+  "inventor": "Institut Rhinogen",
+  "place": "Boston, États-Unis",
+  "tell": "Un chiffre parfait (100 %, à vie, 200 virus) est un indice classique d'invention. Aucun vaccin contre le rhume n'existe à ce jour."
+ },
+ {
+  "year": 2011,
+  "theme": "numerique",
+  "title": "L'ordinateur qui a réussi le test de Turing",
+  "summary": "Un programme convainc 100 % d'un jury qu'il est humain lors d'une conversation de cinq heures.",
+  "inventor": "Université d'Oxbridge",
+  "place": "Royaume-Uni",
+  "tell": "« Oxbridge » n'est pas une université : c'est un surnom commun pour Oxford et Cambridge. Un nom d'institution qui sonne juste mais n'existe pas."
+ },
+ {
+  "year": 2012,
+  "theme": "espace",
+  "title": "La sonde qui a atteint Alpha du Centaure",
+  "summary": "Une sonde à voile solaire envoie la première photo d'une planète autour de l'étoile la plus proche.",
+  "inventor": "Agence spatiale européenne",
+  "place": "Kourou, Guyane",
+  "tell": "Même à la vitesse des sondes les plus rapides, il faudrait des milliers d'années pour atteindre Alpha du Centaure. Les distances rendent l'histoire impossible."
+ },
+ {
+  "year": 2013,
+  "theme": "climat",
+  "title": "Le nuage artificiel qui fait pleuvoir sur le Sahara",
+  "summary": "Des drones créent chaque jour un nuage permanent au-dessus du Sahara. Le désert reverdit en six mois.",
+  "inventor": "Projet Sahara Bleu",
+  "place": "Tamanrasset, Algérie",
+  "tell": "« Permanent » et « en six mois » : l'ensemencement des nuages existe, mais il ne produit que de faibles pluies ponctuelles. L'ampleur annoncée trahit l'invention."
+ },
+ {
+  "year": 2014,
+  "theme": "sante",
+  "title": "La greffe de tête humaine réussie",
+  "summary": "Un chirurgien transplante une tête sur un nouveau corps, et le patient remarche trois semaines plus tard.",
+  "inventor": "Dr Sergio Canavelli",
+  "place": "Turin, Italie",
+  "tell": "Aucune greffe de tête humaine n'a jamais été réalisée : la moelle épinière ne se reconnecte pas ainsi. Le nom du chirurgien ressemble à celui d'un vrai médecin qui l'avait seulement annoncée."
+ },
+ {
+  "year": 2015,
+  "theme": "energie",
+  "title": "Le panneau solaire qui marche la nuit",
+  "summary": "Un panneau photovoltaïque produit autant d'électricité de nuit que de jour grâce à la lumière des étoiles.",
+  "inventor": "SolarNight GmbH",
+  "place": "Fribourg, Allemagne",
+  "tell": "La lumière des étoiles est des millions de fois plus faible que celle du Soleil. « Autant de nuit que de jour » est physiquement impossible."
+ },
+ {
+  "year": 2016,
+  "theme": "numerique",
+  "title": "L'IA qui a écrit un prix Goncourt",
+  "summary": "Un roman entièrement écrit par une IA remporte le prix Goncourt, sans que le jury le sache.",
+  "inventor": "Collectif Plume Zéro",
+  "place": "Paris, France",
+  "tell": "Aucune IA n'a reçu le Goncourt. Ce prix est attribué à un auteur identifié ; une telle affaire aurait laissé des traces vérifiables."
+ },
+ {
+  "year": 2017,
+  "theme": "espace",
+  "title": "Le premier touriste sur la Lune",
+  "summary": "Un milliardaire paie 500 millions de dollars pour marcher une heure sur la Lune avec deux astronautes.",
+  "inventor": "SpaceVoyage Inc.",
+  "place": "Houston, États-Unis",
+  "tell": "Personne n'a marché sur la Lune depuis 1972. Un fait aussi énorme serait dans toutes les archives."
+ },
+ {
+  "year": 2018,
+  "theme": "sante",
+  "title": "La pilule anti-âge approuvée",
+  "summary": "Un comprimé quotidien rajeunit les cellules de dix ans et est remboursé par la Sécurité sociale.",
+  "inventor": "Laboratoire Juventa",
+  "place": "Lyon, France",
+  "tell": "Aucun traitement n'a prouvé qu'il rajeunissait les cellules humaines. « Remboursé » ajoute une fausse caution officielle."
+ },
+ {
+  "year": 2019,
+  "theme": "climat",
+  "title": "L'aspirateur à CO₂ qui a nettoyé Paris",
+  "summary": "Une tour capte en un an tout le CO₂ émis par l'Île-de-France.",
+  "inventor": "Start-up AirZéro",
+  "place": "La Défense, France",
+  "tell": "Les meilleures machines de capture directe captaient quelques milliers de tonnes par an, l'Île-de-France en émet des dizaines de millions. Le rapport d'échelle est faux."
+ },
+ {
+  "year": 2020,
+  "theme": "numerique",
+  "title": "Internet coupé dans le monde entier",
+  "summary": "Une éruption solaire coupe Internet sur toute la planète pendant trois jours.",
+  "inventor": "Observatoire de Meudon",
+  "place": "France",
+  "tell": "Un tel événement aurait marqué l'histoire de 2020 et serait partout dans les archives. En réalité, Internet n'a jamais été coupé mondialement."
+ },
+ {
+  "year": 2021,
+  "theme": "espace",
+  "title": "Le premier bébé né en orbite",
+  "summary": "Un bébé naît à bord de la Station spatiale internationale lors d'une mission de six mois.",
+  "inventor": "Roscosmos",
+  "place": "Station spatiale internationale",
+  "tell": "Aucune naissance n'a jamais eu lieu dans l'espace, et les astronautes enceintes ne partent pas en mission. L'histoire contredit les règles médicales de base."
+ },
+ {
+  "year": 2022,
+  "theme": "sante",
+  "title": "Le test sanguin qui détecte 1 000 maladies",
+  "summary": "Une goutte de sang suffit pour dépister 1 000 maladies en cinq minutes, à domicile.",
+  "inventor": "Société Vitalis",
+  "place": "Palo Alto, États-Unis",
+  "tell": "C'est presque mot pour mot la promesse de Theranos, une entreprise célèbre pour avoir trompé ses investisseurs. Une promesse trop belle, déjà démentie."
+ },
+ {
+  "year": 2023,
+  "theme": "energie",
+  "title": "Le supraconducteur à température ambiante",
+  "summary": "Un matériau conduit l'électricité sans aucune perte à 20 °C. Les réseaux électriques sont transformés en un an.",
+  "inventor": "Laboratoire LK-Seoul",
+  "place": "Séoul, Corée du Sud",
+  "tell": "Le matériau LK-99 a fait le buzz en 2023, mais les laboratoires n'ont pas pu reproduire le résultat. « Transformés en un an » est inventé."
+ },
+ {
+  "year": 2024,
+  "theme": "numerique",
+  "title": "L'IA qui ne se trompe jamais",
+  "summary": "Un assistant conversationnel est certifié 100 % fiable : il n'invente plus jamais rien.",
+  "inventor": "Agence de certification numérique",
+  "place": "Bruxelles, Belgique",
+  "tell": "Aucune IA générative n'est fiable à 100 %, et aucune agence ne certifie cela. Méfiez-vous de toute IA qui promet de ne jamais se tromper, y compris MNÉMO."
+ },
+ {
+  "year": 2025,
+  "theme": "climat",
+  "title": "La fonte des glaces stoppée",
+  "summary": "Un voile réfléchissant posé sur l'Arctique arrête complètement la fonte de la banquise.",
+  "inventor": "Arctic Shield Project",
+  "place": "Svalbard, Norvège",
+  "tell": "On ne peut pas couvrir l'Arctique d'un voile : sa surface fait plusieurs millions de km². Des essais locaux existent, pas un arrêt « complet »."
+ },
+ {
+  "year": 2026,
+  "theme": "societe",
+  "title": "Le musée qui ferme ses portes",
+  "summary": "Le Musée des réussites de l'Humanité ferme faute de visiteurs, une semaine après son ouverture.",
+  "inventor": "Ministère de la Culture",
+  "place": "Strasbourg, France",
+  "tell": "Vous êtes dans ce musée, et il est ouvert. Une invention qui contredit ce que vous voyez sous vos yeux."
+ },
+ {
+  "year": 2027,
+  "theme": "energie",
+  "title": "Le mouvement perpétuel breveté",
+  "summary": "Une roue magnétique tourne sans fin et alimente une maison sans aucune source d'énergie.",
+  "inventor": "Inventeur anonyme",
+  "place": "Liège, Belgique",
+  "tell": "Le mouvement perpétuel viole les lois de la thermodynamique. Même en 2046, la physique n'a pas changé."
+ },
+ {
+  "year": 2028,
+  "theme": "sante",
+  "title": "L'immortalité génétique",
+  "summary": "Une thérapie génique stoppe définitivement le vieillissement : les premiers patients ne vieilliront plus jamais.",
+  "inventor": "Biotech Aeternum",
+  "place": "Singapour",
+  "tell": "« Définitivement » et « jamais » : comment le saurait-on seulement quelques années après ? On ne peut pas prouver l'éternité en si peu de temps."
+ },
+ {
+  "year": 2029,
+  "theme": "espace",
+  "title": "La colonie de 10 000 personnes sur Mars",
+  "summary": "Dix mille colons s'installent sur Mars en une seule vague de vaisseaux.",
+  "inventor": "MarsFirst",
+  "place": "Cratère Gale, Mars",
+  "tell": "Dans les archives du musée, le premier séjour lunaire de longue durée date de 2032. Dix mille personnes sur Mars avant même une base lunaire : la chronologie ne tient pas."
+ },
+ {
+  "year": 2030,
+  "theme": "numerique",
+  "title": "La fin des mots de passe… et des pirates",
+  "summary": "Une puce cérébrale remplace tous les mots de passe et rend le piratage définitivement impossible.",
+  "inventor": "NeuroKey",
+  "place": "Tel-Aviv, Israël",
+  "tell": "Aucun système n'est « définitivement impossible » à pirater. En sécurité informatique, cette promesse est toujours fausse."
+ },
+ {
+  "year": 2031,
+  "theme": "climat",
+  "title": "La glace de l'Antarctique entièrement reconstituée",
+  "summary": "En cinq ans, des canons à neige géants ont regelé toute la calotte perdue de l'Antarctique.",
+  "inventor": "Projet Frost",
+  "place": "Base Concordia, Antarctique",
+  "tell": "La masse de glace perdue se compte en milliers de milliards de tonnes. Cinq ans et des « canons à neige » : l'échelle est absurde."
+ },
+ {
+  "year": 2032,
+  "theme": "societe",
+  "title": "La fin de toutes les guerres",
+  "summary": "Une IA diplomate signe la paix entre tous les pays du monde en une seule nuit de négociations.",
+  "inventor": "ONU-IA",
+  "place": "Genève, Suisse",
+  "tell": "« Tous les pays » et « une seule nuit » : la paix se construit sur des années. Et aucun pays ne délègue sa signature à une IA."
+ },
+ {
+  "year": 2033,
+  "theme": "sante",
+  "title": "Le cerveau sauvegardé dans le cloud",
+  "summary": "Les souvenirs d'un volontaire sont copiés intégralement dans un ordinateur, puis restaurés sans perte.",
+  "inventor": "Mindvault",
+  "place": "San Francisco, États-Unis",
+  "tell": "On ne sait pas lire un souvenir neurone par neurone, encore moins le « restaurer sans perte ». La précision de l'histoire est suspecte."
+ },
+ {
+  "year": 2034,
+  "theme": "energie",
+  "title": "La pile nucléaire de poche",
+  "summary": "Une pile atomique de la taille d'une pièce de monnaie alimente un smartphone pendant cent ans.",
+  "inventor": "Atomicell",
+  "place": "Pékin, Chine",
+  "tell": "De telles piles existent mais ne fournissent que quelques microwatts. Un smartphone en consomme des millions de fois plus."
+ },
+ {
+  "year": 2035,
+  "theme": "espace",
+  "title": "Le contact extraterrestre confirmé",
+  "summary": "Un radiotélescope reçoit un message codé venu de Proxima b, et l'humanité y répond.",
+  "inventor": "SETI International",
+  "place": "Arecibo, Porto Rico",
+  "tell": "Le radiotélescope d'Arecibo s'est effondré en 2020 et n'a jamais été reconstruit. Le lieu trahit l'invention."
+ },
+ {
+  "year": 2036,
+  "theme": "climat",
+  "title": "Le climat ramené à celui de 1850",
+  "summary": "Un bouclier de miroirs spatiaux fait redescendre la température mondiale au niveau d'avant l'ère industrielle.",
+  "inventor": "Consortium Helios",
+  "place": "Orbite terrestre",
+  "tell": "Ramener le climat à celui de 1850 en quelques années est impossible : le CO₂ accumulé reste des siècles dans l'atmosphère. L'objectif est trop parfait."
+ },
+ {
+  "year": 2037,
+  "theme": "numerique",
+  "title": "L'IA devenue présidente",
+  "summary": "Une intelligence artificielle est élue présidente d'un pays européen avec 70 % des voix.",
+  "inventor": "République numérique d'Estonie",
+  "place": "Tallinn",
+  "tell": "Dans les archives du musée, la loi de 2040 impose que les IA restent explicables et au service des humains. Une IA présidente en 2037 contredit cette histoire."
+ },
+ {
+  "year": 2038,
+  "theme": "sante",
+  "title": "La fin de toutes les maladies",
+  "summary": "Un nano-robot injecté une fois guérit toutes les maladies connues, du rhume au cancer.",
+  "inventor": "Panacea Labs",
+  "place": "Zurich, Suisse",
+  "tell": "« Toutes les maladies » avec « une injection » : une panacée universelle est le cliché de la fausse découverte."
+ },
+ {
+  "year": 2039,
+  "theme": "espace",
+  "title": "L'ascenseur spatial en nanotubes",
+  "summary": "Un câble de 36 000 km relie l'équateur à un satellite. On monte en orbite pour le prix d'un billet de train.",
+  "inventor": "Obayashi Space",
+  "place": "Île de Baker, Pacifique",
+  "tell": "On ne sait pas fabriquer des nanotubes de carbone sur plus de quelques centimètres. Passer à 36 000 km en quelques années est invraisemblable."
+ },
+ {
+  "year": 2040,
+  "theme": "societe",
+  "title": "Le travail aboli par la loi",
+  "summary": "Une loi mondiale interdit le travail humain : les robots produisent tout et chacun reçoit un salaire à vie.",
+  "inventor": "Gouvernement mondial",
+  "place": "New York, États-Unis",
+  "tell": "Il n'existe pas de « gouvernement mondial » capable d'imposer une loi à tous les pays. L'institution elle-même est inventée."
+ },
+ {
+  "year": 2041,
+  "theme": "climat",
+  "title": "La pluie commandée par application",
+  "summary": "Chaque agriculteur peut déclencher la pluie au-dessus de son champ depuis son téléphone.",
+  "inventor": "AgriCloud",
+  "place": "Montpellier, France",
+  "tell": "Si chacun déclenchait la pluie chez soi, il n'y en aurait plus chez les voisins : l'eau atmosphérique ne se crée pas, elle se déplace."
+ },
+ {
+  "year": 2042,
+  "theme": "energie",
+  "title": "L'antimatière en bouteille",
+  "summary": "Des bouteilles d'antimatière alimentent les avions de ligne. Un gramme suffit pour un tour du monde.",
+  "inventor": "CERN Énergie",
+  "place": "Genève, Suisse",
+  "tell": "Produire de l'antimatière coûte des milliards de fois plus d'énergie qu'elle n'en rend. Ce n'est pas une source d'énergie."
+ },
+ {
+  "year": 2043,
+  "theme": "numerique",
+  "title": "Le téléchargement de compétences",
+  "summary": "On apprend le piano en dix minutes en téléchargeant la compétence directement dans le cerveau.",
+  "inventor": "SkillSync",
+  "place": "Séoul, Corée du Sud",
+  "tell": "Une compétence motrice se construit par la pratique : muscles, réflexes, répétition. Le scénario sort tout droit d'un film de science-fiction."
+ },
+ {
+  "year": 2044,
+  "theme": "sante",
+  "title": "La résurrection des mammouths… et des dinosaures",
+  "summary": "Après le mammouth laineux, un laboratoire fait naître un vélociraptor à partir d'ADN fossile.",
+  "inventor": "Colossal Jurassic",
+  "place": "Dallas, États-Unis",
+  "tell": "L'ADN se dégrade en moins d'un million d'années ; les dinosaures ont disparu il y a 66 millions d'années. Aucun ADN de dinosaure n'existe."
+ },
+ {
+  "year": 2045,
+  "theme": "espace",
+  "title": "Le voyage plus rapide que la lumière",
+  "summary": "Un vaisseau à distorsion atteint Mars en 3 minutes, plus vite que la lumière.",
+  "inventor": "Warp Dynamics",
+  "place": "Toulouse, France",
+  "tell": "La lumière met déjà entre 3 et 22 minutes pour aller de la Terre à Mars. Dépasser sa vitesse contredit la relativité."
+ },
+ {
+  "year": 2046,
+  "theme": "societe",
+  "title": "MNÉMO, l'IA infaillible",
+  "summary": "MNÉMO est déclarée infaillible par l'Académie des sciences : tout ce qu'elle dit est vrai.",
+  "inventor": "Académie des sciences",
+  "place": "Paris, France",
+  "tell": "Vous venez de jouer contre MNÉMO : elle invente une carte sur trois. Aucune IA n'est infaillible, et c'est la leçon de ce musée."
+ }
+]

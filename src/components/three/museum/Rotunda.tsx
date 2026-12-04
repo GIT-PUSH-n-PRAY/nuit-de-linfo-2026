@@ -310,8 +310,12 @@ export function Rotunda({ plan, onFloor }: { plan: MuseumPlan; onFloor: FloorHan
         {Array.from({ length: n }, (_, i) => {
           const t = theta(wingAngle(i)) - Math.PI / n;
           const r = R - 0.75;
+          const x = r * Math.sin(t);
+          const z = r * Math.cos(t);
+          // a station (MNÉMO's table) stands in this gap instead
+          if (plan.stations?.some((s) => Math.hypot(s.x - x, s.z - z) < 2)) return null;
           return (
-            <group key={i} position={[r * Math.sin(t), 0, r * Math.cos(t)]}>
+            <group key={i} position={[x, 0, z]}>
               <mesh position={[0, 0.45, 0]} {...blocker}>
                 <cylinderGeometry args={[0.34, 0.38, 0.9, 32]} />
                 <meshStandardMaterial color="#e9e2d4" roughness={0.6} />

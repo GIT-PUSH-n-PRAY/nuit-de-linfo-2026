@@ -1,0 +1,109 @@
+/* Museum catalogue card: ivory-on-ink, double brass hairline frame. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  height: 100%;
+  padding: var(--s-5) var(--s-4) var(--s-4);
+  background: var(--ink-2);
+  border: 1px solid var(--brass-dim);
+  color: var(--ivory);
+  cursor: default;
+}
+/* inner rule of the double frame */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed color-mix(in srgb, var(--brass-dim) 55%, transparent);
+  pointer-events: none;
+}
+label.card {
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out), translate var(--dur-2) var(--ease-out);
+}
+label.card:hover {
+  border-color: var(--brass);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--step--1);
+}
+.slot {
+  font-style: italic;
+  font-size: var(--step-1);
+  line-height: 1;
+  color: var(--brass-2);
+}
+.plaque {
+  padding: 2px 6px;
+  border: 1px solid var(--brass-dim);
+  color: var(--brass-2);
+}
+.theme {
+  margin-left: auto;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  color: var(--ivory-dim);
+}
+.title {
+  display: block;
+  font-size: var(--step-1);
+  line-height: 1.2;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 48, 'SOFT' 60;
+  text-wrap: balance;
+}
+.summary {
+  display: block;
+  color: var(--ivory-dim);
+  font-size: var(--step--1);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.credit {
+  display: block;
+  margin-top: auto;
+  padding-top: var(--s-3);
+  border-top: var(--hair);
+  font-size: var(--step--1);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  color: var(--ivory-dim);
+}
+.mine {
+  position: absolute;
+  top: -0.8em;
+  right: var(--s-4);
+  padding: 0 var(--s-2);
+  background: var(--brass);
+  color: var(--ink);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+/* After the reveal: the fake gets the signal colour (always with icon + text). */
+.card[data-verdict='fake'] {
+  border-color: var(--signal);
+  animation: glitch 360ms steps(6, end) both;
+}
+.card[data-verdict='fake']::before {
+  border-color: color-mix(in srgb, var(--signal) 60%, transparent);
+}
+.card[data-verdict='real'] {
+  border-color: var(--brass);
+}
+
+/* Slices shift sideways, no luminance flashes (≤ 3 Hz rule). */
+@keyframes glitch {
+  0% { clip-path: inset(0 0 70% 0); translate: -6px 0; }
+  20% { clip-path: inset(30% 0 40% 0); translate: 5px 0; }
+  40% { clip-path: inset(60% 0 10% 0); translate: -3px 0; }
+  60% { clip-path: inset(10% 0 55% 0); translate: 3px 0; }
+  80% { clip-path: inset(0 0 0 0); translate: -1px 0; }
+  100% { clip-path: none; translate: 0 0; }
+}

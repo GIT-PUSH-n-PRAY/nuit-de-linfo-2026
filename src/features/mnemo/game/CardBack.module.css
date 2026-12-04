@@ -1,0 +1,37 @@
+.card {
+  aspect-ratio: 5 / 7;
+  background: var(--ink-2);
+  border-radius: var(--radius);
+}
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.frame,
+.frameIn {
+  fill: none;
+  stroke: var(--brass-dim);
+}
+.frameIn {
+  stroke-dasharray: 1 3;
+}
+.ray {
+  stroke: var(--brass);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.sun {
+  fill: var(--felt);
+  stroke: var(--brass);
+}
+.horizon {
+  stroke: var(--brass);
+}
+.slot {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-style: italic;
+  fill: var(--brass-2);
+  text-anchor: middle;
+}

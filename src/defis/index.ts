@@ -7,17 +7,8 @@
  *
  * Read or trigger memory restoration with `useVisited()` from "../hooks/useVisited".
  * Extra keys you add to exhibit JSON files are kept by the loader (loose schema).
+ *
+ * Défi CGI, "All in sur l'expérience utilisateur": MNÉMO, le Casino du Temps (src/features/mnemo).
  */
-import type { ReactNode } from "react";
-import type { RouteObject } from "react-router";
-import type { Exhibit } from "../lib/types";
-
-export function DefiNavSlot(): ReactNode {
-  return null;
-}
-
-export function DefiExhibitSlot(_props: { exhibit: Exhibit }): ReactNode {
-  return null;
-}
-
-export const defiRoutes: RouteObject[] = [];
+export { DefiExhibitSlot, DefiNavSlot } from "./cgi";
+export { defiRoutes } from "./routes";

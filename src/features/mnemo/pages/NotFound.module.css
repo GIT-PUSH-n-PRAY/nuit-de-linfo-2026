@@ -1,0 +1,87 @@
+.page {
+  min-height: 100dvh;
+}
+.main {
+  padding: var(--s-7) clamp(var(--s-4), 6vw, var(--s-8)) var(--s-8);
+  max-width: 48rem;
+}
+.art {
+  width: min(100%, 26rem);
+  height: auto;
+  display: block;
+}
+.rim {
+  fill: none;
+  stroke: var(--brass-dim);
+  stroke-width: 1.5;
+}
+.trail {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 6;
+}
+.ball {
+  fill: var(--ivory);
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 600;
+  fill: var(--brass-2);
+  text-anchor: middle;
+}
+.eyebrow {
+  margin-top: var(--s-5);
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brass-2);
+}
+.title {
+  margin-top: var(--s-3);
+  font-size: var(--step-4);
+  font-weight: 380;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 144, 'SOFT' 100;
+}
+.lede {
+  margin-top: var(--s-5);
+  max-width: 46ch;
+  color: var(--ivory-dim);
+  font-size: var(--step-1);
+}
+.links {
+  margin-top: var(--s-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-6);
+}
+.links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ball {
+    animation: roll 1.4s var(--ease-out) both;
+  }
+  .trail {
+    animation: fade 1.4s var(--ease-out) both;
+  }
+}
+@keyframes roll {
+  from {
+    transform: translate(-64px, -120px);
+  }
+  60% {
+    transform: translate(0, -20px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

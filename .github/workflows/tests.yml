@@ -1,0 +1,69 @@
+# Runs the whole test suite on every push to main, and lists the changed files
+# that are not tested enough for the SonarCloud Quality Gate (80 % on new code).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, types and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Tests with coverage
+        run: npx vitest run --coverage --coverage.reporter=text-summary --coverage.reporter=json-summary
+
+      - name: Coverage of the files changed by this push
+        if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then BEFORE=HEAD~1; fi
+          git diff --name-only "$BEFORE" HEAD -- src > changed.txt
+          node - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          const fs = require("fs");
+          const path = require("path");
+          const summary = JSON.parse(fs.readFileSync("coverage/coverage-summary.json", "utf8"));
+          const byFile = {};
+          for (const [file, data] of Object.entries(summary)) {
+            if (file !== "total") byFile[path.relative(process.cwd(), file).split(path.sep).join("/")] = data.lines.pct;
+          }
+          const changed = fs.readFileSync("changed.txt", "utf8").split("\n").filter((f) => f in byFile);
+          console.log(`## Tests\n\nOverall line coverage: **${summary.total.lines.pct} %** (SonarCloud asks for 60 %)\n`);
+          if (changed.length === 0) {
+            console.log("No source file changed in this push.");
+          } else {
+            console.log("| Changed file | Line coverage | |\n|---|---|---|");
+            for (const file of changed) {
+              const pct = byFile[file];
+              console.log(`| \`${file}\` | ${pct} % | ${pct >= 80 ? "✅" : "⚠️ needs tests (80 % for the Quality Gate)"} |`);
+            }
+          }
+          EOF
