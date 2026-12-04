@@ -3,6 +3,8 @@
 import { useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { Prepared } from "./Prepared";
+import { withoutTransmission } from "./quality";
 
 interface Props {
   url: string;
@@ -18,6 +20,7 @@ export function DecorModel({ url, size, position, rotation = 0, hang = false }: 
   const { scene } = useGLTF(url);
   const { object, scale, offset } = useMemo(() => {
     const object = scene.clone(true);
+    withoutTransmission(object);
     const box = new THREE.Box3().setFromObject(object);
     const s = size / Math.max(...box.getSize(new THREE.Vector3()).toArray(), 1e-6);
     const c = box.getCenter(new THREE.Vector3());
@@ -26,7 +29,9 @@ export function DecorModel({ url, size, position, rotation = 0, hang = false }: 
   return (
     <group position={position} rotation={[0, rotation, 0]} userData={{ casts: !hang }}>
       <group position={offset} scale={scale}>
-        <primitive object={object} />
+        <Prepared>
+          <primitive object={object} />
+        </Prepared>
       </group>
     </group>
   );

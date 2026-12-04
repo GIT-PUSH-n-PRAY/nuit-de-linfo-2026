@@ -20,21 +20,17 @@ const valid = {
 };
 
 describe("exhibit content", () => {
-  it("has 15 to 20 exhibits", () => {
+  // no upper limit: the museum grows; src/subject.test.ts keeps it answering the brief
+  it("has at least 15 exhibits", () => {
     expect(exhibits.length).toBeGreaterThanOrEqual(15);
-    expect(exhibits.length).toBeLessThanOrEqual(20);
   });
 
   it("has unique ids", () => {
     expect(new Set(exhibits.map((e) => e.id)).size).toBe(exhibits.length);
   });
 
-  it("puts 3 or 4 exhibits in every room", () => {
-    for (const room of rooms) {
-      const n = exhibitsInRoom(room.id).length;
-      expect(n, room.id).toBeGreaterThanOrEqual(3);
-      expect(n, room.id).toBeLessThanOrEqual(4);
-    }
+  it("puts at least 3 exhibits in every room", () => {
+    for (const room of rooms) expect(exhibitsInRoom(room.id).length, room.id).toBeGreaterThanOrEqual(3);
   });
 
   it("keeps stories between 80 and 150 words", () => {

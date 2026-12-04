@@ -1,11 +1,10 @@
 // A design-system Finish (src/design/themes.ts) as a three.js PBR material.
 // Geometry UVs are in metres / tile (see src/three/tiling.ts), so maps repeat at real-world scale.
-import { useEffect, useMemo } from "react";
-import { useTexture } from "@react-three/drei";
+import { use, useEffect, useMemo } from "react";
 import * as THREE from "three";
 import type { Finish } from "../../../design/themes";
 
-function urls(f: Finish) {
+export function urls(f: Finish) {
   return { map: `${f.map}_color.webp`, normalMap: `${f.map}_normal.webp`, roughnessMap: `${f.map}_rough.webp` };
 }
 
@@ -33,9 +32,33 @@ export interface FinishOptions {
   flatRoughness?: boolean;
 }
 
+type FinishMaps = Record<keyof ReturnType<typeof urls>, THREE.Texture>;
+const loaded = new Map<string, Promise<FinishMaps>>();
+
+/**
+ * Loads a finish's three maps once; the promise is shared by every material using the finish and by
+ * preloadMuseum, which waits for the finishes before it starts on the models.
+ */
+export function loadFinish(f: Finish): Promise<FinishMaps> {
+  let p = loaded.get(f.map);
+  if (!p) {
+    const loader = new THREE.TextureLoader();
+    p = Promise.all(
+      Object.entries(urls(f)).map(async ([key, url]) => {
+        const tex = await loader.loadAsync(url);
+        // decoded now, off the main thread, not when first uploaded to the GPU
+        await (tex.image as HTMLImageElement | null)?.decode?.().catch(() => {});
+        return [key, tex] as const;
+      }),
+    ).then((entries) => Object.fromEntries(entries) as FinishMaps);
+    loaded.set(f.map, p);
+  }
+  return p;
+}
+
 /** The three maps of a finish (colour, normal, roughness), set to tile. Suspends while they load. */
 export function useFinishTextures(f: Finish) {
-  const t = useTexture(urls(f));
+  const t = use(loadFinish(f));
   prepare(t);
   return t;
 }
