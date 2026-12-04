@@ -47,7 +47,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       // every source file is reported (untested ones at 0 %), exactly like SonarCloud counts them
-      include: ["src/**/*.{ts,tsx}", "server/**/*.ts"],
+      include: ["src/**/*.{ts,tsx}", "server/**/*.{ts,mjs}"],
       exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/**/*.d.ts"],
       reporter: ["text-summary", "lcov", "html"],
     },
