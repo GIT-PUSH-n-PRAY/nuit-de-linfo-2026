@@ -30,3 +30,4 @@ examples/**/obj/
 
 # local perf probes
 .perf-tmp/
+__pycache__/

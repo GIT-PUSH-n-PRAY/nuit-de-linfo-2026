@@ -7,6 +7,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Exhibit } from "../../lib/types";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
+import { useOnScreen } from "../../hooks/useOnScreen";
 import { useImageTexture } from "../../three/memoryMaterial";
 
 const W = 3.2;
@@ -115,6 +116,8 @@ function Relief({ exhibit, restoring, rot, rimColor, onReady }: { exhibit: Exhib
 export default function HolographicImage3D({ exhibit, restoring, rimColor, onReady }: { exhibit: Exhibit; restoring: boolean; rimColor: string; onReady: () => void }) {
   const rot = useMemo<Rotation>(() => ({ target: new THREE.Vector2(), touched: false, light: new THREE.Vector2(0.3, 0.4) }), []);
   const drag = useRef<{ x: number; y: number; rx: number; ry: number } | null>(null);
+  // GreenSkill GS-3D-03: scrolled out of view, the relief stops drawing
+  const [view, onScreen] = useOnScreen<HTMLDivElement>();
   const clamp = () => {
     rot.target.x = THREE.MathUtils.clamp(rot.target.x, -LIMIT.x, LIMIT.x);
     rot.target.y = THREE.MathUtils.clamp(rot.target.y, -LIMIT.y, LIMIT.y);
@@ -122,6 +125,7 @@ export default function HolographicImage3D({ exhibit, restoring, rimColor, onRea
 
   return (
     <div
+      ref={view}
       tabIndex={0}
       role="group"
       aria-roledescription="relief holographique"
@@ -154,7 +158,7 @@ export default function HolographicImage3D({ exhibit, restoring, rimColor, onRea
       }}
       onPointerUp={() => (drag.current = null)}
     >
-      <Canvas camera={{ position: [0, 0, 3.05], fov: 38 }} dpr={[1, 2]} gl={{ antialias: true }} aria-hidden="true">
+      <Canvas frameloop={onScreen ? "always" : "never"} camera={{ position: [0, 0, 3.05], fov: 38 }} dpr={[1, 2]} gl={{ antialias: true }} aria-hidden="true">
         <color attach="background" args={["#04060c"]} />
         <Relief exhibit={exhibit} restoring={restoring} rot={rot} rimColor={rimColor} onReady={onReady} />
       </Canvas>

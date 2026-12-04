@@ -63,6 +63,7 @@ function Ticks({ wing, piece, material }: { wing: WingPlan; piece: Piece; materi
     for (let y = Math.ceil(piece.from); y <= Math.floor(piece.to); y++) out.push(y);
     return out;
   }, [piece]);
+  // greenskill-ok GS-3D-05: museum geometry lives as long as the museum canvas
   const geo = useMemo(() => new THREE.PlaneGeometry(1, 0.03).rotateX(-Math.PI / 2), []);
   useLayoutEffect(() => {
     const m = new THREE.Matrix4();

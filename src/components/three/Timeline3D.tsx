@@ -20,6 +20,7 @@ function YearInlays() {
   const years = useMemo(() => Array.from({ length: LAST_YEAR - FIRST_YEAR + 1 }, (_, i) => FIRST_YEAR + i), []);
   const pastYears = years.filter((y) => y <= PRESENT);
   const futureYears = years.filter((y) => y > PRESENT);
+  // greenskill-ok GS-3D-05: freed with its canvas context when the page closes
   const geo = useMemo(() => new THREE.BoxGeometry(1, 0.01, 0.05), []);
 
   useLayoutEffect(() => {

@@ -92,6 +92,7 @@ const nebulaFragment = /* glsl */ `
 function Nebula({ colors, intensity, still }: { colors: [string, string]; intensity: number; still: boolean }) {
   const material = useMemo(
     () =>
+      // greenskill-ok GS-3D-05: the cosmos canvas lives for the whole visit
       new THREE.ShaderMaterial({
         uniforms: {
           uA: { value: new THREE.Color(colors[0]) },

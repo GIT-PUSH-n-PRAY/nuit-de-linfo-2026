@@ -19,6 +19,7 @@ export function MemoryMeter() {
       setLevel(1)
     }
     for (const ev of ACTIVITY) window.addEventListener(ev, wake, { passive: true })
+    // greenskill-ok GS-JS-03: every 5 s, and sets state only when the level changes
     const id = setInterval(() => {
       const next = Math.round(memoryLevel(Date.now() - last.current) * 100) / 100
       setLevel((l) => (l === next ? l : next))

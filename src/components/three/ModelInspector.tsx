@@ -8,6 +8,7 @@ import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { Exhibit } from "../../lib/types";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
+import { useOnScreen } from "../../hooks/useOnScreen";
 import { FONTS } from "../../design/fonts";
 
 const FIT = 2; // the model's largest side, in scene units
@@ -54,9 +55,10 @@ function Model({ url, exhibit, active, accent, onHotspot, onReady }: ModelProps 
     goal.current = { position: p.clone().add(dir.multiplyScalar(2.1)), target: p.clone().multiplyScalar(0.6) };
   }, [active, spots]);
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const g = goal.current;
     if (!g || !controls) return;
+    state.invalidate(); // on demand (reduced motion): keep drawing until the camera arrives
     const k = reduced ? 1 : 1 - Math.exp(-dt * 3);
     camera.position.lerp(g.position, k);
     controls.target.lerp(g.target, k);
@@ -88,15 +90,29 @@ function Model({ url, exhibit, active, accent, onHotspot, onReady }: ModelProps 
         </Billboard>
       ))}
       <ContactShadows position={[0, -size.y / 2 - 0.02, 0]} opacity={0.55} scale={5} blur={2.4} far={2.5} />
+      <Settle />
     </>
   );
 }
 
+/** On demand, draws the first frames after loading: the studio light and the contact shadow settle in. */
+function Settle() {
+  const frames = useRef(0);
+  useFrame((state) => {
+    if (frames.current++ < 30) state.invalidate();
+  });
+  return null;
+}
+
 export default function ModelInspector(props: ModelProps) {
   const reduced = useReducedMotion();
+  const [ref, onScreen] = useOnScreen<HTMLDivElement>();
+  // GreenSkill GS-3D-03: nothing to draw off screen; with reduced motion the model only moves when
+  // the visitor turns it (OrbitControls asks for a frame on each change)
+  const frameloop = !onScreen ? "never" : reduced ? "demand" : "always";
   return (
-    <div className="absolute inset-0">
-      <Canvas camera={{ position: [1.75, 0.85, 2.05], fov: 40 }} dpr={[1, 2]} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }} aria-hidden="true">
+    <div ref={ref} className="absolute inset-0">
+      <Canvas frameloop={frameloop} camera={{ position: [1.75, 0.85, 2.05], fov: 40 }} dpr={[1, 2]} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }} aria-hidden="true">
         <color attach="background" args={["#0a0f1a"]} />
         <Suspense fallback={null}>
           <Environment files="/hdr/studio.hdr" background={false} environmentIntensity={0.9} />

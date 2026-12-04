@@ -17,6 +17,7 @@ const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
 export async function generate(model, body, { retries = 3 } = {}) {
   for (let attempt = 1; ; attempt++) {
+    // greenskill-ok GS-JS-01: a retry loop (one request, retried on error), not one request per item
     const res = await fetch(`${BASE}/${model}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": KEY },

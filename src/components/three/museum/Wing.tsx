@@ -21,6 +21,7 @@ const W = WING_HALF * 2;
 /* ------------------------------------------------------------------ ceilings */
 
 function Ceiling({ t, length, mid, zs }: { t: EraTokens; length: number; mid: number; zs: number[] }) {
+  // greenskill-ok GS-3D-05: museum geometry lives as long as the museum canvas
   const geo = useMemo(() => new THREE.PlaneGeometry(W, length), [length]);
   const stars = useMemo(() => {
     if (t.ceiling.kind !== "stars") return null;

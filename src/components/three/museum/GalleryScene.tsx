@@ -86,6 +86,7 @@ function SpotPool({ plan, nav }: { plan: MuseumPlan; nav: Nav }) {
     last.here = here;
     last.pos.copy(camera.position);
     for (const x of points) x.d = x.p.target.distanceTo(camera.position) + (x.b.wing === here ? 0 : 6);
+    // greenskill-ok GS-3D-02: gated: only while loading, when the visitor moves, or twice a second
     points.sort((a, b) => a.d - b.d);
     const near = points;
     lights.forEach((l, i) => {
@@ -240,6 +241,7 @@ function Warmup() {
       let meshes = 0;
       const late = st.late;
       late.length = 0;
+      // greenskill-ok GS-3D-02: gated: only while loading, when the visitor moves, or twice a second
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;
         if (!mesh.isMesh) return;
@@ -264,11 +266,13 @@ function Warmup() {
     }
     if (st.meshes > st.warmedMeshes && clock.elapsedTime - st.changedAt > SETTLE_S) {
       st.warmedMeshes = st.meshes;
+      // greenskill-ok GS-3D-01: once per settled change of the scene, not per frame
       st.todo = [...scene.children];
     }
     const next = st.todo.shift();
     if (next) {
       const hidden: THREE.Object3D[] = [];
+      // greenskill-ok GS-3D-02: gated: only while loading, when the visitor moves, or twice a second
       next.traverse((o) => {
         if (!o.visible) {
           hidden.push(o);
@@ -308,6 +312,7 @@ function LoadSignal({ onLoad }: { onLoad: NonNullable<GallerySceneProps["onLoad"
     s.since = 0;
     const p = useProgress.getState();
     const percent = Math.round(p.total ? (p.loaded / p.total) * 100 : 0);
+    // greenskill-ok GS-3D-02: gated: only while loading, when the visitor moves, or twice a second
     s.rotunda ??= scene.getObjectByName("batch:rotunda") ?? null;
     const n = s.rotunda ? shownMeshes(s.rotunda) : 0;
     // the rotunda only: the wings keep loading behind their doorways, revealed once compiled

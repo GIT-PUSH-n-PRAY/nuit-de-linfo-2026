@@ -122,6 +122,7 @@ async function measure(key) {
         const { nav } = window.__museum;
         const w = nav.plan.wings[1] ?? nav.plan.wings[0];
         if (act === "home") nav.teleport({ x: 0, z: 0, yaw: nav.pose.yaw, pitch: 0 });
+        // greenskill-ok GS-JS-03: the perf harness simulates a visitor holding a key, on purpose
         if (act === "turn") window.__turning = setInterval(() => nav.look(0.02, 0), 16);
         if (act === "wing") {
           clearInterval(window.__turning);

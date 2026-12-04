@@ -15,6 +15,7 @@ export function getHaloTexture() {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
   }
+  // greenskill-ok GS-3D-05: one texture shared by the whole app, created once
   haloTexture = new THREE.CanvasTexture(c);
   return haloTexture;
 }
