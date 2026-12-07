@@ -1,4 +1,4 @@
-# Graph Report - nuit-de-linfo-2026  (2026-12-04)
+# Graph Report - nuit-de-linfo-2026  (2026-12-07)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b3bc2226`
+- Built from commit: `a6597f15`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
