@@ -9,13 +9,12 @@ const KINDS = [
   { kind: "audio", label: "Voix" },
 ] as const;
 
-// TODO(team): replace with your real names and roles
+// the project's four contributors, with what each built (from the repository's history)
 const TEAM = [
-  { name: "Prénom Nom", role: "Développement, routeur et déploiement" },
-  { name: "Prénom Nom", role: "Salles, frise et souvenirs qui s'effacent" },
-  { name: "Prénom Nom", role: "Hall 3D" },
-  { name: "Prénom Nom", role: "Modélisation 3D avec Blender" },
-  { name: "Prénom Nom", role: "Contenus, images, voix et sous-titres" },
+  { name: "Marouane Benabdelkader", role: "Hall 3D, défi Data Detective et déploiement" },
+  { name: "Kacem Abdelbaki", role: "Idées et choix de conception, Hall 3D, tests et qualité" },
+  { name: "Mohamed Dhia Ben Salah", role: "Casino du Temps (MNÉMO) et éco-conception GreenSkill" },
+  { name: "Daniel Abou Orm", role: "Visite guidée avec Nova, Coffee Shop Litha, contenus et médias" },
 ];
 
 export function About() {
@@ -73,6 +72,8 @@ export function About() {
       <section aria-labelledby="credits" className="mt-10">
         <h2 id="credits" className="text-2xl font-bold">Crédits</h2>
         <dl className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-[12rem_1fr]">
+          <dt className="font-semibold">Conception et développement</dt>
+          <dd>{TEAM.map((m) => m.name).join(", ")}, l'équipe Git Push & Pray.</dd>
           <dt className="font-semibold">Images</dt>
           <dd>Générées avec Gemini (Google AI Studio) à partir de nos propres descriptions, dans un style de photo de musée commun.</dd>
           <dt className="font-semibold">Vidéos et orbites 360°</dt>
